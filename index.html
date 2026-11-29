@@ -70,6 +70,12 @@ body.mk .wx,body:not(.mk) .mk{opacity:0;pointer-events:none}
 .cell .hi{color:var(--acc);font-weight:700}.cell .lo{color:var(--rain)}
 .cell.today .h{color:var(--ink);font-weight:700}
 .chart{background:var(--panel);border-radius:2vh;position:relative}
+.mkl{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,.4fr);gap:1.6vw}
+.fx{display:flex;flex-direction:column;justify-content:space-between;border-radius:2vh}
+.fxp{font-size:min(6vw,11vh);font-weight:500;line-height:1;white-space:nowrap}
+.fxp small{font-size:.35em;color:var(--sub);margin-left:.2em}
+.fx .ch{font-size:min(2.4vw,4.4vh);font-weight:700;white-space:nowrap;margin-top:.8vh}
+.fx .stats{justify-self:start;align-self:start}
 .chart svg{position:absolute;inset:0;width:100%;height:100%}
 .chart text{fill:var(--sub);font:500 min(1.6vw,2.9vh) Inter,system-ui,sans-serif}
 .msg{position:absolute;inset:0;display:grid;place-items:center;text-align:center;color:var(--sub);font-size:min(2.2vw,4vh);padding:2vw;line-height:1.6}
@@ -129,7 +135,14 @@ button:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
 </section>
 <section class="slot">
  <div class="v wx lowwx"><section class="row" id="hourly"></section><section class="row" id="daily"></section></div>
- <div class="v mk chart" id="chart"><svg id="csvg"></svg><div class="msg" id="cMsg">右上の「設定」でAPIキーを入れると<br>S&amp;P500を表示します</div></div>
+ <div class="v mk mkl">
+  <div class="chart" id="chart"><svg id="csvg"></svg><div class="msg" id="cMsg">時計をタップして「設定」でAPIキーを入れると<br>S&amp;P500とドル円を表示します</div></div>
+  <div class="card fx">
+   <div class="hd"><span>ドル円</span><span id="fxState"></span></div>
+   <div><div class="fxp num" id="fxPx">---.--<small>円</small></div><div class="ch num" id="fxCh"></div></div>
+   <div class="stats num" id="fxMeta"></div>
+  </div>
+ </div>
 </section>
 <p class="portrait">横向きにすると大きく表示されます。時計をタップすると設定ボタンが出ます</p>
 <div class="dots"><i id="d0" class="on"></i><i id="d1"></i></div>
@@ -140,7 +153,7 @@ button:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
  <strong>設定</strong>
  <label for="key">Twelve Data のAPIキー（無料）</label>
  <input id="key" placeholder="APIキーを貼り付け" autocomplete="off" spellcheck="false">
- <p class="note">twelvedata.com で無料登録するとキーが出ます（無料枠は1日800回。この画面は1日500回前後に収まるよう更新します）。キーはこの端末のブラウザ内にだけ保存されます。</p>
+ <p class="note">twelvedata.com で無料登録するとキーが出ます（無料枠は1日800回。S&P500とドル円で1日600回前後に収まるよう更新します）。キーはこの端末のブラウザ内にだけ保存されます。</p>
  <label for="iv">天気と株価の切替間隔</label>
  <select id="iv"><option value="10">10秒</option><option value="15">15秒</option><option value="30">30秒</option><option value="60">1分</option><option value="0">自動で切替しない</option></select>
  <button class="x" id="sok" type="button">保存</button>
@@ -287,6 +300,19 @@ async function loadMk(force){
  }
  showStatus();
 }
+/* ===== ドル円（取引中は5分ごと、週末は30分ごと） ===== */
+let fxOk=0,fxOpen=true;
+async function loadFx(){
+ if(!apiKey)return;
+ try{
+  const q=await td('quote?symbol=USD/JPY');fxOpen=q.is_market_open!==false;fxOk=Date.now();
+  const ch=+q.change,pc=+q.percent_change,sg=ch>=0?'+':'';
+  $('fxPx').innerHTML=esc(fmt(q.close))+'<small>円</small>';
+  $('fxCh').className='ch num '+(ch>=0?'up':'dn');$('fxCh').textContent=`${sg}${fmt(ch)}（${sg}${pc.toFixed(2)}%）`;
+  $('fxState').textContent=(fxOpen?'':'時間外 ')+hhmm(q.timestamp?new Date(q.timestamp*1000):new Date());
+  $('fxMeta').innerHTML=`<span>前日</span><b>${esc(fmt(q.previous_close))}</b><span>高値</span><b>${esc(fmt(q.high))}</b><span>安値</span><b>${esc(fmt(q.low))}</b>`;
+ }catch(e){$('fxState').textContent='取得できません'}
+}
 function renderMk(){
  const q=quote,ch=+q.change,pc=+q.percent_change,cls=ch>=0?'up':'dn',sg=ch>=0?'+':'';
  $('qName').textContent=sym==='SPX'?'S&P 500':'SPY（S&P500）';
@@ -301,7 +327,7 @@ function drawChart(){
  if(!series.length||!quote)return;
  $('cMsg').style.display='none';
  const W=cs.clientWidth,H=cs.clientHeight;if(!W||!H)return;
- const pad={l:W*.02,r:W*.09,t:H*.1,b:H*.16},prev=+quote.previous_close;
+ const pad={l:W*.02,r:Math.max(W*.09,78),t:H*.1,b:H*.16},prev=+quote.previous_close;
  const ys=series.map(p=>p.c).concat(prev),mn=Math.min(...ys),mx=Math.max(...ys),sp=(mx-mn)||1;
  const N=Math.max(series.length-1,78);/* 1日=約78本（5分足）で横幅を固定 */
  const X=i=>pad.l+(W-pad.l-pad.r)*i/N,Y=v=>pad.t+(H-pad.t-pad.b)*(1-(v-mn)/sp);
@@ -325,8 +351,10 @@ const cro=new ResizeObserver(drawChart);cro.observe(cs);
 /* ===== 定期更新 ===== */
 loadWx();loadMk(true);
 setInterval(()=>{if(Date.now()-wxOk>10*60*1000)loadWx()},60*1000);
-setInterval(()=>{if(!apiKey)return;const wait=mkOpen?60*1000:30*60*1000;if(Date.now()-mkOk>=wait-2000)loadMk(false)},60*1000);
-document.addEventListener('visibilitychange',()=>{if(document.hidden)return;if(Date.now()-wxOk>5*60*1000)loadWx();if(apiKey&&Date.now()-mkOk>2*60*1000)loadMk(true);reWake()});
+setInterval(()=>{if(!apiKey)return;const wait=mkOpen?2*60*1000:30*60*1000;if(Date.now()-mkOk>=wait-2000)loadMk(false)},60*1000);
+setInterval(()=>{if(!apiKey)return;const wait=fxOpen?5*60*1000:30*60*1000;if(Date.now()-fxOk>=wait-2000)loadFx()},60*1000);
+loadFx();
+document.addEventListener('visibilitychange',()=>{if(document.hidden)return;if(Date.now()-wxOk>5*60*1000)loadWx();if(apiKey&&Date.now()-mkOk>2*60*1000)loadMk(true);if(apiKey&&Date.now()-fxOk>5*60*1000)loadFx();reWake()});
 
 /* ===== 天気⇔株価の交互表示 ===== */
 let view=0,swT=null;
@@ -339,7 +367,7 @@ startSwap();
 const sdlg=$('sdlg');
 $('set').onclick=()=>{$('key').value=apiKey;$('iv').value=String(ivSec);sdlg.showModal()};
 $('sok').onclick=()=>{const k=$('key').value.trim();const changed=k!==apiKey;apiKey=k;ls.set('wc-key',k);ivSec=+$('iv').value;ls.set('wc-iv',ivSec);
- if(changed){sym='SPX';ls.set('wc-sym',sym);series=[];mkOk=0}sdlg.close();startSwap();if(apiKey){loadMk(true);setView(1)}else{setView(0);showStatus()}};
+ if(changed){sym='SPX';ls.set('wc-sym',sym);series=[];mkOk=0}sdlg.close();startSwap();if(apiKey){loadMk(true);loadFx();setView(1)}else{setView(0);showStatus()}};
 
 /* ===== 地点検索 ===== */
 const dlg=$('dlg');
@@ -359,7 +387,7 @@ $('sf').onsubmit=async e=>{
 };
 
 /* ===== 自動アップデート（GitHubの更新を5分おきに確認して自動で読み直す） ===== */
-const VER='2026-11-30-0755';
+const VER='2026-11-30-0805';
 async function checkUpdate(){
  try{const t=await (await fetch('./index.html?t='+Date.now(),{cache:'no-store'})).text();
   const m=t.match(/const VER='([^']+)'/);if(m&&m[1]!==VER)location.replace('./?v='+m[1]);}catch(e){}

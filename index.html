@@ -43,7 +43,10 @@ body.mk .wx,body:not(.mk) .mk{opacity:0;pointer-events:none}
 .now{display:grid;grid-template-columns:auto auto minmax(0,1fr);grid-template-rows:auto minmax(0,1fr);row-gap:.4vh;column-gap:1.5vw;align-items:center}
 .hd{grid-column:1/-1;display:flex;justify-content:space-between;align-items:center;gap:1vw;font-size:min(1.9vw,3.6vh);color:var(--sub);white-space:nowrap}
 .hd .plc{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer;min-height:32px}
-.now .ico{width:min(10vw,13.5vh);height:min(10vw,13.5vh)}
+.now .ico{display:block;margin:0 auto;width:min(9vw,12vh);height:min(9vw,12vh)}
+.icw{text-align:center}
+.lohi{font-size:min(2.3vw,4.3vh);font-weight:700;white-space:nowrap;margin-top:.2vh}
+.lohi .lo{color:var(--rain)}.lohi .hi{color:var(--acc)}
 .big{font-size:min(9vw,11vh);font-weight:500;line-height:1;white-space:nowrap}
 .big small{font-size:.35em;color:var(--sub)}
 .now .desc{font-size:min(3vw,4.4vh);font-weight:700}
@@ -113,7 +116,7 @@ button:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
  <div class="slot">
   <div class="v wx card now">
    <div class="hd"><button id="chg" type="button" class="plc"><span id="place">牛久市</span> ▾</button><span id="sun" class="num"></span></div>
-   <svg class="ico" id="nowIco" viewBox="0 0 64 64"></svg>
+   <div class="icw"><svg class="ico" id="nowIco" viewBox="0 0 64 64"></svg><div class="lohi num" id="nowLH"></div></div>
    <div><div class="big num" id="nowT">--<small>°C</small></div><div class="desc" id="nowD">読み込み中…</div></div>
    <div class="stats num" id="nowM"></div>
   </div>
@@ -244,6 +247,7 @@ function renderWx(j){
  $('nowT').innerHTML=Math.round(c.temperature_2m)+'<small>°C</small>';
  $('nowD').textContent=label;
  const dd=j.daily;
+ $('nowLH').innerHTML=`<span class="lo">${Math.round(dd.temperature_2m_min[0])}°</span>/<span class="hi">${Math.round(dd.temperature_2m_max[0])}°</span>`;
  $('nowM').innerHTML=`<span>体感</span><b>${Math.round(c.apparent_temperature)}°</b><span>湿度</span><b>${Math.round(c.relative_humidity_2m)}%</b><span>風</span><b>${Number(c.wind_speed_10m).toFixed(1)}m/s</b><span>降水</span><b style="color:var(--rain)">${dd.precipitation_probability_max[0]??'-'}%</b>`;
  $('sun').textContent=`日の出 ${dd.sunrise[0].slice(11,16).replace(/^0/,'')}  日の入 ${dd.sunset[0].slice(11,16)}`;
  const h=j.hourly;let i0=h.time.findIndex(t=>t.slice(0,13)===c.time.slice(0,13));if(i0<0)i0=0;
@@ -355,7 +359,7 @@ $('sf').onsubmit=async e=>{
 };
 
 /* ===== 自動アップデート（GitHubの更新を5分おきに確認して自動で読み直す） ===== */
-const VER='2026-11-30-0740';
+const VER='2026-11-30-0755';
 async function checkUpdate(){
  try{const t=await (await fetch('./index.html?t='+Date.now(),{cache:'no-store'})).text();
   const m=t.match(/const VER='([^']+)'/);if(m&&m[1]!==VER)location.replace('./?v='+m[1]);}catch(e){}

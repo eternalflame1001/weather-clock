@@ -28,6 +28,14 @@ body{background:var(--bg);color:var(--ink);font-family:"Noto Sans JP",system-ui,
 .clock .time{font-size:min(16vw,25vh);font-weight:300;line-height:.9;letter-spacing:-.03em;white-space:nowrap}
 .clock .sec{font-size:.32em;color:var(--sub);font-weight:500;margin-left:.15em}
 .clock .date{font-size:min(4.2vw,7.2vh);color:var(--sub);margin-top:.8vh;line-height:1.2;white-space:nowrap}
+.lt{display:flex;align-items:center;justify-content:space-between;gap:1.5vw;height:100%}
+.cal{flex:none;background:var(--panel);border-radius:2vh;padding:1.2vh 1vw;font-size:min(1.55vw,3vh);line-height:1}
+.cal .ym{font-weight:700;margin-bottom:.6vh;text-align:center}
+.cal table{border-collapse:collapse}
+.cal th,.cal td{width:2.15em;height:1.75em;text-align:center;padding:0;font-weight:500}
+.cal th{color:var(--sub);font-weight:400;font-size:.85em}
+.cal .su{color:var(--dn)}.cal .sa{color:var(--rain)}
+.cal td.td span{display:inline-grid;place-items:center;width:1.75em;height:1.75em;border-radius:50%;background:var(--ink);color:var(--bg);font-weight:700}
 .slot{display:grid;height:100%}.slot>.v{grid-area:1/1;transition:opacity .6s}
 body.mk .wx,body:not(.mk) .mk{opacity:0;pointer-events:none}
 .card{background:var(--panel);border-radius:2.2vh;padding:1.6vh 2vw;height:100%}
@@ -77,6 +85,7 @@ dialog .x{margin-top:14px;float:right;background:none;border:1px solid var(--lin
 button:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
 .portrait{display:none}
 @media (orientation:portrait){
+ .lt{flex-wrap:wrap}.cal{font-size:3.4vw}
  body{grid-template-rows:auto auto auto;overflow:auto}
  .top{grid-template-columns:1fr}
  .clock .time{font-size:24vw}.clock .date{font-size:5vw}
@@ -91,9 +100,12 @@ button:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
 </head>
 <body>
 <section class="top">
- <div class="clock">
-  <div class="time num"><span id="hm">--:--</span><span class="sec" id="ss">--</span></div>
-  <div class="date" id="date"></div>
+ <div class="lt">
+  <div class="clock">
+   <div class="time num"><span id="hm">--:--</span><span class="sec" id="ss">--</span></div>
+   <div class="date" id="date"></div>
+  </div>
+  <div class="cal" id="cal"></div>
  </div>
  <div class="slot">
   <div class="v wx card now">
@@ -146,13 +158,39 @@ let ivSec=ls.get('wc-iv',15);
 const st={wx:'',mk:''};
 const showStatus=()=>{const t=[st.wx,st.mk].filter(s=>s&&s.includes('できません')).join('　｜　');$('status').textContent=t;$('status').style.display=t?'block':'none'};
 
+/* ===== 月のカレンダー ===== */
+let calKey='';
+/* 日本の祝日（振替休日・国民の休日を含む） */
+function jpHolidays(y){
+ const H=new Set(),k=(m,d)=>`${m}-${d}`,nth=(m,n)=>{const f=new Date(y,m-1,1).getDay();return 1+((8-f)%7)+(n-1)*7};
+ [[1,1],[2,11],[2,23],[4,29],[5,3],[5,4],[5,5],[8,11],[11,3],[11,23]].forEach(([m,d])=>H.add(k(m,d)));
+ H.add(k(1,nth(1,2)));H.add(k(7,nth(7,3)));H.add(k(9,nth(9,3)));H.add(k(10,nth(10,2)));
+ H.add(k(3,Math.floor(20.8431+0.242194*(y-1980)-Math.floor((y-1980)/4))));
+ H.add(k(9,Math.floor(23.2488+0.242194*(y-1980)-Math.floor((y-1980)/4))));
+ const has=dt=>H.has(k(dt.getMonth()+1,dt.getDate()));
+ for(let dt=new Date(y,0,2);dt.getFullYear()===y;dt.setDate(dt.getDate()+1)){/* 国民の休日 */
+  const p=new Date(dt),n=new Date(dt);p.setDate(p.getDate()-1);n.setDate(n.getDate()+1);
+  if(!has(dt)&&dt.getDay()!==0&&has(p)&&has(n))H.add(k(dt.getMonth()+1,dt.getDate()));}
+ [...H].forEach(s=>{const[m,d]=s.split('-').map(Number);let dt=new Date(y,m-1,d);if(dt.getDay()!==0)return;/* 振替休日 */
+  do{dt.setDate(dt.getDate()+1)}while(has(dt));H.add(k(dt.getMonth()+1,dt.getDate()))});
+ return H;
+}
+function drawCal(d){
+ const y=d.getFullYear(),m=d.getMonth(),first=new Date(y,m,1).getDay(),days=new Date(y,m+1,0).getDate();
+ const hol=jpHolidays(y);
+ let cells=Array(first).fill('').concat(Array.from({length:days},(_,i)=>i+1));
+ while(cells.length%7)cells.push('');
+ let rows='';for(let r=0;r<cells.length;r+=7)rows+='<tr>'+cells.slice(r,r+7).map((v,c)=>`<td class="${c===0||(v&&hol.has(`${m+1}-${v}`))?'su':c===6?'sa':''}${v===d.getDate()?' td':''}">${v?`<span>${v}</span>`:''}</td>`).join('')+'</tr>';
+ $('cal').innerHTML=`<div class="ym">${y}年${m+1}月</div><table class="num"><tr>${WD.map((w,c)=>`<th class="${c===0?'su':c===6?'sa':''}">${w}</th>`).join('')}</tr>${rows}</table>`;
+}
 /* ===== 時計（タップで操作ボタンを表示） ===== */
 let tT=null;document.querySelector('.clock').onclick=()=>{$('tools').classList.add('show');clearTimeout(tT);tT=setTimeout(()=>$('tools').classList.remove('show'),8000)};
 function tick(){
  const d=new Date();
  $('hm').textContent=`${d.getHours()}:${String(d.getMinutes()).padStart(2,'0')}`;
  $('ss').textContent=String(d.getSeconds()).padStart(2,'0');
- $('date').textContent=`${d.getFullYear()}年${d.getMonth()+1}月${d.getDate()}日（${WD[d.getDay()]}）`;
+ $('date').textContent=`${d.getMonth()+1}月${d.getDate()}日（${WD[d.getDay()]}）`;
+ const key=d.toDateString();if(key!==calKey){calKey=key;drawCal(d)}
 }
 tick();setInterval(tick,1000);
 

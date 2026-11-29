@@ -26,16 +26,16 @@ body{background:var(--bg);color:var(--ink);font-family:"Noto Sans JP",system-ui,
 .num{font-family:Inter,system-ui,sans-serif;font-variant-numeric:tabular-nums}
 .top{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:2.5vw;align-items:center}
 .clock .time{font-size:min(16vw,25vh);font-weight:300;line-height:.9;letter-spacing:-.03em;white-space:nowrap}
-.clock .sec{font-size:.32em;color:var(--sub);font-weight:500;margin-left:.15em}
+.clock .sec{color:var(--ink);font-weight:500;margin-left:.5em}
 .clock .date{font-size:min(4.2vw,7.2vh);color:var(--sub);margin-top:.8vh;line-height:1.2;white-space:nowrap}
 .lt{display:flex;align-items:center;justify-content:space-between;gap:1.5vw;height:100%}
-.cal{flex:none;background:var(--panel);border-radius:2vh;padding:1.2vh 1vw;font-size:min(1.55vw,3vh);line-height:1}
-.cal .ym{font-weight:700;margin-bottom:.6vh;text-align:center}
+.cal{flex:none;background:var(--panel);border-radius:2vh;padding:1vh 1vw;font-size:min(2vw,3.7vh);line-height:1;font-weight:700}
+.cal .ym{font-weight:700;margin-bottom:.3vh;text-align:center}
 .cal table{border-collapse:collapse}
-.cal th,.cal td{width:2.15em;height:1.75em;text-align:center;padding:0;font-weight:500}
-.cal th{color:var(--sub);font-weight:400;font-size:.85em}
+.cal th,.cal td{width:2.1em;height:1.42em;text-align:center;padding:0;font-weight:700}
+.cal th{color:var(--sub);font-size:.85em}
 .cal .su{color:var(--dn)}.cal .sa{color:var(--rain)}
-.cal td.td span{display:inline-grid;place-items:center;width:1.75em;height:1.75em;border-radius:50%;background:var(--ink);color:var(--bg);font-weight:700}
+.cal td.td span{display:inline-grid;place-items:center;width:1.4em;height:1.4em;border-radius:50%;background:var(--ink);color:var(--bg);font-weight:700}
 .slot{display:grid;height:100%}.slot>.v{grid-area:1/1;transition:opacity .6s}
 body.mk .wx,body:not(.mk) .mk{opacity:0;pointer-events:none}
 .card{background:var(--panel);border-radius:2.2vh;padding:1.6vh 2vw;height:100%}
@@ -102,8 +102,8 @@ button:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
 <section class="top">
  <div class="lt">
   <div class="clock">
-   <div class="time num"><span id="hm">--:--</span><span class="sec" id="ss">--</span></div>
-   <div class="date" id="date"></div>
+   <div class="time num"><span id="hm">--:--</span></div>
+   <div class="date"><span id="date"></span><span class="sec num" id="ss">--</span></div>
   </div>
   <div class="cal" id="cal"></div>
  </div>
@@ -189,7 +189,7 @@ function tick(){
  const d=new Date();
  $('hm').textContent=`${d.getHours()}:${String(d.getMinutes()).padStart(2,'0')}`;
  $('ss').textContent=String(d.getSeconds()).padStart(2,'0');
- $('date').textContent=`${d.getMonth()+1}月${d.getDate()}日（${WD[d.getDay()]}）`;
+ $('date').textContent=`${d.getMonth()+1}月${d.getDate()}日(${WD[d.getDay()]})`;
  const key=d.toDateString();if(key!==calKey){calKey=key;drawCal(d)}
 }
 tick();setInterval(tick,1000);

@@ -1,0 +1,327 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="天気と株価">
+<meta name="theme-color" content="#0b1a2a">
+<title>天気と株価の時計</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;500;700&family=Noto+Sans+JP:wght@400;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: 静かな置き時計。遠くから一目で読める
+   IDEA: 駅の発車標のような横長パネル。天気と株価が交互にめくれる
+   PICTURE: 巨大な時刻＋空模様アイコン／S&P500の当日チャート
+   COLOUR/TYPE: 夜は深い藍、昼は明るい空色。Inter数字＋Noto Sans JP
+   LAYOUT: 左上=時計、右上=現在値、下段=時間別・週間 or チャート */
+:root{--bg:#0b1a2a;--panel:#12263b;--ink:#eaf3fb;--sub:#8fa9c2;--acc:#ffb347;--rain:#5fb4ff;--line:#1f3a55;--up:#2ecc71;--dn:#ff5a5f}
+body.day{--bg:#dcecf8;--panel:#fff;--ink:#0b1a2a;--sub:#4d6680;--acc:#e07b00;--rain:#1a7ae0;--line:#c5d9ea;--up:#0a9a4a;--dn:#d62f35}
+*{box-sizing:border-box;min-width:0;margin:0}
+html,body{height:100%}
+body{background:var(--bg);color:var(--ink);font-family:"Noto Sans JP",system-ui,sans-serif;overflow:hidden;
+ padding:max(env(safe-area-inset-top),2.4vh) max(env(safe-area-inset-right),2.5vw) max(env(safe-area-inset-bottom),2vh) max(env(safe-area-inset-left),2.5vw);
+ display:grid;grid-template-rows:minmax(0,1.22fr) minmax(0,1.68fr);gap:1.6vh;transition:background .8s}
+.num{font-family:Inter,system-ui,sans-serif;font-variant-numeric:tabular-nums}
+.top{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:2.5vw;align-items:center}
+.clock .time{font-size:min(16vw,25vh);font-weight:300;line-height:.9;letter-spacing:-.03em;white-space:nowrap}
+.clock .sec{font-size:.32em;color:var(--sub);font-weight:500;margin-left:.15em}
+.clock .date{font-size:min(4.2vw,7.2vh);color:var(--sub);margin-top:.8vh;line-height:1.2;white-space:nowrap}
+.slot{display:grid;height:100%}.slot>.v{grid-area:1/1;transition:opacity .6s}
+body.mk .wx,body:not(.mk) .mk{opacity:0;pointer-events:none}
+.card{background:var(--panel);border-radius:2.2vh;padding:1.6vh 2vw;height:100%}
+.now{display:grid;grid-template-columns:auto minmax(0,1fr);grid-template-rows:auto minmax(0,1fr) auto;row-gap:.4vh;column-gap:1.5vw;align-items:center}
+.hd{grid-column:1/3;display:flex;justify-content:space-between;align-items:center;gap:1vw;font-size:min(2.1vw,3.9vh);color:var(--sub);white-space:nowrap}
+.hd .plc{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer;min-height:32px}
+.now .ico{width:min(10vw,13.5vh);height:min(10vw,13.5vh)}
+.big{font-size:min(9vw,11vh);font-weight:500;line-height:1;white-space:nowrap}
+.big small{font-size:.35em;color:var(--sub)}
+.now .desc{font-size:min(3vw,4.4vh);font-weight:700}
+.meta{grid-column:1/3;display:flex;gap:1.6vw;flex-wrap:wrap;font-size:min(2.1vw,3.9vh);color:var(--sub);white-space:nowrap}
+.meta b{color:var(--ink);font-weight:500}
+.q{display:flex;flex-direction:column;justify-content:space-between}
+.q .big{font-size:min(8vw,11vh)}
+.q .ch{font-size:min(3vw,4.8vh);font-weight:700;white-space:nowrap;margin-top:.6vh}
+.up{color:var(--up)}.dn{color:var(--dn)}
+.lowwx{display:grid;grid-template-rows:minmax(0,1fr) minmax(0,1fr);gap:1.6vh}
+.row{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:.8vw;background:var(--panel);border-radius:2vh;padding:1vh .8vw}
+.cell{display:flex;flex-direction:column;align-items:center;justify-content:space-between;text-align:center;line-height:1.15;font-size:min(2.6vw,4.6vh);font-weight:500;white-space:nowrap}
+.cell .ico{width:min(4vw,7vh);height:min(4vw,7vh)}
+.cell .tp{font-size:1.25em;font-weight:700}
+#daily .tp{font-size:1.08em}#daily .iv{gap:.1em}#daily .iv .ico{width:min(3.6vw,6.6vh);height:min(3.6vw,6.6vh)}
+.cell .iv{display:flex;align-items:center;justify-content:center;gap:.25em}
+.cell .iv .ico{flex:none;width:min(4.6vw,8.5vh);height:min(4.6vw,8.5vh)}
+.cell .h{color:var(--sub)}.cell .p{color:var(--rain)}
+.cell .hi{color:var(--acc);font-weight:700}.cell .lo{color:var(--rain)}
+.cell.today .h{color:var(--ink);font-weight:700}
+.chart{background:var(--panel);border-radius:2vh;position:relative}
+.chart svg{position:absolute;inset:0;width:100%;height:100%}
+.chart text{fill:var(--sub);font:500 min(1.6vw,2.9vh) Inter,system-ui,sans-serif}
+.msg{position:absolute;inset:0;display:grid;place-items:center;text-align:center;color:var(--sub);font-size:min(2.2vw,4vh);padding:2vw;line-height:1.6}
+.dots{position:fixed;left:50%;top:max(env(safe-area-inset-top),.7vh);transform:translateX(-50%);display:flex;gap:8px}
+.dots i{width:8px;height:8px;border-radius:50%;background:var(--sub);opacity:.3;transition:opacity .4s}.dots i.on{opacity:1}
+.status{position:fixed;left:50%;top:max(env(safe-area-inset-top),.4vh);background:var(--panel);padding:2px 10px;border-radius:99px;transform:translateX(-50%);font-size:12px;color:var(--sub);pointer-events:none;white-space:nowrap}
+.tools{position:fixed;left:max(env(safe-area-inset-left),2.5vw);top:max(env(safe-area-inset-top),1vh);display:flex;gap:6px;opacity:0;pointer-events:none;transition:opacity .3s}
+.tools.show,.tools:focus-within{opacity:1;pointer-events:auto}
+.clock{cursor:pointer}
+.tools button{background:var(--panel);color:var(--ink);border:1px solid var(--line);border-radius:10px;min-width:44px;min-height:44px;font-size:13px;cursor:pointer}
+dialog{border:0;border-radius:16px;background:var(--panel);color:var(--ink);padding:20px;width:min(440px,92vw)}
+dialog::backdrop{background:#0008}
+dialog input,dialog select{width:100%;font-size:16px;padding:10px 12px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink)}
+dialog label{display:block;font-size:14px;color:var(--sub);margin:14px 0 6px}
+dialog .note{font-size:13px;color:var(--sub);margin-top:8px;line-height:1.5}
+dialog ul{list-style:none;padding:0;margin-top:10px;max-height:40vh;overflow:auto}
+dialog li button{width:100%;text-align:left;background:none;border:0;border-bottom:1px solid var(--line);color:var(--ink);padding:12px 4px;font-size:15px;cursor:pointer}
+dialog .x{margin-top:14px;float:right;background:none;border:1px solid var(--line);color:var(--ink);border-radius:10px;padding:8px 16px;cursor:pointer;min-height:44px}
+button:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.portrait{display:none}
+@media (orientation:portrait){
+ body{grid-template-rows:auto auto auto;overflow:auto}
+ .top{grid-template-columns:1fr}
+ .clock .time{font-size:24vw}.clock .date{font-size:5vw}
+ .lowwx{grid-template-rows:auto auto}.chart{min-height:40vh}
+ .row{grid-auto-flow:row;grid-template-columns:repeat(4,minmax(0,1fr))}
+ .cell{font-size:4.4vw;padding:6px 0}.cell .ico{width:9vw;height:9vw}
+ .now .ico{width:24vw;height:24vw}.big{font-size:14vw}.now .desc,.hd,.meta,.q .ch{font-size:4vw}
+ .portrait{display:block;text-align:center;color:var(--sub);font-size:13px}
+}
+@media (prefers-reduced-motion:no-preference){.spin{animation:sp 40s linear infinite;transform-origin:32px 32px}@keyframes sp{to{transform:rotate(360deg)}}}
+</style>
+</head>
+<body>
+<section class="top">
+ <div class="clock">
+  <div class="time num"><span id="hm">--:--</span><span class="sec" id="ss">--</span></div>
+  <div class="date" id="date"></div>
+ </div>
+ <div class="slot">
+  <div class="v wx card now">
+   <div class="hd"><button id="chg" type="button" class="plc"><span id="place">牛久市</span> ▾</button><span id="sun" class="num"></span></div>
+   <svg class="ico" id="nowIco" viewBox="0 0 64 64"></svg>
+   <div><div class="big num" id="nowT">--<small>°C</small></div><div class="desc" id="nowD">読み込み中…</div></div>
+   <div class="meta" id="nowM"></div>
+  </div>
+  <div class="v mk card q">
+   <div class="hd"><span id="qName">S&amp;P 500</span><span id="qState"></span></div>
+   <div><div class="big num" id="qPx">----</div><div class="ch num" id="qCh"></div></div>
+   <div class="meta" id="qMeta"></div>
+  </div>
+ </div>
+</section>
+<section class="slot">
+ <div class="v wx lowwx"><section class="row" id="hourly"></section><section class="row" id="daily"></section></div>
+ <div class="v mk chart" id="chart"><svg id="csvg"></svg><div class="msg" id="cMsg">右上の「設定」でAPIキーを入れると<br>S&amp;P500を表示します</div></div>
+</section>
+<p class="portrait">横向きにすると大きく表示されます。時計をタップすると設定ボタンが出ます</p>
+<div class="dots"><i id="d0" class="on"></i><i id="d1"></i></div>
+<div class="tools" id="tools"><button id="sw" type="button">切替</button><button id="set" type="button">設定</button><button id="fs" type="button">全画面</button><button id="wl" type="button">常時点灯</button></div>
+<div class="status" id="status"></div>
+
+<dialog id="sdlg">
+ <strong>設定</strong>
+ <label for="key">Twelve Data のAPIキー（無料）</label>
+ <input id="key" placeholder="APIキーを貼り付け" autocomplete="off" spellcheck="false">
+ <p class="note">twelvedata.com で無料登録するとキーが出ます（無料枠は1日800回。この画面は1日500回前後に収まるよう更新します）。キーはこの端末のブラウザ内にだけ保存されます。</p>
+ <label for="iv">天気と株価の切替間隔</label>
+ <select id="iv"><option value="10">10秒</option><option value="15">15秒</option><option value="30">30秒</option><option value="60">1分</option><option value="0">自動で切替しない</option></select>
+ <button class="x" id="sok" type="button">保存</button>
+</dialog>
+<dialog id="dlg">
+ <form id="sf"><input id="q" placeholder="地名を入力（例：東京、つくば、蘇州）" autocomplete="off"></form>
+ <ul id="res"></ul>
+ <button class="x" id="close" type="button">閉じる</button>
+</dialog>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const WD=['日','月','火','水','木','金','土'];
+const hhmm=d=>d.toTimeString().slice(0,5);
+const ls={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+let loc=ls.get('wc-loc',{name:'牛久市',lat:35.9795,lon:140.1494});
+let apiKey=ls.get('wc-key','');
+let ivSec=ls.get('wc-iv',15);
+const st={wx:'',mk:''};
+const showStatus=()=>{const t=[st.wx,st.mk].filter(s=>s&&s.includes('できません')).join('　｜　');$('status').textContent=t;$('status').style.display=t?'block':'none'};
+
+/* ===== 時計（タップで操作ボタンを表示） ===== */
+let tT=null;document.querySelector('.clock').onclick=()=>{$('tools').classList.add('show');clearTimeout(tT);tT=setTimeout(()=>$('tools').classList.remove('show'),8000)};
+function tick(){
+ const d=new Date();
+ $('hm').textContent=`${d.getHours()}:${String(d.getMinutes()).padStart(2,'0')}`;
+ $('ss').textContent=String(d.getSeconds()).padStart(2,'0');
+ $('date').textContent=`${d.getFullYear()}年${d.getMonth()+1}月${d.getDate()}日（${WD[d.getDay()]}）`;
+}
+tick();setInterval(tick,1000);
+
+/* ===== 天気アイコン ===== */
+const codeInfo=c=>{
+ if(c===0)return['sun','快晴'];if(c===1)return['sun','晴れ'];if(c===2)return['pcloud','晴れ時々曇り'];if(c===3)return['cloud','曇り'];
+ if(c===45||c===48)return['fog','霧'];if(c>=51&&c<=57)return['rain','霧雨'];if(c>=61&&c<=67)return[c>=65?'hrain':'rain',c>=65?'強い雨':'雨'];
+ if(c>=71&&c<=77)return['snow','雪'];if(c>=80&&c<=82)return['rain','にわか雨'];if(c===85||c===86)return['snow','にわか雪'];
+ if(c>=95)return['storm','雷雨'];return['cloud','—'];
+};
+const SUN='<circle cx="32" cy="32" r="12" fill="#ffb347"/><g class="spin" stroke="#ffb347" stroke-width="4" stroke-linecap="round">'+[0,45,90,135,180,225,270,315].map(a=>`<line x1="32" y1="9" x2="32" y2="3" transform="rotate(${a} 32 32)"/>`).join('')+'</g>';
+const MOON='<path d="M40 14a18 18 0 1 0 12 30A16 16 0 0 1 40 14z" fill="#ffd98a"/>';
+const CLOUD=(x=0,y=0,f='#c9d6e3')=>`<path transform="translate(${x} ${y})" d="M18 46h28a10 10 0 0 0 0-20 14 14 0 0 0-27-2 11 11 0 0 0-1 22z" fill="${f}"/>`;
+const drops=(n,col)=>Array.from({length:n},(_,i)=>`<line x1="${22+i*9}" y1="50" x2="${19+i*9}" y2="58" stroke="${col}" stroke-width="3.5" stroke-linecap="round"/>`).join('');
+function icon(kind,night){
+ const sky=night?MOON:SUN;
+ switch(kind){
+  case'sun':return sky;
+  case'pcloud':return `<g transform="translate(-8 -8) scale(.85)">${sky}</g>`+CLOUD(4,6);
+  case'cloud':return CLOUD(-6,-4,'#9fb0c2')+CLOUD(2,2);
+  case'fog':return CLOUD(0,-6)+'<g stroke="#9fb0c2" stroke-width="3.5" stroke-linecap="round"><line x1="12" y1="50" x2="52" y2="50"/><line x1="18" y1="57" x2="46" y2="57"/></g>';
+  case'rain':return CLOUD(0,-6)+drops(3,'#5fb4ff');
+  case'hrain':return CLOUD(0,-6,'#8597aa')+drops(4,'#3d9bff');
+  case'snow':return CLOUD(0,-6)+[22,32,42].map(x=>`<circle cx="${x}" cy="54" r="3" fill="#fff" stroke="#9fb0c2"/>`).join('');
+  case'storm':return CLOUD(0,-6,'#7b8a9b')+'<path d="M33 40l-8 12h7l-4 10 11-14h-7l4-8z" fill="#ffd23f"/>';
+ }return CLOUD();
+}
+
+/* ===== 天気（10分ごと更新） ===== */
+let wxOk=0;
+async function loadWx(){
+ $('place').textContent=loc.name;
+ const u='https://api.open-meteo.com/v1/forecast?latitude='+loc.lat+'&longitude='+loc.lon+
+  '&current=temperature_2m,relative_humidity_2m,apparent_temperature,weather_code,wind_speed_10m,is_day'+
+  '&hourly=temperature_2m,weather_code,precipitation_probability,is_day'+
+  '&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max,sunrise,sunset'+
+  '&timezone=auto&forecast_days=7&wind_speed_unit=ms';
+ try{
+  const r=await fetch(u,{cache:'no-store'});if(!r.ok)throw 0;renderWx(await r.json());wxOk=Date.now();
+  st.wx='天気 '+hhmm(new Date())+'更新';
+ }catch(e){const where=location.protocol==='https:'||location.protocol==='http:'?'':'（ファイルのまま開いているため。URLで開いてください）';st.wx='天気を取得できません'+(where||'（再試行します）');if(!wxOk)$('nowD').textContent='取得できません'}
+ showStatus();
+}
+function renderWx(j){
+ const c=j.current,[k,label]=codeInfo(c.weather_code);
+ document.body.classList.toggle('day',!!c.is_day);
+ $('nowIco').innerHTML=icon(k,!c.is_day);
+ $('nowT').innerHTML=Math.round(c.temperature_2m)+'<small>°C</small>';
+ $('nowD').textContent=label;
+ const dd=j.daily;
+ $('nowM').innerHTML=`<span>体感 <b class="num">${Math.round(c.apparent_temperature)}°</b></span><span>湿度 <b class="num">${Math.round(c.relative_humidity_2m)}%</b></span><span>風 <b class="num">${Number(c.wind_speed_10m).toFixed(1)}m/s</b></span>`;
+ $('sun').textContent=`日の出 ${dd.sunrise[0].slice(11,16)}　日の入 ${dd.sunset[0].slice(11,16)}`;
+ const h=j.hourly;let i0=h.time.findIndex(t=>t.slice(0,13)===c.time.slice(0,13));if(i0<0)i0=0;
+ const hrs=[];for(let i=i0;hrs.length<8&&i<h.time.length;i+=3)hrs.push(i);
+ $('hourly').innerHTML=hrs.map((i,n)=>{const[kk]=codeInfo(h.weather_code[i]);
+  return `<div class="cell"><span class="h num">${n?Number(h.time[i].slice(11,13))+'時':'今'}</span><span class="iv"><svg class="ico" viewBox="0 0 64 64">${icon(kk,!h.is_day[i])}</svg><span class="num tp">${Math.round(h.temperature_2m[i])}°</span></span><span class="p num">${h.precipitation_probability[i]??'-'}%</span></div>`}).join('');
+ $('daily').innerHTML=dd.time.map((t,i)=>{const d=new Date(t+'T00:00');const[kk]=codeInfo(dd.weather_code[i]);
+  return `<div class="cell${i?'':' today'}"><span class="h">${i?`${d.getMonth()+1}/${d.getDate()}(${WD[d.getDay()]})`:'今日'}</span><span class="iv"><svg class="ico" viewBox="0 0 64 64">${icon(kk,false)}</svg><span class="num tp"><span class="lo">${Math.round(dd.temperature_2m_min[i])}°</span>/<span class="hi">${Math.round(dd.temperature_2m_max[i])}°</span></span></span><span class="p num">☂ ${dd.precipitation_probability_max[i]??'-'}%</span></div>`}).join('');
+}
+
+/* ===== S&P500（取引中は1分ごと、時間外は30分ごと） ===== */
+let sym=ls.get('wc-sym','SPX'),series=[],quote=null,mkOk=0,mkOpen=false,lastSeries=0;
+const fmt=(n,d=2)=>Number(n).toLocaleString('en-US',{minimumFractionDigits:d,maximumFractionDigits:d});
+async function td(path){
+ const r=await fetch('https://api.twelvedata.com/'+path+'&apikey='+encodeURIComponent(apiKey),{cache:'no-store'});
+ const j=await r.json();if(j.status==='error'||j.code)throw j;return j;
+}
+async function loadMk(force){
+ if(!apiKey){st.mk='';showStatus();return}
+ try{
+  let q;
+  try{q=await td('quote?symbol='+sym)}
+  catch(e){if(sym==='SPX'&&(e.code===403||e.code===404||e.code===400)){sym='SPY';ls.set('wc-sym',sym);q=await td('quote?symbol=SPY')}else throw e}
+  quote=q;mkOpen=!!q.is_market_open;
+  if(force||!series.length||Date.now()-lastSeries>5*60*1000){
+   const ts=await td('time_series?symbol='+sym+'&interval=5min&outputsize=90');
+   const vals=(ts.values||[]).slice().reverse();
+   const day=vals.length?vals[vals.length-1].datetime.slice(0,10):'';
+   series=vals.filter(v=>v.datetime.slice(0,10)===day).map(v=>({t:v.datetime.slice(11,16),c:+v.close}));
+   lastSeries=Date.now();
+  }
+  mkOk=Date.now();renderMk();st.mk='株価 '+hhmm(new Date())+'更新';
+ }catch(e){
+  const m=e&&e.message?String(e.message):'通信エラー';
+  st.mk='株価を取得できません';
+  if(!mkOk){$('cMsg').style.display='grid';$('cMsg').textContent='株価を取得できません：'+m.slice(0,120)}
+ }
+ showStatus();
+}
+function renderMk(){
+ const q=quote,ch=+q.change,pc=+q.percent_change,cls=ch>=0?'up':'dn',sg=ch>=0?'+':'';
+ $('qName').textContent=sym==='SPX'?'S&P 500':'SPY（S&P500）';
+ $('qState').textContent=(mkOpen?'● 取引中 ':'時間外 ')+String(q.datetime).slice(5,16).replace('-','/');
+ $('qPx').textContent=fmt(q.close);
+ $('qCh').className='ch num '+cls;$('qCh').textContent=`${sg}${fmt(ch)}（${sg}${pc.toFixed(2)}%）`;
+ $('qMeta').innerHTML=`<span>前日 <b class="num">${esc(fmt(q.previous_close))}</b></span><span>高値 <b class="num">${esc(fmt(q.high))}</b></span><span>安値 <b class="num">${esc(fmt(q.low))}</b></span>`;
+ drawChart();
+}
+const cs=$('csvg');
+function drawChart(){
+ if(!series.length||!quote)return;
+ $('cMsg').style.display='none';
+ const W=cs.clientWidth,H=cs.clientHeight;if(!W||!H)return;
+ const pad={l:W*.02,r:W*.09,t:H*.1,b:H*.16},prev=+quote.previous_close;
+ const ys=series.map(p=>p.c).concat(prev),mn=Math.min(...ys),mx=Math.max(...ys),sp=(mx-mn)||1;
+ const N=Math.max(series.length-1,78);/* 1日=約78本（5分足）で横幅を固定 */
+ const X=i=>pad.l+(W-pad.l-pad.r)*i/N,Y=v=>pad.t+(H-pad.t-pad.b)*(1-(v-mn)/sp);
+ const up=series[series.length-1].c>=prev,col=getComputedStyle(document.body).getPropertyValue(up?'--up':'--dn').trim();
+ const line=series.map((p,i)=>`${i?'L':'M'}${X(i).toFixed(1)} ${Y(p.c).toFixed(1)}`).join('');
+ const area=line+`L${X(series.length-1).toFixed(1)} ${H-pad.b}L${X(0).toFixed(1)} ${H-pad.b}Z`;
+ const ticks=[];series.forEach((p,i)=>{if(/:(00|30)$/.test(p.t)&&p.t.endsWith(':00')&&(+p.t.slice(0,2))%2===0)ticks.push(i)});
+ const lx=X(series.length-1),ly=Y(series[series.length-1].c);
+ cs.innerHTML=`<defs><linearGradient id="g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${col}" stop-opacity=".35"/><stop offset="1" stop-color="${col}" stop-opacity="0"/></linearGradient></defs>
+ <line x1="${pad.l}" x2="${W-pad.r}" y1="${Y(prev)}" y2="${Y(prev)}" stroke="currentColor" stroke-opacity=".35" stroke-dasharray="4 5"/>
+ <text x="${W-pad.r+6}" y="${Y(prev)+4}">前日 ${esc(fmt(prev,0))}</text>
+ <path d="${area}" fill="url(#g)"/><path d="${line}" fill="none" stroke="${col}" stroke-width="${Math.max(2,H/120)}" stroke-linejoin="round"/>
+ <circle cx="${lx}" cy="${ly}" r="${Math.max(4,H/60)}" fill="${col}"/>
+ ${Math.abs(Y(mx)-Y(prev))>H*.08?`<text x="${W-pad.r+6}" y="${Y(mx)+4}">${esc(fmt(mx,0))}</text>`:''}${Math.abs(Y(mn)-Y(prev))>H*.08?`<text x="${W-pad.r+6}" y="${Y(mn)+4}">${esc(fmt(mn,0))}</text>`:''}
+ ${W>520?ticks.map(i=>`<text x="${X(i)}" y="${H-pad.b/3}" text-anchor="middle">${esc(series[i].t)}</text>`).join(''):''}
+ <text x="${pad.l}" y="${pad.t*.7}">当日の値動き（5分足・NY時間）</text>`;
+ cs.style.color=getComputedStyle(document.body).color;
+}
+const cro=new ResizeObserver(drawChart);cro.observe(cs);
+
+/* ===== 定期更新 ===== */
+loadWx();loadMk(true);
+setInterval(()=>{if(Date.now()-wxOk>10*60*1000)loadWx()},60*1000);
+setInterval(()=>{if(!apiKey)return;const wait=mkOpen?60*1000:30*60*1000;if(Date.now()-mkOk>=wait-2000)loadMk(false)},60*1000);
+document.addEventListener('visibilitychange',()=>{if(document.hidden)return;if(Date.now()-wxOk>5*60*1000)loadWx();if(apiKey&&Date.now()-mkOk>2*60*1000)loadMk(true);reWake()});
+
+/* ===== 天気⇔株価の交互表示 ===== */
+let view=0,swT=null;
+function setView(v){view=v;document.body.classList.toggle('mk',v===1);$('d0').classList.toggle('on',v===0);$('d1').classList.toggle('on',v===1);if(v===1)requestAnimationFrame(drawChart)}
+function startSwap(){clearInterval(swT);if(ivSec>0)swT=setInterval(()=>setView(apiKey?1-view:0),ivSec*1000)}
+$('sw').onclick=()=>{setView(1-view);startSwap()};
+startSwap();
+
+/* ===== 設定 ===== */
+const sdlg=$('sdlg');
+$('set').onclick=()=>{$('key').value=apiKey;$('iv').value=String(ivSec);sdlg.showModal()};
+$('sok').onclick=()=>{const k=$('key').value.trim();const changed=k!==apiKey;apiKey=k;ls.set('wc-key',k);ivSec=+$('iv').value;ls.set('wc-iv',ivSec);
+ if(changed){sym='SPX';ls.set('wc-sym',sym);series=[];mkOk=0}sdlg.close();startSwap();if(apiKey){loadMk(true);setView(1)}else{setView(0);showStatus()}};
+
+/* ===== 地点検索 ===== */
+const dlg=$('dlg');
+$('chg').onclick=()=>{$('res').innerHTML='';$('q').value='';dlg.showModal();$('q').focus()};
+$('close').onclick=()=>dlg.close();
+$('sf').onsubmit=async e=>{
+ e.preventDefault();const q=$('q').value.trim();if(!q)return;
+ $('res').innerHTML='<li style="padding:12px 4px">検索中…</li>';
+ try{
+  const r=await fetch('https://geocoding-api.open-meteo.com/v1/search?count=8&language=ja&name='+encodeURIComponent(q));
+  const L=(await r.json()).results||[];
+  if(!L.length){$('res').innerHTML='<li style="padding:12px 4px">見つかりません</li>';return}
+  $('res').innerHTML=L.map((p,i)=>`<li><button type="button" data-i="${i}">${esc(p.name)}　<small style="opacity:.6">${esc([p.admin1,p.country].filter(Boolean).join('・'))}</small></button></li>`).join('');
+  $('res').querySelectorAll('button').forEach(b=>b.onclick=()=>{const p=L[+b.dataset.i];
+   loc={name:p.name,lat:p.latitude,lon:p.longitude};ls.set('wc-loc',loc);dlg.close();loadWx()});
+ }catch(err){$('res').innerHTML='<li style="padding:12px 4px">検索できません</li>'}
+};
+
+/* ===== 全画面・常時点灯 ===== */
+if(!document.documentElement.requestFullscreen)$('fs').style.display='none';/* iPhoneはホーム画面に追加で全画面 */
+if(!('wakeLock' in navigator))$('wl').style.display='none';
+$('fs').onclick=async()=>{try{if(document.fullscreenElement)await document.exitFullscreen();else{await document.documentElement.requestFullscreen();try{await screen.orientation.lock('landscape')}catch(e){}}}catch(e){$('status').textContent='この端末では全画面にできません'}};
+let lock=null,wantWake=false;
+async function wake(){try{lock=await navigator.wakeLock.request('screen');wantWake=true;$('wl').textContent='点灯中';lock.addEventListener('release',()=>{if(!wantWake)$('wl').textContent='常時点灯'})}catch(e){$('status').textContent='この端末では常時点灯に対応していません'}}
+function reWake(){if(wantWake&&(!lock||lock.released))wake()}
+$('wl').onclick=()=>{if(lock&&!lock.released){wantWake=false;lock.release();$('wl').textContent='常時点灯'}else wake()};
+}
+</script>
+</body>
+</html>

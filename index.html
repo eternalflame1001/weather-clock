@@ -54,8 +54,9 @@ body.mk .wx,body:not(.mk) .mk{opacity:0;pointer-events:none}
 .meta b{color:var(--ink);font-weight:500}
 .stats{justify-self:end;display:grid;grid-template-columns:auto auto;column-gap:1vw;row-gap:.3vh;font-size:min(2vw,3.8vh);white-space:nowrap;align-self:center}
 .stats span{color:var(--sub)}.stats b{font-weight:700;text-align:right}
-.q{display:grid;grid-template-columns:auto minmax(0,1fr);grid-template-rows:auto minmax(0,1fr);align-items:center;column-gap:1vw}
+.q{display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-rows:auto minmax(0,1fr);align-items:center;column-gap:1vw}
 .q .big{font-size:min(8vw,11vh)}
+.q .big.long{font-size:min(6vw,8.6vh)}
 .q .ch{font-size:min(3vw,4.8vh);font-weight:700;white-space:nowrap;margin-top:.6vh}
 .up{color:var(--up)}.dn{color:var(--dn)}
 .lowwx{display:grid;grid-template-rows:minmax(0,1fr) minmax(0,1fr);gap:1.6vh}
@@ -153,7 +154,7 @@ button:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
  </div>
 </section>
 <p class="portrait">横向きにすると大きく表示されます。時計をタップすると設定ボタンが出ます</p>
-<div class="dots"><i id="d0" class="on"></i><i id="d1"></i></div>
+<div class="dots" id="dots"></div>
 <div class="tools" id="tools"><button id="sw" type="button">切替</button><button id="set" type="button">設定</button><button id="fs" type="button">全画面</button><button id="wl" type="button">常時点灯</button></div>
 <div class="status" id="status"></div>
 
@@ -333,6 +334,14 @@ function renderWx(j){
 
 /* ===== S&P500（取引中は1分ごと、時間外は30分ごと） ===== */
 let sym=ls.get('wc-sym','SPX'),series=[],quote=null,mkOk=0,mkOpen=false,lastSeries=0;
+/* 日経平均：GitHub Actionsが10分ごとに取ってきたデータを読む（APIキー不要） */
+let nk=null,nkOk=0,cur='us';
+const NK_URL='https://raw.githubusercontent.com/eternalflame1001/weather-clock/data/nikkei.json';
+async function loadNk(){
+ try{const r=await fetch(NK_URL+'?t='+Date.now(),{cache:'no-store'});if(!r.ok)throw 0;nk=await r.json();nkOk=Date.now();
+  if(view===2)renderMk();}catch(e){}
+}
+function tokyoOpen(){const j=new Date(Date.now()+9*3600e3),d=j.getUTCDay(),m=j.getUTCHours()*60+j.getUTCMinutes();return d>0&&d<6&&m>=540&&m<=960}
 const fmt=(n,d=2)=>Number(n).toLocaleString('en-US',{minimumFractionDigits:d,maximumFractionDigits:d});
 async function td(path){
  const r=await fetch('https://api.twelvedata.com/'+path+'&apikey='+encodeURIComponent(apiKey),{cache:'no-store'});
@@ -373,28 +382,31 @@ async function loadFx(){
   $('fxMeta').innerHTML=`<span>前日</span><b>${esc(fmt(q.previous_close))}</b><span>高値</span><b>${esc(fmt(q.high))}</b><span>安値</span><b>${esc(fmt(q.low))}</b>`;
  }catch(e){$('fxState').textContent='取得できません'}
 }
+function curData(){return cur==='jp'?(nk?{q:nk,s:nk.series||[]}:null):(quote?{q:quote,s:series}:null)}
 function renderMk(){
- const q=quote,ch=+q.change,pc=+q.percent_change,cls=ch>=0?'up':'dn',sg=ch>=0?'+':'';
- $('qName').textContent=sym==='SPX'?'S&P 500':'SPY（S&P500）';
- $('qState').textContent=(mkOpen?'● 取引中 ':'時間外 ')+String(q.datetime).slice(5,16).replace('-','/');
- $('qPx').textContent=fmt(q.close);
- $('qCh').className='ch num '+cls;$('qCh').textContent=`${sg}${fmt(ch)}（${sg}${pc.toFixed(2)}%）`;
- $('qMeta').innerHTML=`<span>前日</span><b>${esc(fmt(q.previous_close))}</b><span>高値</span><b>${esc(fmt(q.high))}</b><span>安値</span><b>${esc(fmt(q.low))}</b>`;
+ const D=curData();if(!D){cs.innerHTML='';$('cMsg').style.display='grid';return}
+ const q=D.q,jp=cur==='jp',ch=+q.change,pc=+q.percent_change,cls=ch>=0?'up':'dn',sg=ch>=0?'+':'',sd=jp?0:2;
+ $('qName').textContent=jp?'日経平均':sym==='SPX'?'S&P 500':'SPY（S&P500）';
+ if(jp){const t=new Date(q.market_time*1000);$('qState').textContent=(q.is_market_open?'● 取引中 ':'時間外 ')+`${t.getMonth()+1}/${t.getDate()} ${hhmm(t)}`}
+ else $('qState').textContent=(mkOpen?'● 取引中 ':'時間外 ')+String(q.datetime).slice(5,16).replace('-','/');
+ $('qPx').textContent=fmt(q.close);$('qPx').classList.toggle('long',jp);
+ $('qCh').className='ch num '+cls;$('qCh').textContent=`${sg}${fmt(ch,sd)}（${sg}${pc.toFixed(2)}%）`;
+ $('qMeta').innerHTML=`<span>前日</span><b>${esc(fmt(q.previous_close,sd))}</b><span>高値</span><b>${esc(fmt(q.high,sd))}</b><span>安値</span><b>${esc(fmt(q.low,sd))}</b>`;
  drawChart();
 }
 const cs=$('csvg');
 function drawChart(){
- if(!series.length||!quote)return;
+ const D=curData();if(!D||!D.s.length)return;const series=D.s,quote=D.q,jp=cur==='jp';
  $('cMsg').style.display='none';
  const W=cs.clientWidth,H=cs.clientHeight;if(!W||!H)return;
  const pad={l:W*.02,r:Math.max(W*.09,78),t:H*.1,b:H*.16},prev=+quote.previous_close;
  const ys=series.map(p=>p.c).concat(prev),mn=Math.min(...ys),mx=Math.max(...ys),sp=(mx-mn)||1;
- const N=Math.max(series.length-1,78);/* 1日=約78本（5分足）で横幅を固定 */
+ const N=Math.max(series.length-1,jp?68:78);/* 1日の本数（5分足）で横幅を固定：米国約78本、東京約68本 */
  const X=i=>pad.l+(W-pad.l-pad.r)*i/N,Y=v=>pad.t+(H-pad.t-pad.b)*(1-(v-mn)/sp);
  const up=series[series.length-1].c>=prev,col=getComputedStyle(document.body).getPropertyValue(up?'--up':'--dn').trim();
  const line=series.map((p,i)=>`${i?'L':'M'}${X(i).toFixed(1)} ${Y(p.c).toFixed(1)}`).join('');
  const area=line+`L${X(series.length-1).toFixed(1)} ${H-pad.b}L${X(0).toFixed(1)} ${H-pad.b}Z`;
- const ticks=[];series.forEach((p,i)=>{if(/:(00|30)$/.test(p.t)&&p.t.endsWith(':00')&&(+p.t.slice(0,2))%2===0)ticks.push(i)});
+ const ticks=[];series.forEach((p,i)=>{if(p.t.endsWith(':00')&&(+p.t.slice(0,2))%2===(jp?1:0))ticks.push(i)});
  const lx=X(series.length-1),ly=Y(series[series.length-1].c);
  cs.innerHTML=`<defs><linearGradient id="g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${col}" stop-opacity=".35"/><stop offset="1" stop-color="${col}" stop-opacity="0"/></linearGradient></defs>
  <line x1="${pad.l}" x2="${W-pad.r}" y1="${Y(prev)}" y2="${Y(prev)}" stroke="currentColor" stroke-opacity=".35" stroke-dasharray="4 5"/>
@@ -402,25 +414,31 @@ function drawChart(){
  <path d="${area}" fill="url(#g)"/><path d="${line}" fill="none" stroke="${col}" stroke-width="${Math.max(2,H/120)}" stroke-linejoin="round"/>
  <circle cx="${lx}" cy="${ly}" r="${Math.max(4,H/60)}" fill="${col}"/>
  ${Math.abs(Y(mx)-Y(prev))>H*.08?`<text x="${W-pad.r+6}" y="${Y(mx)+4}">${esc(fmt(mx,0))}</text>`:''}${Math.abs(Y(mn)-Y(prev))>H*.08?`<text x="${W-pad.r+6}" y="${Y(mn)+4}">${esc(fmt(mn,0))}</text>`:''}
- ${W>520?ticks.map(i=>`<text x="${X(i)}" y="${H-pad.b/3}" text-anchor="middle">${esc(series[i].t)}</text>`).join(''):''}
- <text x="${pad.l}" y="${pad.t*.7}">当日の値動き（5分足・NY時間）</text>`;
+ ${W>520?ticks.map(i=>`<text x="${X(i)}" y="${H-pad.b/3}" text-anchor="${X(i)<40?'start':'middle'}">${esc(series[i].t)}</text>`).join(''):''}
+ <text x="${pad.l}" y="${pad.t*.7}">${jp?'当日の値動き（5分足・日本時間）':'当日の値動き（5分足・NY時間）'}</text>`;
  cs.style.color=getComputedStyle(document.body).color;
 }
 const cro=new ResizeObserver(drawChart);cro.observe(cs);
 
 /* ===== 定期更新 ===== */
-loadWx();loadMk(true);
+loadWx();loadMk(true);loadNk();
+setInterval(()=>{const wait=tokyoOpen()?5*60*1000:30*60*1000;if(Date.now()-nkOk>=wait-2000)loadNk()},60*1000);
 setInterval(()=>{if(Date.now()-wxOk>10*60*1000)loadWx()},60*1000);
 setInterval(()=>{if(!apiKey)return;const wait=mkOpen?2*60*1000:30*60*1000;if(Date.now()-mkOk>=wait-2000)loadMk(false)},60*1000);
 setInterval(()=>{if(!apiKey)return;const wait=fxOpen?5*60*1000:30*60*1000;if(Date.now()-fxOk>=wait-2000)loadFx()},60*1000);
 loadFx();
-document.addEventListener('visibilitychange',()=>{if(document.hidden)return;if(Date.now()-wxOk>5*60*1000)loadWx();if(apiKey&&Date.now()-mkOk>2*60*1000)loadMk(true);if(apiKey&&Date.now()-fxOk>5*60*1000)loadFx();reWake()});
+document.addEventListener('visibilitychange',()=>{if(document.hidden)return;if(Date.now()-wxOk>5*60*1000)loadWx();if(apiKey&&Date.now()-mkOk>2*60*1000)loadMk(true);if(apiKey&&Date.now()-fxOk>5*60*1000)loadFx();if(Date.now()-nkOk>5*60*1000)loadNk();reWake()});
 
 /* ===== 天気⇔株価の交互表示 ===== */
 let view=0,swT=null;
-function setView(v){view=v;document.body.classList.toggle('mk',v===1);$('d0').classList.toggle('on',v===0);$('d1').classList.toggle('on',v===1);if(v===1)requestAnimationFrame(drawChart)}
-function startSwap(){clearInterval(swT);if(ivSec>0)swT=setInterval(()=>setView(apiKey?1-view:0),ivSec*1000)}
-$('sw').onclick=()=>{setView(1-view);startSwap()};
+/* 0＝天気、1＝S&P500、2＝日経平均（データがある画面だけ順に回す） */
+function views(){const a=[0];if(apiKey)a.push(1);if(nk)a.push(2);return a}
+function setView(v){view=v;document.body.classList.toggle('mk',v>0);if(v>0){cur=v===2?'jp':'us';renderMk()}
+ $('dots').innerHTML=views().map(x=>`<i class="${x===v?'on':''}"></i>`).join('');if(v>0)requestAnimationFrame(drawChart)}
+function nextView(){const a=views();setView(a[(a.indexOf(view)+1)%a.length])}
+function startSwap(){clearInterval(swT);if(ivSec>0)swT=setInterval(nextView,ivSec*1000)}
+setView(0);
+$('sw').onclick=()=>{nextView();startSwap()};
 startSwap();
 
 /* ===== 設定 ===== */
@@ -452,7 +470,7 @@ $('sf').onsubmit=async e=>{
 };
 
 /* ===== 自動アップデート（GitHubの更新を5分おきに確認して自動で読み直す） ===== */
-const VER='2026-11-30-1850';
+const VER='2026-11-30-2110';
 async function checkUpdate(){
  try{const t=await (await fetch('./index.html?t='+Date.now(),{cache:'no-store'})).text();
   const m=t.match(/const VER='([^']+)'/);if(m&&m[1]!==VER)location.replace('./?v='+m[1]);}catch(e){}

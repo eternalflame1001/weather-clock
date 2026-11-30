@@ -150,7 +150,7 @@ button:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
  <div class="v mk mkl">
   <div class="chart" id="chart"><svg id="csvg"></svg><div class="msg" id="cMsg">読み込み中…</div></div>
   <div class="card fx">
-   <div class="hd"><span>ドル円</span><span id="fxState"></span></div>
+   <div class="hd"><span>USD/JPY</span><span id="fxState"></span></div>
    <div><div class="fxp num" id="fxPx">---.--<small>円</small></div><div class="ch num" id="fxCh"></div></div>
    <div class="stats num" id="fxMeta"></div>
   </div>
@@ -383,7 +383,7 @@ function curData(){const q=M[cur];return q?{q,s:q.series||[]}:null}
 function renderMk(){
  const D=curData();if(!D){cs.innerHTML='';$('cMsg').style.display='grid';return}
  const q=D.q,jp=cur==='jp',ch=+q.change,pc=+q.percent_change,cls=ch>=0?'up':'dn',sg=ch>=0?'+':'',sd=0;
- $('qName').textContent={us:'S&P 500',nq:'ナスダック総合',jp:'日経平均'}[cur];
+ $('qName').textContent={us:'S&P 500',nq:'NASDAQ',jp:'NIKKEI 225'}[cur];
  const tm=new Intl.DateTimeFormat('ja-JP',{timeZone:jp?'Asia/Tokyo':'America/New_York',month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit'}).format(new Date(q.market_time*1000));
  $('qState').textContent=(q.is_market_open?'● 取引中 ':'時間外 ')+tm;
  $('qPx').textContent=fmt(q.close);$('qPx').classList.add('long');
@@ -480,7 +480,7 @@ $('sf').onsubmit=async e=>{
 };
 
 /* ===== 自動アップデート（GitHubの更新を5分おきに確認して自動で読み直す） ===== */
-const VER='2026-11-30-2155';
+const VER='2026-11-30-2200';
 async function checkUpdate(){
  try{const t=await (await fetch('./index.html?t='+Date.now(),{cache:'no-store'})).text();
   const m=t.match(/const VER='([^']+)'/);if(m&&m[1]!==VER)location.replace('./?v='+m[1]);}catch(e){}

@@ -1,5 +1,5 @@
-"""日経平均（^N225）とS&P500（^GSPC）の当日データをYahoo Financeから取り、
-nikkei.json / sp500.json に書き出す。GitHub Actionsから定期実行される。
+"""日経平均（^N225）・S&P500（^GSPC）・ナスダック総合（^IXIC）の当日データをYahoo Financeから取り、
+nikkei.json / sp500.json / nasdaq.json に書き出す。GitHub Actionsから定期実行される。
 ページ（index.html）はこのJSONを読む。"""
 import json, urllib.request, datetime, sys
 from zoneinfo import ZoneInfo
@@ -7,6 +7,7 @@ from zoneinfo import ZoneInfo
 MARKETS = [
     ("%5EN225", "N225", "nikkei.json", "Asia/Tokyo"),
     ("%5EGSPC", "SPX", "sp500.json", "America/New_York"),
+    ("%5EIXIC", "IXIC", "nasdaq.json", "America/New_York"),
 ]
 
 def get(url):

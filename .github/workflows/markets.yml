@@ -1,33 +1,45 @@
 name: 相場データの取得（日経平均・S&P500・ナスダック）
+# 市場が開いている間（と開く75分前から）、5分ごとに取り続ける。
+# 起動はClaudeのスケジュールタスク（平日 8:50 と 22:20 日本時間）がworkflow_dispatchで行う。
+# GitHubの定期実行は遅れたり飛ばされたりするので、3時間ごとの予備だけにしている。
+# 1回の実行は最大5時間半。まだ市場が開いていれば、終わる前に自分をもう一度起動する。
 on:
   schedule:
-    # 平日の東京市場の時間帯（日本時間 9:00〜15:50）は10分ごと
-    - cron: "*/10 0-6 * * 1-5"
-    # 平日の米国市場の時間帯（日本時間 22:30〜翌6:10ごろ）は10分ごと
-    - cron: "*/10 13-21 * * 1-5"
-    # それ以外は3時間ごと（前日の値を保つため）
     - cron: "7 */3 * * *"
   workflow_dispatch:
 permissions:
   contents: write
+  actions: write
 concurrency:
   group: markets
-  cancel-in-progress: true
+  cancel-in-progress: false
 jobs:
   fetch:
     runs-on: ubuntu-latest
+    timeout-minutes: 350
     steps:
       - uses: actions/checkout@v4
-      - name: 取得
+      - name: 取得して data ブランチに保存（市場が開いている間は5分ごとに繰り返す）
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
+          S="$GITHUB_WORKSPACE/scripts"
+          LIMIT=$((SECONDS + 330*60))
           mkdir -p /tmp/out && cd /tmp/out
-          python3 "$GITHUB_WORKSPACE/scripts/markets.py"
-      - name: data ブランチに保存（履歴は残さず上書き）
-        run: |
-          cd /tmp/out
-          git init -q -b data
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add *.json
-          git commit -q -m "nikkei update"
-          git push -q -f "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git" data
+          while true; do
+            python3 "$S/markets.py" || echo "取得に失敗（次の回で再試行）"
+            if ls *.json >/dev/null 2>&1; then
+              rm -rf .git && git init -q -b data
+              git config user.name "github-actions[bot]"
+              git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+              git add *.json && git commit -q -m "markets update"
+              git push -q -f "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" data || echo "保存に失敗"
+            fi
+            python3 "$S/market_hours.py" || { echo "市場が閉じたので終了"; break; }
+            if [ $SECONDS -ge $LIMIT ]; then
+              echo "時間の上限に近いので、自分をもう一度起動して終了"
+              gh api -X POST "repos/${GITHUB_REPOSITORY}/actions/workflows/markets.yml/dispatches" -f ref=main
+              break
+            fi
+            sleep 300
+          done

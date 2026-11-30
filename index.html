@@ -49,7 +49,7 @@ body.mk .wx,body:not(.mk) .mk{opacity:0;pointer-events:none}
 
 .hd>span:last-child{margin-left:auto}
 .fx .hd .nm{font-size:min(2.5vw,4.8vh)}
-#qState .loc,#fxState .loc{font-size:.8em;padding:0 .35em;border:1px solid currentColor;border-radius:4px;color:var(--ink);opacity:.8}
+#qState .loc,#fxState .loc{color:var(--ink)}
 #qState,#fxState{text-align:center;line-height:1.25;font-variant-numeric:tabular-nums}
 #sun{text-align:right;line-height:1.25;font-variant-numeric:tabular-nums}
 .hd .plc{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer;min-height:32px}
@@ -509,7 +509,7 @@ $('sf').onsubmit=async e=>{
 };
 
 /* ===== 自動アップデート（GitHubの更新を5分おきに確認して自動で読み直す） ===== */
-const VER='2026-12-01-0025';
+const VER='2026-12-01-0030';
 async function checkUpdate(){
  try{const t=await (await fetch('./index.html?t='+Date.now(),{cache:'no-store'})).text();
   const m=t.match(/const VER='([^']+)'/);if(m&&m[1]!==VER)location.replace('./?v='+m[1]);}catch(e){}

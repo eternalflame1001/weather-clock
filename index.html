@@ -44,7 +44,7 @@ body{background:var(--bg);color:var(--ink);font-family:"Noto Sans JP",system-ui,
 body.mk .wx,body:not(.mk) .mk{opacity:0;pointer-events:none}
 .card{background:var(--panel);border-radius:2.2vh;padding:1.6vh 1.4vw;height:100%}
 .now{display:grid;grid-template-columns:auto auto minmax(0,1fr);grid-template-rows:auto minmax(0,1fr);row-gap:.4vh;column-gap:1.5vw;align-items:center}
-.hd{grid-column:1/-1;display:flex;justify-content:space-between;align-items:center;gap:1vw;font-size:min(1.9vw,3.6vh);color:var(--sub);white-space:nowrap}
+.hd{grid-column:1/-1;display:flex;justify-content:space-between;align-items:center;gap:1vw;font-size:min(2vw,3.9vh);font-weight:700;color:var(--ink);white-space:nowrap}
 .hd .plc{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer;min-height:32px}
 .now .ico{display:block;margin:0 auto;width:min(9vw,12vh);height:min(9vw,12vh)}
 .icw{text-align:center}
@@ -81,7 +81,7 @@ body.mk .wx,body:not(.mk) .mk{opacity:0;pointer-events:none}
 .fx .ch{font-size:min(2.4vw,4.4vh);font-weight:700;white-space:nowrap;margin-top:.8vh}
 .fx .stats{justify-self:start;align-self:start}
 .chart svg{position:absolute;inset:0;width:100%;height:100%}
-.chart text{fill:var(--sub);font:500 min(1.6vw,2.9vh) Inter,system-ui,sans-serif}
+.chart text{fill:var(--ink);font:700 min(1.8vw,3.4vh) Inter,'Noto Sans JP',system-ui,sans-serif}
 .msg{position:absolute;inset:0;display:grid;place-items:center;text-align:center;color:var(--sub);font-size:min(2.2vw,4vh);padding:2vw;line-height:1.6}
 .dots{position:fixed;left:50%;top:max(env(safe-area-inset-top),.7vh);transform:translateX(-50%);display:flex;gap:8px}
 .dots i{width:8px;height:8px;border-radius:50%;background:var(--sub);opacity:.3;transition:opacity .4s}.dots i.on{opacity:1}
@@ -385,7 +385,7 @@ function renderMk(){
  const q=D.q,jp=cur==='jp',ch=+q.change,pc=+q.percent_change,cls=ch>=0?'up':'dn',sg=ch>=0?'+':'',sd=0;
  $('qName').textContent={us:'S&P 500',nq:'ナスダック総合',jp:'日経平均'}[cur];
  const tm=new Intl.DateTimeFormat('ja-JP',{timeZone:jp?'Asia/Tokyo':'America/New_York',month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit'}).format(new Date(q.market_time*1000));
- $('qState').textContent=(q.is_market_open?'● 取引中 ':'時間外 ')+tm+(jp?'':' NY');
+ $('qState').textContent=(q.is_market_open?'● 取引中 ':'時間外 ')+tm;
  $('qPx').textContent=fmt(q.close);$('qPx').classList.add('long');
  $('qCh').className='ch num '+cls;$('qCh').textContent=`${sg}${fmt(ch,jp?0:2)}（${sg}${pc.toFixed(2)}%）`;
  $('qMeta').innerHTML=`<span>前日</span><b>${esc(fmt(q.previous_close,sd))}</b><span>高値</span><b>${esc(fmt(q.high,sd))}</b><span>安値</span><b>${esc(fmt(q.low,sd))}</b>`;
@@ -396,7 +396,7 @@ function drawChart(){
  const D=curData();if(!D||!D.s.length)return;const series=D.s,quote=D.q,jp=cur==='jp';
  $('cMsg').style.display='none';
  const W=cs.clientWidth,H=cs.clientHeight;if(!W||!H)return;
- const pad={l:W*.02,r:Math.max(W*.09,78),t:H*.1,b:H*.16},prev=+quote.previous_close;
+ const pad={l:W*.02,r:Math.max(W*.1,108),t:H*.1,b:H*.16},prev=+quote.previous_close;
  const ys=series.map(p=>p.c).concat(prev),mn=Math.min(...ys),mx=Math.max(...ys),sp=(mx-mn)||1;
  const N=Math.max(series.length-1,jp?68:78);/* 1日の本数（5分足）で横幅を固定：米国約78本、東京約68本 */
  const X=i=>pad.l+(W-pad.l-pad.r)*i/N,Y=v=>pad.t+(H-pad.t-pad.b)*(1-(v-mn)/sp);
@@ -480,7 +480,7 @@ $('sf').onsubmit=async e=>{
 };
 
 /* ===== 自動アップデート（GitHubの更新を5分おきに確認して自動で読み直す） ===== */
-const VER='2026-11-30-2145';
+const VER='2026-11-30-2150';
 async function checkUpdate(){
  try{const t=await (await fetch('./index.html?t='+Date.now(),{cache:'no-store'})).text();
   const m=t.match(/const VER='([^']+)'/);if(m&&m[1]!==VER)location.replace('./?v='+m[1]);}catch(e){}

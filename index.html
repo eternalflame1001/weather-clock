@@ -168,7 +168,7 @@ button:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
  <input id="key" placeholder="APIキーを貼り付け" autocomplete="off" spellcheck="false">
  <p class="note">twelvedata.com で無料登録するとキーが出ます（ドル円の表示に使います。S&P500と日経平均はキーなしで表示されます）。キーはこの端末のブラウザ内にだけ保存されます。</p>
  <label for="iv">天気と株価の切替間隔</label>
- <select id="iv"><option value="10">10秒</option><option value="15">15秒</option><option value="30">30秒</option><option value="60">1分</option><option value="0">自動で切替しない</option></select>
+ <select id="iv"><option value="5">5秒</option><option value="10">10秒</option><option value="15">15秒</option><option value="30">30秒</option><option value="60">1分</option><option value="0">自動で切替しない</option></select>
  </div><div>
  <label>時報</label>
  <div class="g2">
@@ -203,7 +203,8 @@ const ls={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.par
 let loc=ls.get('wc-loc',{name:'牛久市',lat:35.9795,lon:140.1494,auto:true});
 if(!ls.get('wc-locmig',0)){if(loc.name==='牛久市')loc.auto=true;ls.set('wc-locmig',1)}
 let apiKey=ls.get('wc-key','');
-let ivSec=ls.get('wc-iv',15);
+let ivSec=ls.get('wc-iv',10);
+if(!ls.get('wc-ivmig',0)){if(ivSec===15){ivSec=10;ls.set('wc-iv',10)}ls.set('wc-ivmig',1)}/* 既定を15秒→10秒に変更 */
 const st={wx:'',mk:''};
 const showStatus=()=>{const t=[st.wx,st.mk].filter(s=>s&&s.includes('できません')).join('　｜　');$('status').textContent=t;$('status').style.display=t?'block':'none'};
 
@@ -479,7 +480,7 @@ $('sf').onsubmit=async e=>{
 };
 
 /* ===== 自動アップデート（GitHubの更新を5分おきに確認して自動で読み直す） ===== */
-const VER='2026-11-30-2140';
+const VER='2026-11-30-2145';
 async function checkUpdate(){
  try{const t=await (await fetch('./index.html?t='+Date.now(),{cache:'no-store'})).text();
   const m=t.match(/const VER='([^']+)'/);if(m&&m[1]!==VER)location.replace('./?v='+m[1]);}catch(e){}

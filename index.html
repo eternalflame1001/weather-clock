@@ -17,7 +17,7 @@
    COLOUR/TYPE: 夜は深い藍、昼は明るい空色。Inter数字＋Noto Sans JP
    LAYOUT: 左上=時計、右上=現在値、下段=時間別・週間 or チャート */
 :root{--bg:#0b1a2a;--panel:#12263b;--ink:#ffffff;--sub:#f0f4f8;--acc:#ffb347;--rain:#5fb4ff;--line:#1f3a55;--up:#2ecc71;--dn:#ff5a5f}
-body.day{--bg:#dcecf8;--panel:#fff;--ink:#0b1a2a;--sub:#4d6680;--acc:#e07b00;--rain:#1a7ae0;--line:#c5d9ea;--up:#0a9a4a;--dn:#d62f35}
+body.day{--bg:#dcecf8;--panel:#fff;--ink:#0b1a2a;--sub:#000000;--acc:#e07b00;--rain:#1a7ae0;--line:#c5d9ea;--up:#0a9a4a;--dn:#d62f35}
 *{box-sizing:border-box;min-width:0;margin:0}
 html,body{height:100%}
 body{background:var(--bg);color:var(--ink);font-family:"Noto Sans JP",system-ui,sans-serif;overflow:hidden;
@@ -552,7 +552,7 @@ $('sf').onsubmit=async e=>{
 };
 
 /* ===== 自動アップデート（GitHubの更新を5分おきに確認して自動で読み直す） ===== */
-const VER='2026-12-01-0735';
+const VER='2026-12-01-0740';
 async function checkUpdate(){
  try{const t=await (await fetch('./index.html?t='+Date.now(),{cache:'no-store'})).text();
   const m=t.match(/const VER='([^']+)'/);if(m&&m[1]!==VER)location.replace('./?v='+m[1]);}catch(e){}

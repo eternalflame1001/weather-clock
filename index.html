@@ -30,10 +30,13 @@ body{background:var(--bg);color:var(--ink);font-family:"Noto Sans JP",system-ui,
 .clock .date{font-size:min(10.5cqw,7.2vh);color:var(--sub);margin-top:.8vh;line-height:1.2;white-space:nowrap}
 .lt{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:1vw;height:100%}
 .clock{container-type:inline-size}
-.cal{flex:none;background:var(--panel);border-radius:2vh;padding:1vh 1vw;font-size:min(1.8vw,3.4vh);line-height:1;font-weight:700}
-.cal .ym{font-weight:700;margin-bottom:.3vh;text-align:center}
+.cal{flex:none;background:var(--panel);border-radius:2vh;padding:.6vh 1vw;font-size:min(1.8vw,3.4vh);line-height:1;font-weight:700}
+.cal{touch-action:pan-y;user-select:none;-webkit-user-select:none}
+.cal .ym{font-weight:700;margin-bottom:.3vh;display:flex;justify-content:space-between;align-items:center}
+.cal .ym .off{color:var(--acc)}
+.cal .cm{background:none;border:0;color:var(--sub);font:inherit;font-size:1.3em;line-height:1;padding:0 .4em;cursor:pointer;min-height:20px}
 .cal table{border-collapse:collapse}
-.cal th,.cal td{width:2.1em;height:1.42em;text-align:center;padding:0;font-weight:700}
+.cal th,.cal td{width:2.1em;height:1.3em;text-align:center;padding:0;font-weight:700}
 .cal th{color:var(--sub);font-size:.85em}
 .cal .su{color:var(--dn)}.cal .sa{color:var(--rain)}
 .cal td.td span{display:inline-grid;place-items:center;width:1.4em;height:1.4em;border-radius:50%;background:var(--ink);color:var(--bg);font-weight:700}
@@ -257,14 +260,21 @@ function jpHolidays(y){
   do{dt.setDate(dt.getDate()+1)}while(has(dt));H.add(k(dt.getMonth()+1,dt.getDate()))});
  return H;
 }
+/* calOff＝今月から何か月ずらして表示しているか（左右スワイプで変更、40秒触らなければ今月に戻る） */
+let calOff=0,calT=null;
 function drawCal(d){
- const y=d.getFullYear(),m=d.getMonth(),first=new Date(y,m,1).getDay(),days=new Date(y,m+1,0).getDate();
- const hol=jpHolidays(y);
+ const v=new Date(d.getFullYear(),d.getMonth()+calOff,1),y=v.getFullYear(),m=v.getMonth(),first=v.getDay(),days=new Date(y,m+1,0).getDate();
+ const hol=jpHolidays(y),today=calOff===0?d.getDate():0;
  let cells=Array(first).fill('').concat(Array.from({length:days},(_,i)=>i+1));
- while(cells.length%7)cells.push('');
- let rows='';for(let r=0;r<cells.length;r+=7)rows+='<tr>'+cells.slice(r,r+7).map((v,c)=>`<td class="${c===0||(v&&hol.has(`${m+1}-${v}`))?'su':c===6?'sa':''}${v===d.getDate()?' td':''}">${v?`<span>${v}</span>`:''}</td>`).join('')+'</tr>';
- $('cal').innerHTML=`<div class="ym">${y}年${m+1}月</div><table class="num"><tr>${WD.map((w,c)=>`<th class="${c===0?'su':c===6?'sa':''}">${w}</th>`).join('')}</tr>${rows}</table>`;
+ while(cells.length<42)cells.push('');/* 常に6行にして高さを揃える */
+ let rows='';for(let r=0;r<cells.length;r+=7)rows+='<tr>'+cells.slice(r,r+7).map((v,c)=>`<td class="${c===0||(v&&hol.has(`${m+1}-${v}`))?'su':c===6?'sa':''}${v&&v===today?' td':''}">${v?`<span>${v}</span>`:''}</td>`).join('')+'</tr>';
+ $('cal').innerHTML=`<div class="ym"><button type="button" class="cm" data-d="-1" aria-label="前の月">‹</button><span class="${calOff?'off':''}">${y}年${m+1}月</span><button type="button" class="cm" data-d="1" aria-label="次の月">›</button></div><table class="num"><tr>${WD.map((w,c)=>`<th class="${c===0?'su':c===6?'sa':''}">${w}</th>`).join('')}</tr>${rows}</table>`;
 }
+function shiftCal(n){calOff=n===0?0:calOff+n;drawCal(new Date());clearTimeout(calT);if(calOff)calT=setTimeout(()=>shiftCal(0),40000)}
+{const c=$('cal');let sx=0,sy=0;
+ c.addEventListener('touchstart',e=>{sx=e.touches[0].clientX;sy=e.touches[0].clientY},{passive:true});
+ c.addEventListener('touchend',e=>{const dx=e.changedTouches[0].clientX-sx,dy=e.changedTouches[0].clientY-sy;if(Math.abs(dx)>35&&Math.abs(dx)>Math.abs(dy))shiftCal(dx<0?1:-1)},{passive:true});
+ c.addEventListener('click',e=>{const b=e.target.closest('.cm');if(b)shiftCal(+b.dataset.d);else if(calOff&&e.target.closest('.ym'))shiftCal(0)});}
 /* ===== 時計（タップで操作ボタンを表示） ===== */
 let tT=null;document.querySelector('.clock').onclick=()=>{$('tools').classList.add('show');clearTimeout(tT);tT=setTimeout(()=>$('tools').classList.remove('show'),8000)};
 function tick(){
@@ -469,7 +479,7 @@ $('sf').onsubmit=async e=>{
 };
 
 /* ===== 自動アップデート（GitHubの更新を5分おきに確認して自動で読み直す） ===== */
-const VER='2026-11-30-2130';
+const VER='2026-11-30-2140';
 async function checkUpdate(){
  try{const t=await (await fetch('./index.html?t='+Date.now(),{cache:'no-store'})).text();
   const m=t.match(/const VER='([^']+)'/);if(m&&m[1]!==VER)location.replace('./?v='+m[1]);}catch(e){}

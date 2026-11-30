@@ -221,7 +221,9 @@ const st={wx:'',mk:''};
 const showStatus=()=>{const t=[st.wx,st.mk].filter(s=>s&&s.includes('できません')).join('　｜　');$('status').textContent=t;$('status').style.display=t?'block':'none'};
 
 /* ===== 時報 ===== */
-let chime=Object.assign({on:0,top:'s',half:'g',from:7,to:22,vol:0.15},ls.get('wc-chime',{})),actx=null,lastChime='';
+let chime=Object.assign({on:1,top:'s',half:'g',from:0,to:23,vol:0.15},ls.get('wc-chime',{})),actx=null,lastChime='';
+/* 既定を「オン・0時〜23時」に変更。以前の設定からも一度だけこの設定に切り替える（音の種類と音量はそのまま） */
+if(!ls.get('wc-chmig',0)){Object.assign(chime,{on:1,from:0,to:23});ls.set('wc-chime',chime);ls.set('wc-chmig',1)}
 delete chime.snd;
 function audio(){
  try{if(navigator.audioSession)navigator.audioSession.type='playback'}catch(e){}/* マナーモードでも鳴らす */
@@ -506,7 +508,7 @@ $('sf').onsubmit=async e=>{
 };
 
 /* ===== 自動アップデート（GitHubの更新を5分おきに確認して自動で読み直す） ===== */
-const VER='2026-12-01-0015';
+const VER='2026-12-01-0020';
 async function checkUpdate(){
  try{const t=await (await fetch('./index.html?t='+Date.now(),{cache:'no-store'})).text();
   const m=t.match(/const VER='([^']+)'/);if(m&&m[1]!==VER)location.replace('./?v='+m[1]);}catch(e){}

@@ -48,6 +48,7 @@ body.mk .wx,body:not(.mk) .mk{opacity:0;pointer-events:none}
 .hd{flex-wrap:wrap;row-gap:0}
 
 .hd>span:last-child{margin-left:auto}
+#sun{text-align:right;line-height:1.25}
 .hd .plc{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer;min-height:32px}
 .hd .nm,.hd .plc.nm{font-size:min(3.4vw,6.6vh);font-weight:500;line-height:1.1}
 .now .ico{display:block;margin:0 auto;width:min(9vw,12vh);height:min(9vw,12vh)}
@@ -341,7 +342,7 @@ function renderWx(j){
  const dd=j.daily;
  $('nowLH').innerHTML=`<span class="lo">${Math.round(dd.temperature_2m_min[0])}°</span>/<span class="hi">${Math.round(dd.temperature_2m_max[0])}°</span>`;
  $('nowM').innerHTML=`<span>体感</span><b>${Math.round(c.apparent_temperature)}°</b><span>湿度</span><b>${Math.round(c.relative_humidity_2m)}%</b><span>風</span><b>${Number(c.wind_speed_10m).toFixed(1)}m/s</b><span>降水</span><b style="color:var(--rain)">${dd.precipitation_probability_max[0]??'-'}%</b>`;
- $('sun').textContent=`日の出 ${dd.sunrise[0].slice(11,16).replace(/^0/,'')}  日の入 ${dd.sunset[0].slice(11,16)}`;
+ $('sun').innerHTML=`日の出 ${esc(dd.sunrise[0].slice(11,16).replace(/^0/,''))}<br>日の入 ${esc(dd.sunset[0].slice(11,16))}`;
  const h=j.hourly;let i0=h.time.findIndex(t=>t.slice(0,13)===c.time.slice(0,13));if(i0<0)i0=0;
  const hrs=[];for(let i=i0;hrs.length<8&&i<h.time.length;i+=3)hrs.push(i);
  $('hourly').innerHTML=hrs.map((i,n)=>{const[kk]=codeInfo(h.weather_code[i]);
@@ -484,7 +485,7 @@ $('sf').onsubmit=async e=>{
 };
 
 /* ===== 自動アップデート（GitHubの更新を5分おきに確認して自動で読み直す） ===== */
-const VER='2026-11-30-2205';
+const VER='2026-11-30-2235';
 async function checkUpdate(){
  try{const t=await (await fetch('./index.html?t='+Date.now(),{cache:'no-store'})).text();
   const m=t.match(/const VER='([^']+)'/);if(m&&m[1]!==VER)location.replace('./?v='+m[1]);}catch(e){}

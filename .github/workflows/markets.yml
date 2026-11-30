@@ -1,15 +1,17 @@
-name: 日経平均の取得
+name: 相場データの取得（日経平均・S&P500）
 on:
   schedule:
     # 平日の東京市場の時間帯（日本時間 9:00〜15:50）は10分ごと
     - cron: "*/10 0-6 * * 1-5"
+    # 平日の米国市場の時間帯（日本時間 22:30〜翌6:10ごろ）は10分ごと
+    - cron: "*/10 13-21 * * 1-5"
     # それ以外は3時間ごと（前日の値を保つため）
     - cron: "7 */3 * * *"
   workflow_dispatch:
 permissions:
   contents: write
 concurrency:
-  group: nikkei
+  group: markets
   cancel-in-progress: true
 jobs:
   fetch:
@@ -19,13 +21,13 @@ jobs:
       - name: 取得
         run: |
           mkdir -p /tmp/out && cd /tmp/out
-          python3 "$GITHUB_WORKSPACE/scripts/nikkei.py"
+          python3 "$GITHUB_WORKSPACE/scripts/markets.py"
       - name: data ブランチに保存（履歴は残さず上書き）
         run: |
           cd /tmp/out
           git init -q -b data
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add nikkei.json
+          git add *.json
           git commit -q -m "nikkei update"
           git push -q -f "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git" data

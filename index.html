@@ -382,7 +382,8 @@ async function loadFx(){
   const ch=+q.change,pc=+q.percent_change,sg=ch>=0?'+':'';
   $('fxPx').innerHTML=esc(fmt(q.close))+'<small>円</small>';
   $('fxCh').className='ch num '+(ch>=0?'up':'dn');$('fxCh').textContent=`${sg}${fmt(ch)}（${sg}${pc.toFixed(2)}%）`;
-  const ft=new Date(q.timestamp?q.timestamp*1000:Date.now());setState($('fxState'),fxOpen,`${ft.getMonth()+1}/${ft.getDate()} ${hhmm(ft)}`);
+  /* last_quote_at＝最後に値が付いた時刻（timestampは1日の区切りの開始時刻なので使わない） */
+  const ft=new Date(q.last_quote_at?q.last_quote_at*1000:Date.now());setState($('fxState'),fxOpen,`${ft.getMonth()+1}/${ft.getDate()} ${hhmm(ft)}`);
   $('fxMeta').innerHTML=`<span>前日</span><b>${esc(fmt(q.previous_close))}</b><span>高値</span><b>${esc(fmt(q.high))}</b><span>安値</span><b>${esc(fmt(q.low))}</b>`;
  }catch(e){$('fxState').textContent='取得できません'}
 }
@@ -489,7 +490,7 @@ $('sf').onsubmit=async e=>{
 };
 
 /* ===== 自動アップデート（GitHubの更新を5分おきに確認して自動で読み直す） ===== */
-const VER='2026-11-30-2250';
+const VER='2026-11-30-2305';
 async function checkUpdate(){
  try{const t=await (await fetch('./index.html?t='+Date.now(),{cache:'no-store'})).text();
   const m=t.match(/const VER='([^']+)'/);if(m&&m[1]!==VER)location.replace('./?v='+m[1]);}catch(e){}

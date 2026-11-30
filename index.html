@@ -173,7 +173,7 @@ button:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
   <select id="chVol" aria-label="音量"><option value="0.06">音量 小</option><option value="0.15">音量 中</option><option value="0.3">音量 大</option></select>
   <button class="tb" id="chTest" type="button">試し聞き</button>
  </div>
- <p class="note">2段目は鳴らす時間帯（例：7時〜22時）。iPhoneはこの画面を開いて表示中のときだけ鳴ります。最初に一度「試し聞き」を押すと音が出せる状態になります。</p>
+ <p class="note">2段目は鳴らす時間帯（例：7時〜22時）。シャーク風は2秒前から鳴り、最後の「ジー」がちょうどの時刻です。iPhoneはこの画面を開いて表示中のときだけ鳴ります。最初に一度「試し聞き」を押すと音が出せる状態になります。</p>
  </div></div>
  <button class="x" id="sok" type="button">保存</button>
 </dialog>
@@ -207,16 +207,26 @@ function audio(){
 function beep(ctx,t,f,d,v){const o=ctx.createOscillator(),g=ctx.createGain();o.type='square';o.frequency.value=f;
  g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+.002);g.gain.setValueAtTime(v,t+d-.004);g.gain.linearRampToValueAtTime(0,t+d);
  o.connect(g).connect(ctx.destination);o.start(t);o.stop(t+d+.01)}
-function playChime(snd,vol){
- const ctx=audio();if(!ctx)return;const t=ctx.currentTime+.05;
- if(snd==='s'){[0,.075,.15].forEach(o=>beep(ctx,t+o,3200,.045,vol))}/* シャーク風：高め・短い3連 */
- else{beep(ctx,t,4096,.055,vol);beep(ctx,t+.11,4096,.055,vol)}/* G-SHOCK風：4kHz 2連 */
+/* 「ジー」：ブザーを細かく断続させた濁った音 */
+function buzz(ctx,t,f,d,v){const o=ctx.createOscillator(),g=ctx.createGain(),am=ctx.createGain(),lfo=ctx.createOscillator(),lg=ctx.createGain();
+ o.type='square';o.frequency.value=f;lfo.type='square';lfo.frequency.value=64;lg.gain.value=.5;am.gain.value=.5;
+ lfo.connect(lg).connect(am.gain);
+ g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+.004);g.gain.setValueAtTime(v,t+d-.02);g.gain.linearRampToValueAtTime(0,t+d);
+ o.connect(am).connect(g).connect(ctx.destination);o.start(t);lfo.start(t);o.stop(t+d+.02);lfo.stop(t+d+.02)}
+/* at＝ちょうどの時刻まであと何秒か。最後の音がその瞬間に鳴る */
+function playChime(snd,vol,at){
+ const ctx=audio();if(!ctx)return;const t0=ctx.currentTime+at;
+ if(snd==='s'){/* シャーク風：チッ（2秒前）・チッ（1秒前）・ジー（ちょうど） */
+  beep(ctx,t0-2,3000,.03,vol);beep(ctx,t0-1,3000,.03,vol);buzz(ctx,t0,2048,.9,vol);
+ }else{beep(ctx,t0,4096,.055,vol);beep(ctx,t0+.11,4096,.055,vol)}/* G-SHOCK風：ちょうどにピピッ */
 }
 function inHours(hr){const f=+chime.from,to=+chime.to;return f<=to?hr>=f&&hr<=to:(hr>=f||hr<=to)}
+/* 59分50秒を過ぎたら、次の正時ぴったりに合わせて音を予約する */
 function checkChime(d){
- if(!+chime.on||d.getMinutes()!==0||d.getSeconds()>2)return;
- const k=d.toDateString()+d.getHours();if(k===lastChime)return;lastChime=k;
- if(inHours(d.getHours()))playChime(chime.snd,+chime.vol);
+ if(!+chime.on||d.getMinutes()!==59||d.getSeconds()<50)return;
+ const next=new Date(d);next.setHours(d.getHours()+1,0,0,0);
+ const k=next.toDateString()+next.getHours();if(k===lastChime)return;lastChime=k;
+ if(inHours(next.getHours()))playChime(chime.snd,+chime.vol,(next-Date.now())/1000);
 }
 document.addEventListener('pointerdown',()=>{if(+chime.on)audio()},{passive:true});
 /* ===== 月のカレンダー ===== */
@@ -409,7 +419,7 @@ startSwap();
 /* ===== 設定 ===== */
 const sdlg=$('sdlg');
 $('set').onclick=()=>{$('key').value=apiKey;$('iv').value=String(ivSec);$('chOn').value=String(chime.on);$('chSnd').value=chime.snd;$('chFrom').value=String(chime.from);$('chTo').value=String(chime.to);$('chVol').value=String(chime.vol);sdlg.showModal()};
-$('chTest').onclick=()=>playChime($('chSnd').value,+$('chVol').value);
+$('chTest').onclick=()=>playChime($('chSnd').value,+$('chVol').value,2.2);
 $('sok').onclick=()=>{const k=$('key').value.trim();const changed=k!==apiKey;apiKey=k;ls.set('wc-key',k);ivSec=+$('iv').value;ls.set('wc-iv',ivSec);
  chime={on:+$('chOn').value,snd:$('chSnd').value,from:+$('chFrom').value,to:+$('chTo').value,vol:+$('chVol').value};ls.set('wc-chime',chime);if(chime.on)audio();
  if(changed){sym='SPX';ls.set('wc-sym',sym);series=[];mkOk=0}sdlg.close();startSwap();if(apiKey){loadMk(true);loadFx();setView(1)}else{setView(0);showStatus()}};
@@ -432,7 +442,7 @@ $('sf').onsubmit=async e=>{
 };
 
 /* ===== 自動アップデート（GitHubの更新を5分おきに確認して自動で読み直す） ===== */
-const VER='2026-11-30-1815';
+const VER='2026-11-30-1820';
 async function checkUpdate(){
  try{const t=await (await fetch('./index.html?t='+Date.now(),{cache:'no-store'})).text();
   const m=t.match(/const VER='([^']+)'/);if(m&&m[1]!==VER)location.replace('./?v='+m[1]);}catch(e){}

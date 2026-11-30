@@ -123,51 +123,52 @@ button:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
 
 @media (prefers-reduced-motion:no-preference){.spin{animation:sp 40s linear infinite;transform-origin:32px 32px}@keyframes sp{to{transform:rotate(360deg)}}}
 
-/* ===== 縦画面（スマホを縦に持ったとき）：上から順に1列で並べ、文字は画面の幅に合わせる ===== */
+/* ===== 縦画面（スマホを縦に持ったとき）：スクロールなしで1画面に収める =====
+   上：時計とカレンダーを横並び／中：今の天気 or 株価／下：予報 or チャート（残りの高さいっぱい） */
 @media (orientation:portrait){
- body{display:block;overflow-x:hidden;overflow-y:auto;padding:max(env(safe-area-inset-top),14px) max(env(safe-area-inset-right),12px) calc(max(env(safe-area-inset-bottom),12px) + 64px) max(env(safe-area-inset-left),12px)}
- body>section{margin-bottom:12px}
- .top{display:block}
- .lt{display:block;height:auto}
- .clock{padding-top:36px}
- .clock .time{font-size:30vw;line-height:.95}
- .clock .date{font-size:7vw;margin-top:4px}
- .cal{margin:14px auto 0;width:100%;padding:10px 8px;font-size:4.6vw}
- .cal table{margin:0 auto}
- .cal th,.cal td{width:12vw;height:1.6em}
- .top>.slot{margin-top:12px}
- .slot{height:auto}
- .card{padding:14px 16px;border-radius:18px}
- .hd{font-size:4.4vw}
- .hd .nm,.hd .plc.nm,.fx .hd .nm{font-size:7.5vw}
- #qState,#fxState,#sun{font-size:4.4vw}
- .now{column-gap:12px;row-gap:8px}
- .now .ico{width:16vw;height:16vw}
- .icw .desc{font-size:3.8vw;max-width:4.2em}
- .big{font-size:15vw}
- .lohi{font-size:11vw}
- .stats{font-size:4vw;column-gap:.4em}
- .now{grid-template-columns:auto auto minmax(0,1fr)}
- .q{row-gap:8px}
- .q .big,.q .big.long{font-size:12vw}
- .q .ch,.fx .ch{font-size:5.6vw}
- .fxp{font-size:13vw}
- .fx{gap:10px}
- .mkl{display:grid;grid-template-columns:1fr;gap:12px}
- .chart{height:62vw;min-height:0}
- .chart text{font-size:3.4vw}
- .lowwx{display:block}
- .row{grid-auto-flow:row;grid-template-columns:repeat(4,minmax(0,1fr));row-gap:14px;column-gap:4px;padding:12px 6px;margin-bottom:12px;border-radius:16px}
- .cell{font-size:4.2vw;gap:2px}
- .cell .iv .ico,#daily .iv .ico{width:8vw;height:8vw}
- .cell .tp,#daily .tp{font-size:1.15em}
- #daily .iv{flex-direction:column;gap:2px}
- #daily .iv .ico{width:9vw;height:9vw}
- #daily .cell{font-size:4vw}
- .bell{top:max(env(safe-area-inset-top),8px)}
- .tools{top:max(env(safe-area-inset-top),8px)}
- .dots{top:max(env(safe-area-inset-top),14px)}
- .chb{bottom:max(env(safe-area-inset-bottom),12px);font-size:15px;white-space:nowrap}
+ html,body{height:100%;overflow:hidden;overscroll-behavior:none}
+ body{height:100dvh;display:grid;grid-template-rows:auto auto minmax(0,1fr);gap:8px;
+  padding:max(env(safe-area-inset-top),10px) max(env(safe-area-inset-right),10px) max(env(safe-area-inset-bottom),8px) max(env(safe-area-inset-left),10px)}
+ .top{display:contents}
+ .lt{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:center;height:auto;padding-top:30px}
+ .clock .time{font-size:min(36cqw,22vw);line-height:.95}
+ .clock .date{font-size:min(10cqw,5vw);margin-top:2px}
+ .cal{font-size:3.1vw;padding:6px 6px;border-radius:12px}
+ .cal th,.cal td{width:1.95em;height:1.28em}
+ .slot{height:auto;min-height:0}
+ body>.slot{height:100%}
+ .card{padding:10px 12px;border-radius:14px}
+ .hd{font-size:3.6vw}
+ .hd .nm,.hd .plc.nm,.fx .hd .nm{font-size:6vw}
+ #qState,#fxState,#sun{font-size:3.5vw}
+ .now{column-gap:10px;row-gap:4px}
+ .now .ico{width:13vw;height:13vw}
+ .icw .desc{font-size:3.3vw;max-width:4.2em}
+ .big{font-size:12vw}
+ .lohi{font-size:9vw}
+ .stats{font-size:3.5vw;column-gap:.4em}
+ .q{row-gap:4px}
+ .q .big,.q .big.long{font-size:10vw}
+ .q .ch,.fx .ch{font-size:4.6vw}
+ .fxp{font-size:9vw}
+ .lowwx{display:grid;grid-template-rows:minmax(0,1fr) minmax(0,1fr);gap:8px;height:100%}
+ .row{grid-auto-flow:row;grid-template-columns:repeat(4,minmax(0,1fr));grid-auto-rows:minmax(0,1fr);row-gap:4px;column-gap:2px;padding:6px 4px;border-radius:12px;margin:0}
+ .cell{font-size:3.6vw;justify-content:center;gap:1px}
+ .cell .iv .ico,#daily .iv .ico{width:7vw;height:7vw}
+ .cell .tp{font-size:1.1em}
+ #daily .tp{font-size:1em}
+ #daily .iv{gap:1px}
+ .mkl{display:grid;grid-template-columns:1fr;grid-template-rows:minmax(0,1fr) auto;gap:8px;height:100%}
+ .chart{min-height:0;height:auto}
+ .chart text{font-size:3.2vw}
+ .fx{display:grid;grid-template-columns:auto 1fr;grid-template-rows:auto auto;column-gap:12px;align-items:center}
+ .fx .hd{grid-column:1/-1}
+ .fx .stats{justify-self:end;align-self:center}
+ .bell{top:max(env(safe-area-inset-top),6px);width:36px;height:36px;font-size:22px;line-height:36px}
+ .tools{top:max(env(safe-area-inset-top),6px)}
+ .dots{top:max(env(safe-area-inset-top),12px)}
+ .chb{bottom:max(env(safe-area-inset-bottom),10px);font-size:14px;white-space:nowrap}
+ .status{top:auto;bottom:max(env(safe-area-inset-bottom),56px)}
  .portrait{display:none}
 }
 </style>
@@ -548,7 +549,7 @@ $('sf').onsubmit=async e=>{
 };
 
 /* ===== 自動アップデート（GitHubの更新を5分おきに確認して自動で読み直す） ===== */
-const VER='2026-12-01-0050';
+const VER='2026-12-01-0055';
 async function checkUpdate(){
  try{const t=await (await fetch('./index.html?t='+Date.now(),{cache:'no-store'})).text();
   const m=t.match(/const VER='([^']+)'/);if(m&&m[1]!==VER)location.replace('./?v='+m[1]);}catch(e){}

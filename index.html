@@ -204,9 +204,9 @@ function audio(){
  if(actx.state==='suspended')actx.resume();return actx;
 }
 /* 腕時計の圧電ブザーを模した矩形波 */
-function beep(ctx,t,f,d,v){const o=ctx.createOscillator(),g=ctx.createGain();o.type='square';o.frequency.value=f;
+function beep(ctx,t,f,d,v){const o=ctx.createOscillator(),g=ctx.createGain(),lp=ctx.createBiquadFilter();o.type='square';o.frequency.value=f;lp.type='lowpass';lp.frequency.value=7000;
  g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+.002);g.gain.setValueAtTime(v,t+d-.004);g.gain.linearRampToValueAtTime(0,t+d);
- o.connect(g).connect(ctx.destination);o.start(t);o.stop(t+d+.01)}
+ o.connect(lp).connect(g).connect(ctx.destination);o.start(t);o.stop(t+d+.01)}
 /* 「ジー」：ブザーを細かく断続させた濁った音 */
 function buzz(ctx,t,f,d,v){const o=ctx.createOscillator(),g=ctx.createGain(),am=ctx.createGain(),lfo=ctx.createOscillator(),lg=ctx.createGain();
  o.type='square';o.frequency.value=f;lfo.type='square';lfo.frequency.value=64;lg.gain.value=.5;am.gain.value=.5;
@@ -217,7 +217,7 @@ function buzz(ctx,t,f,d,v){const o=ctx.createOscillator(),g=ctx.createGain(),am=
 function playChime(snd,vol,at){
  const ctx=audio();if(!ctx)return;const t0=ctx.currentTime+at;
  if(snd==='s'){/* シャーク風：ピッ（2秒前）・ピッ（1秒前）・ピイ〜（ちょうど） */
-  beep(ctx,t0-2,3200,.07,vol);beep(ctx,t0-1,3200,.07,vol);beep(ctx,t0,3200,1.0,vol);
+  beep(ctx,t0-2,3200,.07,vol);beep(ctx,t0-1,3200,.07,vol);beep(ctx,t0,3200,1.0,vol*.6);/* 長い音はスピーカーで割れないよう少し控えめに */
  }else{beep(ctx,t0,4096,.055,vol);beep(ctx,t0+.11,4096,.055,vol)}/* G-SHOCK風：ちょうどにピピッ */
 }
 function inHours(hr){const f=+chime.from,to=+chime.to;return f<=to?hr>=f&&hr<=to:(hr>=f||hr<=to)}
@@ -442,7 +442,7 @@ $('sf').onsubmit=async e=>{
 };
 
 /* ===== 自動アップデート（GitHubの更新を5分おきに確認して自動で読み直す） ===== */
-const VER='2026-11-30-1835';
+const VER='2026-11-30-1840';
 async function checkUpdate(){
  try{const t=await (await fetch('./index.html?t='+Date.now(),{cache:'no-store'})).text();
   const m=t.match(/const VER='([^']+)'/);if(m&&m[1]!==VER)location.replace('./?v='+m[1]);}catch(e){}

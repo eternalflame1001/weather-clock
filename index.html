@@ -173,7 +173,7 @@ button:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
   <select id="chVol" aria-label="音量"><option value="0.06">音量 小</option><option value="0.15">音量 中</option><option value="0.3">音量 大</option></select>
   <button class="tb" id="chTest" type="button">試し聞き</button>
  </div>
- <p class="note">2段目は鳴らす時間帯（例：7時〜22時）。シャーク風は2秒前から鳴り、最後の「ジー」がちょうどの時刻です。iPhoneはこの画面を開いて表示中のときだけ鳴ります。最初に一度「試し聞き」を押すと音が出せる状態になります。</p>
+ <p class="note">2段目は鳴らす時間帯（例：7時〜22時）。シャーク風は2秒前から鳴り、最後の「ピイ〜」がちょうどの時刻です。iPhoneはこの画面を開いて表示中のときだけ鳴ります。最初に一度「試し聞き」を押すと音が出せる状態になります。</p>
  </div></div>
  <button class="x" id="sok" type="button">保存</button>
 </dialog>
@@ -216,8 +216,8 @@ function buzz(ctx,t,f,d,v){const o=ctx.createOscillator(),g=ctx.createGain(),am=
 /* at＝ちょうどの時刻まであと何秒か。最後の音がその瞬間に鳴る */
 function playChime(snd,vol,at){
  const ctx=audio();if(!ctx)return;const t0=ctx.currentTime+at;
- if(snd==='s'){/* シャーク風：チッ（2秒前）・チッ（1秒前）・ジー（ちょうど） */
-  beep(ctx,t0-2,3000,.03,vol);beep(ctx,t0-1,3000,.03,vol);buzz(ctx,t0,2048,.9,vol);
+ if(snd==='s'){/* シャーク風：ピッ（2秒前）・ピッ（1秒前）・ピイ〜（ちょうど） */
+  beep(ctx,t0-2,3200,.07,vol);beep(ctx,t0-1,3200,.07,vol);beep(ctx,t0,3200,1.0,vol);
  }else{beep(ctx,t0,4096,.055,vol);beep(ctx,t0+.11,4096,.055,vol)}/* G-SHOCK風：ちょうどにピピッ */
 }
 function inHours(hr){const f=+chime.from,to=+chime.to;return f<=to?hr>=f&&hr<=to:(hr>=f||hr<=to)}
@@ -442,7 +442,7 @@ $('sf').onsubmit=async e=>{
 };
 
 /* ===== 自動アップデート（GitHubの更新を5分おきに確認して自動で読み直す） ===== */
-const VER='2026-11-30-1820';
+const VER='2026-11-30-1835';
 async function checkUpdate(){
  try{const t=await (await fetch('./index.html?t='+Date.now(),{cache:'no-store'})).text();
   const m=t.match(/const VER='([^']+)'/);if(m&&m[1]!==VER)location.replace('./?v='+m[1]);}catch(e){}

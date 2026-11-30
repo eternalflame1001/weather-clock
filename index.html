@@ -113,6 +113,7 @@ dialog .note{font-size:13px;color:var(--sub);margin-top:8px;line-height:1.5}
 dialog ul{list-style:none;padding:0;margin-top:10px;max-height:40vh;overflow:auto}
 dialog li button{width:100%;text-align:left;background:none;border:0;border-bottom:1px solid var(--line);color:var(--ink);padding:12px 4px;font-size:15px;cursor:pointer}
 dialog .x{margin-top:14px;float:right;background:none;border:1px solid var(--line);color:var(--ink);border-radius:10px;padding:8px 16px;cursor:pointer;min-height:44px}
+.chb{position:fixed;left:50%;bottom:1vh;transform:translateX(-50%);background:var(--dn);color:#fff;border:0;border-radius:99px;padding:8px 16px;font-size:14px;font-weight:700;min-height:40px;cursor:pointer}
 button:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
 .portrait{display:none}
 @media (orientation:portrait){
@@ -167,6 +168,7 @@ button:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
 <div class="dots" id="dots"></div>
 <div class="tools" id="tools"><button id="sw" type="button">切替</button><button id="set" type="button">設定</button><button id="fs" type="button">全画面</button><button id="wl" type="button">常時点灯</button></div>
 <div class="status" id="status"></div>
+<button class="chb" id="chb" type="button" hidden>🔕 時報を鳴らすには画面をタップ</button>
 
 <dialog id="sdlg">
  <strong>設定</strong>
@@ -179,16 +181,16 @@ button:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
  </div><div>
  <label>時報</label>
  <div class="g2">
-  <select id="chOn" aria-label="時報"><option value="0">鳴らさない</option><option value="1">鳴らす</option></select>
+  <select id="chOn" aria-label="時報"><option value="0">鳴らさない</option><option value="2">24時間鳴らす</option><option value="1">時間帯を決めて鳴らす</option></select>
   <select id="chVol" aria-label="音量"><option value="0.06">音量 小</option><option value="0.15">音量 中</option><option value="0.3">音量 大</option></select>
   <label class="sl">00分の音<select id="chTop" class="snd"></select></label>
   <label class="sl">30分の音<select id="chHalf" class="snd"></select></label>
-  <select id="chFrom" aria-label="開始"><option value="0">0時</option><option value="1">1時</option><option value="2">2時</option><option value="3">3時</option><option value="4">4時</option><option value="5">5時</option><option value="6">6時</option><option value="7">7時</option><option value="8">8時</option><option value="9">9時</option><option value="10">10時</option><option value="11">11時</option><option value="12">12時</option><option value="13">13時</option><option value="14">14時</option><option value="15">15時</option><option value="16">16時</option><option value="17">17時</option><option value="18">18時</option><option value="19">19時</option><option value="20">20時</option><option value="21">21時</option><option value="22">22時</option><option value="23">23時</option></select>
-  <select id="chTo" aria-label="終了"><option value="0">0時</option><option value="1">1時</option><option value="2">2時</option><option value="3">3時</option><option value="4">4時</option><option value="5">5時</option><option value="6">6時</option><option value="7">7時</option><option value="8">8時</option><option value="9">9時</option><option value="10">10時</option><option value="11">11時</option><option value="12">12時</option><option value="13">13時</option><option value="14">14時</option><option value="15">15時</option><option value="16">16時</option><option value="17">17時</option><option value="18">18時</option><option value="19">19時</option><option value="20">20時</option><option value="21">21時</option><option value="22">22時</option><option value="23">23時</option></select>
+  <select id="chFrom" aria-label="開始"><option value="0">開始 0時</option><option value="1">開始 1時</option><option value="2">開始 2時</option><option value="3">開始 3時</option><option value="4">開始 4時</option><option value="5">開始 5時</option><option value="6">開始 6時</option><option value="7">開始 7時</option><option value="8">開始 8時</option><option value="9">開始 9時</option><option value="10">開始 10時</option><option value="11">開始 11時</option><option value="12">開始 12時</option><option value="13">開始 13時</option><option value="14">開始 14時</option><option value="15">開始 15時</option><option value="16">開始 16時</option><option value="17">開始 17時</option><option value="18">開始 18時</option><option value="19">開始 19時</option><option value="20">開始 20時</option><option value="21">開始 21時</option><option value="22">開始 22時</option><option value="23">開始 23時</option></select>
+  <select id="chTo" aria-label="終了"><option value="0">終了 0時</option><option value="1">終了 1時</option><option value="2">終了 2時</option><option value="3">終了 3時</option><option value="4">終了 4時</option><option value="5">終了 5時</option><option value="6">終了 6時</option><option value="7">終了 7時</option><option value="8">終了 8時</option><option value="9">終了 9時</option><option value="10">終了 10時</option><option value="11">終了 11時</option><option value="12">終了 12時</option><option value="13">終了 13時</option><option value="14">終了 14時</option><option value="15">終了 15時</option><option value="16">終了 16時</option><option value="17">終了 17時</option><option value="18">終了 18時</option><option value="19">終了 19時</option><option value="20">終了 20時</option><option value="21">終了 21時</option><option value="22">終了 22時</option><option value="23">終了 23時</option></select>
   <button class="tb2" id="chSwap" type="button">⇄ 00分と30分を入れ替え</button>
   <button class="tb" id="chTest" type="button">試し聞き</button>
  </div>
- <p class="note">3段目は鳴らす時間帯。「試し聞き」は00分→30分の順に鳴ります。画面を表示中のときだけ鳴るので、最初に一度「試し聞き」を押してください。</p>
+ <p class="note">3段目は「時間帯を決めて鳴らす」ときの開始と終了（例：開始 7時・終了 22時なら 7:00〜22:30 に鳴る）。「試し聞き」は00分→30分の順に鳴ります。画面を表示中のときだけ鳴るので、最初に一度「試し聞き」を押してください。</p>
  </div></div>
  <button class="x" id="sok" type="button">保存</button>
 </dialog>
@@ -241,7 +243,7 @@ const SOUNDS={
 function playChime(snd,vol,at){
  const ctx=audio(),S=SOUNDS[snd];if(!ctx||!S)return;S.play(ctx,ctx.currentTime+at,vol);
 }
-function inHours(hr){const f=+chime.from,to=+chime.to;return f<=to?hr>=f&&hr<=to:(hr>=f||hr<=to)}
+function inHours(hr){if(+chime.on===2)return true;const f=+chime.from,to=+chime.to;return f<=to?hr>=f&&hr<=to:(hr>=f||hr<=to)}
 /* 59分50秒／29分50秒を過ぎたら、次の00分・30分ぴったりに合わせて音を予約する */
 function checkChime(d){
  const m=d.getMinutes();if(!+chime.on||(m!==59&&m!==29)||d.getSeconds()<50)return;
@@ -251,6 +253,7 @@ function checkChime(d){
  if(snd&&inHours(next.getHours()))playChime(snd,+chime.vol,(next-Date.now())/1000);
 }
 document.addEventListener('pointerdown',()=>{if(+chime.on)audio()},{passive:true});
+$('chb').onclick=()=>{audio()};
 /* ===== 月のカレンダー ===== */
 let calKey='';
 /* 日本の祝日（振替休日・国民の休日を含む） */
@@ -292,6 +295,7 @@ function tick(){
  $('date').textContent=`${d.getMonth()+1}月${d.getDate()}日(${WD[d.getDay()]})`;
  const key=d.toDateString();if(key!==calKey){calKey=key;drawCal(d)}
  checkChime(d);
+ $('chb').hidden=!(+chime.on&&!(actx&&actx.state==='running'));
 }
 tick();setInterval(tick,1000);
 
@@ -450,9 +454,11 @@ startSwap();
 
 /* ===== 設定 ===== */
 const sdlg=$('sdlg');
-$('set').onclick=()=>{$('key').value=apiKey;$('iv').value=String(ivSec);$('chOn').value=String(chime.on);$('chTop').value=chime.top;$('chHalf').value=chime.half;$('chFrom').value=String(chime.from);$('chTo').value=String(chime.to);$('chVol').value=String(chime.vol);sdlg.showModal()};
+$('set').onclick=()=>{$('key').value=apiKey;$('iv').value=String(ivSec);$('chOn').value=String(chime.on);syncCh();$('chTop').value=chime.top;$('chHalf').value=chime.half;$('chFrom').value=String(chime.from);$('chTo').value=String(chime.to);$('chVol').value=String(chime.vol);sdlg.showModal()};
 document.querySelectorAll('.snd').forEach(sel=>sel.innerHTML='<option value="">鳴らさない</option>'+Object.entries(SOUNDS).map(([k,s])=>`<option value="${k}">${s.name}</option>`).join(''));
 $('chSwap').onclick=()=>{const t=$('chTop').value;$('chTop').value=$('chHalf').value;$('chHalf').value=t};
+function syncCh(){const on=$('chOn').value==='1';$('chFrom').disabled=!on;$('chTo').disabled=!on}
+$('chOn').onchange=syncCh;
 $('chTest').onclick=()=>{const v=+$('chVol').value,a=$('chTop').value,b=$('chHalf').value,la=(SOUNDS[a]||{}).lead||0,lb=(SOUNDS[b]||{}).lead||0;
  if(a)playChime(a,v,la+.2);if(b)playChime(b,v,(a?la+.2+2.2:0)+lb+.2)};
 $('sok').onclick=()=>{const k=$('key').value.trim();apiKey=k;ls.set('wc-key',k);ivSec=+$('iv').value;ls.set('wc-iv',ivSec);
@@ -490,7 +496,7 @@ $('sf').onsubmit=async e=>{
 };
 
 /* ===== 自動アップデート（GitHubの更新を5分おきに確認して自動で読み直す） ===== */
-const VER='2026-11-30-2305';
+const VER='2026-12-01-0010';
 async function checkUpdate(){
  try{const t=await (await fetch('./index.html?t='+Date.now(),{cache:'no-store'})).text();
   const m=t.match(/const VER='([^']+)'/);if(m&&m[1]!==VER)location.replace('./?v='+m[1]);}catch(e){}

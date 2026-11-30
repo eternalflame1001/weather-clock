@@ -93,7 +93,9 @@ body.mk .wx,body:not(.mk) .mk{opacity:0;pointer-events:none}
 .dots{position:fixed;left:50%;top:max(env(safe-area-inset-top),.7vh);transform:translateX(-50%);display:flex;gap:8px}
 .dots i{width:8px;height:8px;border-radius:50%;background:var(--sub);opacity:.3;transition:opacity .4s}.dots i.on{opacity:1}
 .status{position:fixed;left:50%;top:max(env(safe-area-inset-top),.4vh);background:var(--panel);padding:2px 10px;border-radius:99px;transform:translateX(-50%);font-size:12px;color:var(--sub);pointer-events:none;white-space:nowrap}
-.tools{position:fixed;left:max(env(safe-area-inset-left),2.5vw);top:max(env(safe-area-inset-top),1vh);display:flex;gap:6px;opacity:0;pointer-events:none;transition:opacity .3s}
+.bell{position:fixed;left:max(env(safe-area-inset-left),2vw);top:max(env(safe-area-inset-top),.6vh);z-index:5;width:44px;height:44px;border-radius:50%;border:0;background:none;font-size:26px;line-height:44px;padding:0;cursor:pointer;opacity:.9}
+.bell.off{opacity:.45}
+.tools{position:fixed;left:calc(max(env(safe-area-inset-left),2vw) + 52px);top:max(env(safe-area-inset-top),1vh);display:flex;gap:6px;opacity:0;pointer-events:none;transition:opacity .3s}
 .tools.show,.tools:focus-within{opacity:1;pointer-events:auto}
 .clock{cursor:pointer}
 .tools button{background:var(--panel);color:var(--ink);border:1px solid var(--line);border-radius:10px;min-width:44px;min-height:44px;font-size:13px;cursor:pointer}
@@ -166,6 +168,7 @@ button:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
 </section>
 <p class="portrait">横向きにすると大きく表示されます。時計をタップすると設定ボタンが出ます</p>
 <div class="dots" id="dots"></div>
+<button class="bell" id="bell" type="button" aria-label="時報のオン・オフ">🔕</button>
 <div class="tools" id="tools"><button id="sw" type="button">切替</button><button id="set" type="button">設定</button><button id="fs" type="button">全画面</button><button id="wl" type="button">常時点灯</button></div>
 <div class="status" id="status"></div>
 <button class="chb" id="chb" type="button" hidden>🔕 時報を鳴らすには画面をタップ</button>
@@ -254,6 +257,13 @@ function checkChime(d){
 }
 document.addEventListener('pointerdown',()=>{if(+chime.on)audio()},{passive:true});
 $('chb').onclick=()=>{audio()};
+/* 左上の🔔：タップで時報のオン・オフ（オンにすると前回の鳴らし方＝24時間か時間帯指定に戻る） */
+function drawBell(){const on=+chime.on>0;$('bell').textContent=on?'🔔':'🔕';$('bell').classList.toggle('off',!on);$('bell').title=on?'時報オン':'時報オフ'}
+$('bell').onclick=e=>{e.stopPropagation();
+ if(+chime.on){chime.lastOn=+chime.on;chime.on=0}else{chime.on=chime.lastOn||2;audio()}
+ ls.set('wc-chime',chime);drawBell();
+ const msg=+chime.on?'時報オン（'+(+chime.on===2?'24時間':chime.from+'時〜'+chime.to+'時')+'）':'時報オフ';$('status').textContent=msg;$('status').style.display='block';clearTimeout(window._bt);window._bt=setTimeout(showStatus,2500)};
+drawBell();
 /* ===== 月のカレンダー ===== */
 let calKey='';
 /* 日本の祝日（振替休日・国民の休日を含む） */
@@ -462,7 +472,7 @@ $('chOn').onchange=syncCh;
 $('chTest').onclick=()=>{const v=+$('chVol').value,a=$('chTop').value,b=$('chHalf').value,la=(SOUNDS[a]||{}).lead||0,lb=(SOUNDS[b]||{}).lead||0;
  if(a)playChime(a,v,la+.2);if(b)playChime(b,v,(a?la+.2+2.2:0)+lb+.2)};
 $('sok').onclick=()=>{const k=$('key').value.trim();apiKey=k;ls.set('wc-key',k);ivSec=+$('iv').value;ls.set('wc-iv',ivSec);
- chime={on:+$('chOn').value,top:$('chTop').value,half:$('chHalf').value,from:+$('chFrom').value,to:+$('chTo').value,vol:+$('chVol').value};ls.set('wc-chime',chime);if(chime.on)audio();
+ chime={on:+$('chOn').value,top:$('chTop').value,half:$('chHalf').value,from:+$('chFrom').value,to:+$('chTo').value,vol:+$('chVol').value};ls.set('wc-chime',chime);if(chime.on)audio();drawBell();
  sdlg.close();startSwap();if(apiKey)loadFx();};
 
 /* ===== 地点検索 ===== */
@@ -496,7 +506,7 @@ $('sf').onsubmit=async e=>{
 };
 
 /* ===== 自動アップデート（GitHubの更新を5分おきに確認して自動で読み直す） ===== */
-const VER='2026-12-01-0010';
+const VER='2026-12-01-0015';
 async function checkUpdate(){
  try{const t=await (await fetch('./index.html?t='+Date.now(),{cache:'no-store'})).text();
   const m=t.match(/const VER='([^']+)'/);if(m&&m[1]!==VER)location.replace('./?v='+m[1]);}catch(e){}

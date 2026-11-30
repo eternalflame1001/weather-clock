@@ -56,14 +56,15 @@ body.mk .wx,body:not(.mk) .mk{opacity:0;pointer-events:none}
 .hd .nm,.hd .plc.nm{font-size:min(3.4vw,6.6vh);font-weight:500;line-height:1.1}
 .now .ico{display:block;margin:0 auto;width:min(9vw,12vh);height:min(9vw,12vh)}
 .icw{text-align:center}
-.lohi{font-size:min(4vw,7.6vh);font-weight:700;white-space:nowrap;margin-top:.2vh;line-height:1;letter-spacing:-.03em}
+.icw .desc{font-size:min(1.8vw,3.4vh);font-weight:700;margin-top:.4vh;max-width:4.6em;margin-inline:auto;line-height:1.15;word-break:keep-all;overflow-wrap:anywhere}
+.lohi{font-size:min(5vw,9.6vh);font-weight:700;white-space:nowrap;margin-top:.2vh;line-height:1;letter-spacing:-.03em}
 .lohi .lo{color:var(--rain)}.lohi .hi{color:var(--acc)}
 .big{font-size:min(9vw,11vh);font-weight:500;line-height:1;white-space:nowrap}
 .big small{font-size:.35em;color:var(--sub)}
 .now .desc{font-size:min(2.6vw,4vh);font-weight:700}
 .meta{grid-column:1/-1;display:flex;gap:1.6vw;flex-wrap:wrap;font-size:min(2.1vw,3.9vh);color:var(--sub);white-space:nowrap}
 .meta b{color:var(--ink);font-weight:500}
-.stats{justify-self:end;display:grid;grid-template-columns:auto auto;column-gap:1vw;row-gap:0;line-height:1.2;font-size:min(1.8vw,3.4vh);white-space:nowrap;align-self:center}
+.stats{justify-self:end;display:grid;grid-template-columns:auto auto;column-gap:1vw;row-gap:0;line-height:1.2;column-gap:.4em;font-size:min(1.7vw,3.1vh);white-space:nowrap;align-self:center}
 .stats span{color:var(--sub)}.stats b{font-weight:700;text-align:right}
 .q{display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-rows:auto minmax(0,1fr);align-items:center;column-gap:1.8vw}
 .q .big{font-size:min(8vw,11vh)}
@@ -145,8 +146,8 @@ button:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
  <div class="slot">
   <div class="v wx card now">
    <div class="hd"><button id="chg" type="button" class="plc nm"><span id="place">牛久市</span> ▾</button><span id="sun" class="num"></span></div>
-   <div class="icw"><svg class="ico" id="nowIco" viewBox="0 0 64 64"></svg><div class="lohi num" id="nowLH"></div></div>
-   <div><div class="big num" id="nowT">--<small>°C</small></div><div class="desc" id="nowD">読み込み中…</div></div>
+   <div class="icw"><svg class="ico" id="nowIco" viewBox="0 0 64 64"></svg><div class="desc" id="nowD">読み込み中…</div></div>
+   <div><div class="big num" id="nowT">--<small>°C</small></div><div class="lohi num" id="nowLH"></div></div>
    <div class="stats num" id="nowM"></div>
   </div>
   <div class="v mk card q">
@@ -509,7 +510,7 @@ $('sf').onsubmit=async e=>{
 };
 
 /* ===== 自動アップデート（GitHubの更新を5分おきに確認して自動で読み直す） ===== */
-const VER='2026-12-01-0040';
+const VER='2026-12-01-0045';
 async function checkUpdate(){
  try{const t=await (await fetch('./index.html?t='+Date.now(),{cache:'no-store'})).text();
   const m=t.match(/const VER='([^']+)'/);if(m&&m[1]!==VER)location.replace('./?v='+m[1]);}catch(e){}

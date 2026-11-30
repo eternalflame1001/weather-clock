@@ -65,10 +65,10 @@ body.mk .wx,body:not(.mk) .mk{opacity:0;pointer-events:none}
 .meta b{color:var(--ink);font-weight:500}
 .stats{justify-self:end;display:grid;grid-template-columns:auto auto;column-gap:1vw;row-gap:0;line-height:1.2;font-size:min(2vw,3.8vh);white-space:nowrap;align-self:center}
 .stats span{color:var(--sub)}.stats b{font-weight:700;text-align:right}
-.q{display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-rows:auto minmax(0,1fr);align-items:center;column-gap:1vw}
+.q{display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-rows:auto minmax(0,1fr);align-items:center;column-gap:1.8vw}
 .q .big{font-size:min(8vw,11vh)}
 .q .big.long{font-size:min(6vw,8.6vh)}
-.q .ch{font-size:min(2.6vw,4.3vh);font-weight:700;white-space:nowrap;margin-top:.6vh}
+.q .ch{font-size:min(2.9vw,5vh);letter-spacing:-.02em;font-weight:700;white-space:nowrap;margin-top:.6vh}
 .up{color:var(--up)}.dn{color:var(--dn)}
 .lowwx{display:grid;grid-template-rows:minmax(0,1fr) minmax(0,1fr);gap:1.6vh}
 .row{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:.8vw;background:var(--panel);border-radius:2vh;padding:1vh .8vw}
@@ -86,7 +86,7 @@ body.mk .wx,body:not(.mk) .mk{opacity:0;pointer-events:none}
 .fx{display:flex;flex-direction:column;justify-content:space-between;border-radius:2vh}
 .fxp{font-size:min(6vw,11vh);font-weight:500;line-height:1;white-space:nowrap}
 .fxp small{font-size:.35em;color:var(--sub);margin-left:.2em}
-.fx .ch{font-size:min(2.4vw,4.4vh);font-weight:700;white-space:nowrap;margin-top:.8vh}
+.fx .ch{font-size:min(3.1vw,5.4vh);letter-spacing:-.02em;font-weight:700;white-space:nowrap;margin-top:.8vh}
 .fx .stats{justify-self:start;align-self:start}
 .chart svg{position:absolute;inset:0;width:100%;height:100%}
 .chart text{fill:var(--ink);font:700 min(1.8vw,3.4vh) Inter,'Noto Sans JP',system-ui,sans-serif}
@@ -398,7 +398,7 @@ async function loadFx(){
   const q=await td('quote?symbol=USD/JPY');fxOpen=q.is_market_open!==false;fxOk=Date.now();
   const ch=+q.change,pc=+q.percent_change,sg=ch>=0?'+':'';
   $('fxPx').innerHTML=esc(fmt(q.close))+'<small>円</small>';
-  $('fxCh').className='ch num '+(ch>=0?'up':'dn');$('fxCh').textContent=`${sg}${fmt(ch)}（${sg}${pc.toFixed(2)}%）`;
+  $('fxCh').className='ch num '+(ch>=0?'up':'dn');$('fxCh').textContent=`${sg}${fmt(ch)} (${sg}${pc.toFixed(2)}%)`;
   /* last_quote_at＝最後に値が付いた時刻（timestampは1日の区切りの開始時刻なので使わない） */
   const ft=new Date(q.last_quote_at?q.last_quote_at*1000:Date.now());setState($('fxState'),fxOpen,`${ft.getMonth()+1}/${ft.getDate()} ${hhmm(ft)}`,'JP');
   $('fxMeta').innerHTML=`<span>前日</span><b>${esc(fmt(q.previous_close))}</b><span>高値</span><b>${esc(fmt(q.high))}</b><span>安値</span><b>${esc(fmt(q.low))}</b>`;
@@ -414,7 +414,7 @@ function renderMk(){
  const tm=new Intl.DateTimeFormat('ja-JP',{timeZone:jp?'Asia/Tokyo':'America/New_York',month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit'}).format(new Date(q.market_time*1000));
  setState($('qState'),q.is_market_open,tm,jp?'JP':'NY');
  $('qPx').textContent=fmt(q.close);$('qPx').classList.add('long');
- $('qCh').className='ch num '+cls;$('qCh').textContent=`${sg}${fmt(ch,jp?0:2)}（${sg}${pc.toFixed(2)}%）`;
+ $('qCh').className='ch num '+cls;$('qCh').textContent=`${sg}${fmt(ch,jp?0:2)} (${sg}${pc.toFixed(2)}%)`;
  $('qMeta').innerHTML=`<span>前日</span><b>${esc(fmt(q.previous_close,sd))}</b><span>高値</span><b>${esc(fmt(q.high,sd))}</b><span>安値</span><b>${esc(fmt(q.low,sd))}</b>`;
  drawChart();
 }
@@ -509,7 +509,7 @@ $('sf').onsubmit=async e=>{
 };
 
 /* ===== 自動アップデート（GitHubの更新を5分おきに確認して自動で読み直す） ===== */
-const VER='2026-12-01-0030';
+const VER='2026-12-01-0035';
 async function checkUpdate(){
  try{const t=await (await fetch('./index.html?t='+Date.now(),{cache:'no-store'})).text();
   const m=t.match(/const VER='([^']+)'/);if(m&&m[1]!==VER)location.replace('./?v='+m[1]);}catch(e){}

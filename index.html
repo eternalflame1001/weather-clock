@@ -30,6 +30,7 @@ body{background:var(--bg);color:var(--ink);font-family:"Noto Sans JP",system-ui,
 .clock .date{font-size:min(10.5cqw,7.2vh);color:var(--sub);margin-top:.8vh;line-height:1.2;white-space:nowrap}
 .lt{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:1vw;height:100%}
 .clock{container-type:inline-size;text-align:center}
+@media (orientation:landscape){.lt>.clock{align-self:end;margin-bottom:calc(10px - 1.6vh)}}/* 横画面：時計と月日を下に寄せ、月日と予報の白枠の間を10px */
 .cal{flex:none;background:var(--panel);border-radius:2vh;padding:.6vh 1vw;font-size:min(1.8vw,3.4vh);line-height:1;font-weight:700}
 .cal{touch-action:pan-y;user-select:none;-webkit-user-select:none}
 .cal .ym{font-weight:700;margin-bottom:.3vh;display:flex;justify-content:space-between;align-items:center}
@@ -627,7 +628,7 @@ function sideFix(){const r=document.documentElement.style;let a=typeof window.or
 }
 sideFix();addEventListener('orientationchange',()=>setTimeout(sideFix,50));addEventListener('resize',sideFix);
 /* ===== 自動アップデート（GitHubの更新を5分おきに確認して自動で読み直す） ===== */
-const VER='2026-12-01-1732';
+const VER='2026-12-01-1734';
 async function checkUpdate(){
  try{const t=await (await fetch('./index.html?t='+Date.now(),{cache:'no-store'})).text();
   const m=t.match(/const VER='([^']+)'/);if(m&&m[1]!==VER)location.replace('./?v='+m[1]);}catch(e){}

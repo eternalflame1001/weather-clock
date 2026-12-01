@@ -218,7 +218,7 @@ button:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
 <p class="portrait">横向きにすると大きく表示されます。時計をタップすると設定ボタンが出ます</p>
 <div class="dots" id="dots"></div>
 <button class="bell" id="bell" type="button" aria-label="時報のオン・オフ">🔕</button>
-<div class="tools" id="tools"><button id="sw" type="button">切替</button><button id="set" type="button">設定</button><button id="fs" type="button">全画面</button><button id="wl" type="button">常時点灯</button></div>
+<div class="tools" id="tools"><button id="sw" type="button">切替</button><button id="set" type="button">設定</button><button id="fs" type="button">全画面</button></div>
 <div class="status" id="status"></div>
 <button class="chb" id="chb" type="button" hidden>🔕 時報を鳴らすには画面をタップ</button>
 
@@ -565,7 +565,7 @@ $('sf').onsubmit=async e=>{
 };
 
 /* ===== 自動アップデート（GitHubの更新を5分おきに確認して自動で読み直す） ===== */
-const VER='2026-12-01-0905';
+const VER='2026-12-01-0940';
 async function checkUpdate(){
  try{const t=await (await fetch('./index.html?t='+Date.now(),{cache:'no-store'})).text();
   const m=t.match(/const VER='([^']+)'/);if(m&&m[1]!==VER)location.replace('./?v='+m[1]);}catch(e){}
@@ -575,12 +575,14 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkUpdat
 $('tools').insertAdjacentHTML('beforeend','<span style="align-self:center;font-size:11px;color:var(--sub);padding:0 4px">'+VER.slice(5)+'</span>');
 /* ===== 全画面・常時点灯 ===== */
 if(!document.documentElement.requestFullscreen)$('fs').style.display='none';/* iPhoneはホーム画面に追加で全画面 */
-if(!('wakeLock' in navigator))$('wl').style.display='none';
 $('fs').onclick=async()=>{try{if(document.fullscreenElement)await document.exitFullscreen();else{await document.documentElement.requestFullscreen();try{await screen.orientation.lock('landscape')}catch(e){}}}catch(e){$('status').textContent='この端末では全画面にできません'}};
-let lock=null,wantWake=false;
-async function wake(){try{lock=await navigator.wakeLock.request('screen');wantWake=true;$('wl').textContent='点灯中';lock.addEventListener('release',()=>{if(!wantWake)$('wl').textContent='常時点灯'})}catch(e){$('status').textContent='この端末では常時点灯に対応していません'}}
-function reWake(){if(wantWake&&(!lock||lock.released))wake()}
-$('wl').onclick=()=>{if(lock&&!lock.released){wantWake=false;lock.release();$('wl').textContent='常時点灯'}else wake()};
+/* 常時点灯：ページを開いている間は画面を消さない（いつもオン）。
+   iPhoneでは画面を離れると解除されるので、戻ったときや画面に触れたときに取り直す */
+let lock=null;
+async function wake(){if(!('wakeLock' in navigator))return;if(lock&&!lock.released)return;try{lock=await navigator.wakeLock.request('screen')}catch(e){}}
+function reWake(){wake()}
+wake();
+document.addEventListener('pointerdown',reWake,{passive:true});
 }
 </script>
 </body>

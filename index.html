@@ -100,9 +100,9 @@ body.mk .wx,body:not(.mk) .mk{opacity:0;pointer-events:none}
 .dots{position:fixed;left:50%;top:max(env(safe-area-inset-top),.7vh);transform:translateX(-50%);display:flex;gap:8px}
 .dots i{width:8px;height:8px;border-radius:50%;background:var(--sub);opacity:.3;transition:opacity .4s}.dots i.on{opacity:1}
 .status{position:fixed;left:50%;top:max(env(safe-area-inset-top),.4vh);background:var(--panel);padding:2px 10px;border-radius:99px;transform:translateX(-50%);font-size:12px;color:var(--sub);pointer-events:none;white-space:nowrap}
-.bell{position:fixed;left:var(--sl,max(env(safe-area-inset-left),2vw));top:max(env(safe-area-inset-top),.6vh);z-index:5;width:44px;height:44px;border-radius:50%;border:0;background:none;font-size:26px;line-height:44px;padding:0;cursor:pointer;opacity:.9}
+.bell{display:inline-block;vertical-align:.05em;width:1.25em;height:1.25em;border-radius:50%;border:0;background:none;font-size:.82em;line-height:1.25em;padding:0;margin-right:.2em;cursor:pointer;opacity:.9}/* 日付の左に置く */
 .bell.off{opacity:.45}
-.rainst{position:fixed;left:calc(var(--sl,max(env(safe-area-inset-left),2vw)) + 48px);top:max(env(safe-area-inset-top),.6vh);height:44px;display:flex;align-items:center;gap:6px;z-index:4;pointer-events:none;white-space:nowrap}
+.rainst{position:fixed;left:var(--sl,max(env(safe-area-inset-left),2vw));top:max(env(safe-area-inset-top),.6vh);height:44px;display:flex;align-items:center;gap:6px;z-index:4;pointer-events:none;white-space:nowrap}
 .rainst .ri{font-size:26px;line-height:44px}/* ベルと同じ大きさ・同じ高さ */
 .rainst .sv{width:36px;height:36px;display:block}/* 天気予報と同じ絵。ベルと同じ見た目の大きさに */
 .rainst .rt{font-size:17px;font-weight:700;color:var(--rain)}
@@ -176,8 +176,7 @@ button:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
  .fx{display:grid;grid-template-columns:auto 1fr;grid-template-rows:auto auto;column-gap:12px;align-items:center}
  .fx .hd{grid-column:1/-1}
  .fx .stats{justify-self:end;align-self:center}
- .bell{top:max(env(safe-area-inset-top),6px);width:36px;height:36px;font-size:22px;line-height:36px}
- .rainst{left:calc(max(env(safe-area-inset-left),10px) + 40px);top:max(env(safe-area-inset-top),6px);height:36px}
+ .rainst{left:max(env(safe-area-inset-left),10px);top:max(env(safe-area-inset-top),6px);height:36px}
  .rainst .ri{font-size:22px;line-height:36px}
  .rainst .sv{width:30px;height:30px}
  .tools{top:max(env(safe-area-inset-top),6px)}
@@ -193,7 +192,7 @@ button:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
  <div class="lt">
   <div class="clock">
    <div class="time num"><span id="hm">--:--</span></div>
-   <div class="date"><span id="date"></span><span class="sec num" id="ss">--</span></div>
+   <div class="date"><button class="bell" id="bell" type="button" aria-label="時報のオン・オフ">🔕</button><span id="date"></span><span class="sec num" id="ss">--</span></div>
   </div>
   <div class="cal" id="cal"></div>
  </div>
@@ -224,7 +223,6 @@ button:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
 </section>
 <p class="portrait">横向きにすると大きく表示されます。時計をタップすると設定ボタンが出ます</p>
 <div class="dots" id="dots"></div>
-<button class="bell" id="bell" type="button" aria-label="時報のオン・オフ">🔕</button>
 <div class="rainst" id="rainst" aria-live="polite"></div>
 <div class="tools" id="tools"><button id="sw" type="button">切替</button><button id="set" type="button">設定</button><button id="fs" type="button">全画面</button></div>
 <div class="status" id="status"></div>
@@ -629,7 +627,7 @@ function sideFix(){const r=document.documentElement.style;let a=typeof window.or
 }
 sideFix();addEventListener('orientationchange',()=>setTimeout(sideFix,50));addEventListener('resize',sideFix);
 /* ===== 自動アップデート（GitHubの更新を5分おきに確認して自動で読み直す） ===== */
-const VER='2026-12-01-1352';
+const VER='2026-12-01-1356';
 async function checkUpdate(){
  try{const t=await (await fetch('./index.html?t='+Date.now(),{cache:'no-store'})).text();
   const m=t.match(/const VER='([^']+)'/);if(m&&m[1]!==VER)location.replace('./?v='+m[1]);}catch(e){}

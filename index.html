@@ -30,8 +30,8 @@ body{background:var(--bg);color:var(--ink);font-family:"Noto Sans JP",system-ui,
 .clock .date{font-size:min(10.5cqw,7.2vh);color:var(--sub);margin-top:.8vh;line-height:1.2;white-space:nowrap}
 .lt{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:1vw;height:100%}
 .clock{container-type:inline-size;text-align:center}
-/* 時計の上の流れる文字（現在の天気と雨の予報） */
-.tick{overflow:hidden;white-space:nowrap;font-size:min(7.5cqw,5.2vh);font-weight:700;line-height:1.3;margin-bottom:.6vh;color:var(--ink);text-align:left}
+/* 天気マークの右に流れる文字（現在の天気と雨の予報）。マークと同じ高さ・同じ縦幅 */
+.tick{flex:1;overflow:hidden;white-space:nowrap;font-size:30px;font-weight:700;line-height:36px;height:36px;color:var(--ink)}
 .tick span{display:inline-block;padding-left:100%;animation:tick var(--td,20s) linear infinite}
 .tick .r{color:var(--rain)}
 @keyframes tick{from{transform:translateX(0)}to{transform:translateX(-100%)}}
@@ -115,6 +115,7 @@ body.mk .wx,body:not(.mk) .mk{opacity:0;pointer-events:none}
 .rainst .ri{font-size:26px;line-height:44px}/* ベルと同じ大きさ・同じ高さ */
 .rainst .sv{width:36px;height:36px;display:block}/* 天気予報と同じ絵。ベルと同じ見た目の大きさに */
 .rainst .rt{font-size:17px;font-weight:700;color:var(--rain)}
+#rainIco{flex:none;display:flex;align-items:center}
 .tools{position:fixed;left:calc(var(--sl,max(env(safe-area-inset-left),2vw)) + 52px);top:max(env(safe-area-inset-top),1vh);display:flex;gap:6px;opacity:0;pointer-events:none;transition:opacity .3s}
 .tools.show,.tools:focus-within{opacity:1;pointer-events:auto}
 .clock{cursor:pointer}
@@ -189,6 +190,7 @@ button:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
  .rainst{left:max(env(safe-area-inset-left),10px);top:max(env(safe-area-inset-top),6px);height:36px}
  .rainst .ri{font-size:22px;line-height:36px}
  .rainst .sv{width:30px;height:30px}
+ .tick{font-size:25px;line-height:30px;height:30px}
  .tools{top:max(env(safe-area-inset-top),6px)}
  .dots{top:max(env(safe-area-inset-top),12px)}
  .chb{bottom:max(env(safe-area-inset-bottom),10px);font-size:14px;white-space:nowrap}
@@ -201,7 +203,6 @@ button:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
 <section class="top">
  <div class="lt">
   <div class="clock">
-   <div class="tick" id="tick"><span id="tickT"></span></div>
    <div class="time num"><span id="hm">--:--</span></div>
    <div class="date"><button class="bell" id="bell" type="button" aria-label="時報のオン・オフ">🔕</button><span id="date"></span><span class="sec num" id="ss">--</span></div>
   </div>
@@ -234,7 +235,7 @@ button:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
 </section>
 <p class="portrait">横向きにすると大きく表示されます。時計をタップすると設定ボタンが出ます</p>
 <div class="dots" id="dots"></div>
-<div class="rainst" id="rainst" aria-live="polite"></div>
+<div class="rainst" id="rainst" aria-live="polite"><span id="rainIco"></span><div class="tick" id="tick"><span id="tickT"></span></div></div>
 <div class="tools" id="tools"><button id="sw" type="button">切替</button><button id="set" type="button">設定</button><button id="fs" type="button">全画面</button></div>
 <div class="status" id="status"></div>
 <button class="chb" id="chb" type="button" hidden>🔕 時報を鳴らすには画面をタップ</button>
@@ -354,7 +355,7 @@ function checkRain(j){
  }
  /* ベルの横：雨の心配なし＝☀️、降り出しそう＝🌂＋「〇分後に雨が降ります」、降っている＝☔（1時間以内に止みそうなら「〇分後に雨が止みます」） */
  tickRain=st==='now'?`<span class="r">☔ 雨が降っています${msg?'　'+esc(msg):''}</span>`:st==='soon'?`<span class="r">🌂 ${esc(msg.replace(/^(\d+)分後に/,'あと$1分で'))}</span>`:'1時間以内に雨の心配はありません';try{setTick()}catch(e){}
- $('rainst').innerHTML=st==='now'?`<span class="ri" title="雨が降っています">☔</span>${msg?`<span class="rt">${esc(msg)}</span>`:''}`:st==='soon'?`<span class="ri">🌂</span><span class="rt">${esc(msg)}</span>`:(()=>{const c=j.current||{},[k,lb]=codeInfo(c.weather_code);return `<svg class="ri sv" viewBox="0 0 64 64"><title>${esc(lb)}（1時間以内に雨の心配はありません）</title>${icon(k,!c.is_day)}</svg>`})();
+ $('rainIco').innerHTML=st==='now'?`<span class="ri" title="雨が降っています">☔</span>`:st==='soon'?`<span class="ri">🌂</span>`:(()=>{const c=j.current||{},[k,lb]=codeInfo(c.weather_code);return `<svg class="ri sv" viewBox="0 0 64 64"><title>${esc(lb)}（1時間以内に雨の心配はありません）</title>${icon(k,!c.is_day)}</svg>`})();
  /* 降り出しそう・降り始めたら一度だけ音で知らせる（2時間に1回まで） */
  if(st&&!rainState&&now-lastRainBeep>2*3600e3){rainBeep();lastRainBeep=now;ls.set('wc-rainbeep',now)}
  rainState=st;
@@ -452,6 +453,9 @@ var tickWx='',tickRain='';
 function setTick(){const s=$('tickT');if(!s)return;const t=[tickWx,tickRain].filter(Boolean).join('　　');
  if(s.dataset.t===t)return;s.dataset.t=t;s.innerHTML=t;
  requestAnimationFrame(()=>{const w=s.scrollWidth;s.style.setProperty('--td',Math.max(8,w/55)+'s');s.style.animation='none';void s.offsetWidth;s.style.animation=''});}
+
+function tickSize(){const r=$('rainst'),c=document.querySelector('.clock');if(!r||!c)return;const w=c.getBoundingClientRect().right-r.getBoundingClientRect().left;if(w>60)r.style.width=w+'px'}
+addEventListener('resize',()=>setTimeout(tickSize,60));setTimeout(tickSize,300);setInterval(tickSize,5000);
 function renderWx(j){
  lastWx=j;try{checkRain(j)}catch(e){}
  const c=j.current,[k,label]=codeInfo(c.weather_code);
@@ -647,7 +651,7 @@ function sideFix(){const r=document.documentElement.style;let a=typeof window.or
 }
 sideFix();addEventListener('orientationchange',()=>setTimeout(sideFix,50));addEventListener('resize',sideFix);
 /* ===== 自動アップデート（GitHubの更新を5分おきに確認して自動で読み直す） ===== */
-const VER='2026-12-01-1750';
+const VER='2026-12-01-1839';
 async function checkUpdate(){
  try{const t=await (await fetch('./index.html?t='+Date.now(),{cache:'no-store'})).text();
   const m=t.match(/const VER='([^']+)'/);if(m&&m[1]!==VER)location.replace('./?v='+m[1]);}catch(e){}

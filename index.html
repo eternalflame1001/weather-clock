@@ -421,15 +421,16 @@ function renderWx(j){
 
 /* ===== S&P500（取引中は1分ごと、時間外は30分ごと） ===== */
 /* S&P500・日経平均：GitHub Actionsが10分ごとに取ってきたデータを読む（APIキー不要） */
-const M={us:null,nq:null,jp:null};let nkOk=0,cur='us';
+const M={us:null,nq:null,jp:null,fx:null};let nkOk=0,cur='us';
 const DATA='https://raw.githubusercontent.com/eternalflame1001/weather-clock/data/';
 async function loadNk(){
  let got=0;
- for(const [k,f] of [['us','sp500.json'],['nq','nasdaq.json'],['jp','nikkei.json']]){
+ for(const [k,f] of [['us','sp500.json'],['nq','nasdaq.json'],['jp','nikkei.json'],['fx','usdjpy.json']]){
   try{const r=await fetch(DATA+f+'?t='+Date.now(),{cache:'no-store'});if(!r.ok)throw 0;M[k]=await r.json();got++}catch(e){}
  }
  if(got){nkOk=Date.now();st.mk=''}else st.mk='株価を取得できません';showStatus();
  if(view>0)renderMk();
+ if(!fxFromTd&&M.fx)renderFx(M.fx);
 }
 function usOpen(){const p=new Intl.DateTimeFormat('en-US',{timeZone:'America/New_York',weekday:'short',hour:'numeric',minute:'numeric',hour12:false}).formatToParts(new Date()),g=t=>p.find(x=>x.type===t).value;
  const m=(+g('hour')%24)*60+ +g('minute');return !/Sat|Sun/.test(g('weekday'))&&m>=570&&m<=970}
@@ -441,17 +442,21 @@ async function td(path){
 }
 /* ===== ドル円（取引中は5分ごと、週末は30分ごと） ===== */
 let fxOk=0,fxOpen=true;
+/* USD/JPY：APIキーがあればTwelve Data（5分ごと）。キーがない・回数制限などで取れないときは、GitHubの自動取得（Yahoo）の値を使う */
+let fxFromTd=false;
+function renderFx(q){
+ const ch=+q.change,pc=+q.percent_change,sg=ch>=0?'+':'';
+ $('fxPx').innerHTML=esc(fmt(q.close))+'<small>円</small>';
+ $('fxCh').className='ch num '+(ch>=0?'up':'dn');$('fxCh').textContent=`${sg}${fmt(ch)} (${sg}${pc.toFixed(2)}%)`;
+ /* 日時：Twelve Dataは last_quote_at（timestampは1日の区切りの開始時刻なので使わない）、GitHubの値は market_time */
+ const ft=new Date((q.last_quote_at||q.market_time)?(q.last_quote_at||q.market_time)*1000:Date.now());
+ setState($('fxState'),q.is_market_open!==false,`${ft.getMonth()+1}/${ft.getDate()} ${hhmm(ft)}`,'JP');
+ $('fxMeta').innerHTML=`<span>前日</span><b>${esc(fmt(q.previous_close))}</b><span>高値</span><b>${esc(fmt(q.high))}</b><span>安値</span><b>${esc(fmt(q.low))}</b>`;
+}
 async function loadFx(){
- if(!apiKey)return;
- try{
-  const q=await td('quote?symbol=USD/JPY');fxOpen=q.is_market_open!==false;fxOk=Date.now();
-  const ch=+q.change,pc=+q.percent_change,sg=ch>=0?'+':'';
-  $('fxPx').innerHTML=esc(fmt(q.close))+'<small>円</small>';
-  $('fxCh').className='ch num '+(ch>=0?'up':'dn');$('fxCh').textContent=`${sg}${fmt(ch)} (${sg}${pc.toFixed(2)}%)`;
-  /* last_quote_at＝最後に値が付いた時刻（timestampは1日の区切りの開始時刻なので使わない） */
-  const ft=new Date(q.last_quote_at?q.last_quote_at*1000:Date.now());setState($('fxState'),fxOpen,`${ft.getMonth()+1}/${ft.getDate()} ${hhmm(ft)}`,'JP');
-  $('fxMeta').innerHTML=`<span>前日</span><b>${esc(fmt(q.previous_close))}</b><span>高値</span><b>${esc(fmt(q.high))}</b><span>安値</span><b>${esc(fmt(q.low))}</b>`;
- }catch(e){$('fxState').textContent='取得できません'}
+ if(!apiKey){fxFromTd=false;if(M.fx)renderFx(M.fx);return}
+ try{const q=await td('quote?symbol=USD/JPY');fxOpen=q.is_market_open!==false;fxOk=Date.now();fxFromTd=true;renderFx(q)}
+ catch(e){fxFromTd=false;fxOk=Date.now();if(M.fx)renderFx(M.fx);else $('fxState').textContent='取得できません'}
 }
 /* 1行目：取引中（緑）／時間外（赤）、2行目：日時 */
 function setState(el,open,t,loc){el.innerHTML=`<span class="${open?'up':'dn'}">${open?'取引中':'時間外'}</span> <span class="loc">${loc}</span><br>${esc(t)}`}
@@ -494,8 +499,8 @@ function drawChart(){
 const cro=new ResizeObserver(drawChart);cro.observe(cs);
 
 /* ===== 定期更新 ===== */
-/* 現在地は3時間に1回だけ取り直す（取るたびにiPhoneが許可を聞いてくることがあるため）。取った時刻は端末に保存し、ページを開き直しても数え直さない */
-if(loc.auto&&Date.now()-ls.get('wc-locat',0)>3*3600e3)locate();else loadWx();loadNk();
+/* 現在地は1時間に1回取り直す。取った時刻は端末に保存し、ページを開き直しても数え直さない */
+if(loc.auto&&Date.now()-ls.get('wc-locat',0)>3600e3)locate();else loadWx();loadNk();
 setInterval(()=>{const wait=(tokyoOpen()||usOpen())?5*60*1000:30*60*1000;if(Date.now()-nkOk>=wait-2000)loadNk()},60*1000);
 setInterval(()=>{if(Date.now()-wxOk>10*60*1000)loadWx()},60*1000);
 setInterval(()=>{if(!apiKey)return;const wait=fxOpen?5*60*1000:30*60*1000;if(Date.now()-fxOk>=wait-2000)loadFx()},60*1000);
@@ -549,7 +554,7 @@ function locate(){
  {enableHighAccuracy:false,timeout:15000,maximumAge:30*60*1000});
 }
 $('here').onclick=()=>{dlg.close();ls.set('wc-locat',0);locate()};
-setInterval(()=>{if(loc.auto&&Date.now()-ls.get('wc-locat',0)>3*3600e3)locate()},5*60*1000);
+setInterval(()=>{if(loc.auto&&Date.now()-ls.get('wc-locat',0)>3600e3)locate()},5*60*1000);
 $('chg').onclick=()=>{$('res').innerHTML='';$('q').value='';dlg.showModal();$('q').focus()};
 $('close').onclick=()=>dlg.close();
 $('sf').onsubmit=async e=>{
@@ -566,7 +571,7 @@ $('sf').onsubmit=async e=>{
 };
 
 /* ===== 自動アップデート（GitHubの更新を5分おきに確認して自動で読み直す） ===== */
-const VER='2026-12-01-1000';
+const VER='2026-12-01-1005';
 async function checkUpdate(){
  try{const t=await (await fetch('./index.html?t='+Date.now(),{cache:'no-store'})).text();
   const m=t.match(/const VER='([^']+)'/);if(m&&m[1]!==VER)location.replace('./?v='+m[1]);}catch(e){}

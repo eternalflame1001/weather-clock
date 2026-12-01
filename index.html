@@ -621,15 +621,15 @@ $('sf').onsubmit=async e=>{
 };
 
 
-/* ===== 横画面：ノッチのない側の余白を10pxに ===== */
+/* ===== 横画面：ノッチ側36px・ノッチのない側10px ===== */
 function sideFix(){const r=document.documentElement.style;let a=typeof window.orientation==='number'?window.orientation:(screen.orientation?screen.orientation.angle:0);
  if(a===270)a=-90;r.removeProperty('--sl');r.removeProperty('--sr');
- if(a===90)r.setProperty('--sr','10px');/* ノッチが左 → 右側を10px */
- else if(a===-90)r.setProperty('--sl','10px');/* ノッチが右 → 左側を10px */
+ if(a===90){r.setProperty('--sl','36px');r.setProperty('--sr','10px')}/* ノッチが左 → 左36px・右10px */
+ else if(a===-90){r.setProperty('--sl','10px');r.setProperty('--sr','36px')}/* ノッチが右 → 左10px・右36px */
 }
 sideFix();addEventListener('orientationchange',()=>setTimeout(sideFix,50));addEventListener('resize',sideFix);
 /* ===== 自動アップデート（GitHubの更新を5分おきに確認して自動で読み直す） ===== */
-const VER='2026-12-01-1338';
+const VER='2026-12-01-1352';
 async function checkUpdate(){
  try{const t=await (await fetch('./index.html?t='+Date.now(),{cache:'no-store'})).text();
   const m=t.match(/const VER='([^']+)'/);if(m&&m[1]!==VER)location.replace('./?v='+m[1]);}catch(e){}

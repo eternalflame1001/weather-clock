@@ -63,6 +63,8 @@ body.mk .wx,body:not(.mk) .mk{opacity:0;pointer-events:none}
 .lohi .lo{color:var(--rain)}.lohi .hi{color:var(--acc)}
 .big{font-size:min(9vw,10vh);font-weight:500;line-height:1;white-space:nowrap}
 .big small{font-size:.35em;color:var(--sub)}
+.tcol{text-align:center}/* 現在の温度を最低/最高の幅で中央揃え */
+#nowT{font-size:min(10.5vw,11.6vh)}
 .now .desc{font-size:min(2.6vw,4vh);font-weight:700}
 .meta{grid-column:1/-1;display:flex;gap:1.6vw;flex-wrap:wrap;font-size:min(2.1vw,3.9vh);color:var(--sub);white-space:nowrap}
 .meta b{color:var(--ink);font-weight:500}
@@ -156,6 +158,7 @@ button:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
  .now .ico{width:13vw;height:13vw}
  .icw .desc{font-size:3.3vw;max-width:4.2em}
  .big{font-size:12vw}
+ #nowT{font-size:13.5vw}
  .lohi{font-size:9vw}
  .stats{font-size:3.5vw;column-gap:.4em}
  .q .stats,.fx .stats{font-size:4.3vw}
@@ -201,7 +204,7 @@ button:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
   <div class="v wx card now">
    <div class="hd"><button id="chg" type="button" class="plc nm"><span id="place">牛久市</span> ▾</button><span id="sun" class="num"></span></div>
    <div class="icw"><svg class="ico" id="nowIco" viewBox="0 0 64 64"></svg><div class="desc" id="nowD">読み込み中…</div></div>
-   <div><div class="big num" id="nowT">--<small>°C</small></div><div class="lohi num" id="nowLH"></div></div>
+   <div class="tcol"><div class="big num" id="nowT">--<small>°C</small></div><div class="lohi num" id="nowLH"></div></div>
    <div class="stats num" id="nowM"></div>
   </div>
   <div class="v mk card q">
@@ -628,7 +631,7 @@ function sideFix(){const r=document.documentElement.style;let a=typeof window.or
 }
 sideFix();addEventListener('orientationchange',()=>setTimeout(sideFix,50));addEventListener('resize',sideFix);
 /* ===== 自動アップデート（GitHubの更新を5分おきに確認して自動で読み直す） ===== */
-const VER='2026-12-01-1746';
+const VER='2026-12-01-1748';
 async function checkUpdate(){
  try{const t=await (await fetch('./index.html?t='+Date.now(),{cache:'no-store'})).text();
   const m=t.match(/const VER='([^']+)'/);if(m&&m[1]!==VER)location.replace('./?v='+m[1]);}catch(e){}

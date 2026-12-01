@@ -5,12 +5,15 @@ import json
 import sys
 import urllib.request
 import xml.etree.ElementTree as ET
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 from email.utils import parsedate_to_datetime
 
 FEEDS = [
-    ("主要", 3, ["https://www3.nhk.or.jp/rss/news/cat0.xml", "https://www.nhk.or.jp/rss/news/cat0.xml"]),
-    ("経済", 2, ["https://www3.nhk.or.jp/rss/news/cat5.xml", "https://www.nhk.or.jp/rss/news/cat5.xml"]),
+    # NHKを優先。更新が止まっている（いちばん新しい記事が2日より前）ときは次の候補へ。最後の候補はYahoo!ニュースのトピックス
+    ("主要", 3, ["https://www.nhk.or.jp/rss/news/cat0.xml", "https://www3.nhk.or.jp/rss/news/cat0.xml",
+                "https://news.yahoo.co.jp/rss/topics/top-picks.xml"]),
+    ("経済", 2, ["https://www.nhk.or.jp/rss/news/cat5.xml", "https://www3.nhk.or.jp/rss/news/cat5.xml",
+                "https://news.yahoo.co.jp/rss/topics/business.xml"]),
 ]
 
 
@@ -31,8 +34,11 @@ def fetch(urls):
                 except Exception:
                     pub = ""
                 out.append({"title": t, "pub": pub})
-            if out:
+            newest = max((o["pub"] for o in out if o["pub"]), default="")
+            if out and newest and datetime.now(timezone.utc) - datetime.fromisoformat(newest) < timedelta(days=2):
+                print(f"使用 {u}（最新 {newest}）")
                 return out
+            print(f"古いか空なので使わない {u}（最新 {newest or 'なし'}）", file=sys.stderr)
         except Exception as e:  # 次のアドレスを試す
             print(f"取得失敗 {u}: {e}", file=sys.stderr)
     return []

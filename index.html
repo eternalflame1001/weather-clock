@@ -34,6 +34,7 @@ body{background:var(--bg);color:var(--ink);font-family:"Noto Sans JP",system-ui,
 .tick{flex:1;overflow:hidden;white-space:nowrap;font-size:30px;font-weight:700;line-height:36px;height:36px;color:var(--ink)}
 .tick{position:relative}.tick>span{position:absolute;left:0;top:0;white-space:nowrap}/* iPhoneで長い文字が途中で欠けないよう、JSで少しずつ左へ動かす */
 .tick .r{color:var(--rain)}
+.tick .nc{font-size:.6em;padding:0 .3em;border:1px solid currentColor;border-radius:.3em;vertical-align:.25em;opacity:.8}
 
 @media (orientation:landscape){body{gap:10px;padding-top:calc(max(env(safe-area-inset-top),.6vh) + 46px);grid-template-rows:minmax(0,1.32fr) minmax(0,1.58fr)}.top{align-items:stretch}.lt{align-items:stretch}.lt>.clock{align-self:end}.lt>.cal{display:flex;flex-direction:column;justify-content:center;padding-bottom:1vh}.lt>.cal{font-size:min(2.3vw,4.3vh)}.lt>.cal th,.lt>.cal td{height:1.1em;width:1.75em}.cal table{flex:1}.cal tr.emp{display:none}.now{grid-template-rows:auto auto;align-content:space-evenly}}/* 横画面：上の3つのブロックの下端をそろえ、下の白枠との間をすべて10pxに */
 .cal{flex:none;background:var(--panel);border-radius:2vh;padding:.6vh 1vw;font-size:min(1.8vw,3.4vh);line-height:1;font-weight:700}
@@ -458,8 +459,8 @@ async function loadWx(){
 }
 
 /* ===== 時計の上の流れる文字 ===== */
-var tickWx='',tickRain='';
-function setTick(){const s=$('tickT');if(!s)return;const t=[tickWx,tickRain].filter(Boolean).join('　　');
+var tickWx='',tickRain='',tickNews='';
+function setTick(){const s=$('tickT');if(!s)return;const t=[tickWx,tickRain,tickNews].filter(Boolean).join('　　　');
  if(s.dataset.t===t)return;const first=!s.dataset.t;s.dataset.t=t;s.innerHTML=t;if(first)tickX=null;}
 /* 流れる文字：1秒に約55px、左へ。最後まで流れたら右端からくり返し */
 var tickX=null,tickLast=0;
@@ -510,6 +511,11 @@ async function loadNk(){
  if(view>0)renderMk();
  if(!fxFromTd&&M.fx)renderFx(M.fx);
 }
+/* ニュース：GitHub Actionsが取ったNHKの見出し（主要3件＋経済2件）を、天気の後に流す */
+async function loadNews(){try{const r=await fetch(DATA+'news.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)throw 0;const j=await r.json();
+ const old=Date.now()-new Date(j.fetched_at).getTime()>36*3600e3;/* 1日半より古ければ出さない */
+ tickNews=old?'':(j.items||[]).map(x=>`📰 <span class="nc">${esc(x.cat)}</span> ${esc(x.title)}`).join('　　');}catch(e){}
+ try{setTick()}catch(e){}}
 function usOpen(){const p=new Intl.DateTimeFormat('en-US',{timeZone:'America/New_York',weekday:'short',hour:'numeric',minute:'numeric',hour12:false}).formatToParts(new Date()),g=t=>p.find(x=>x.type===t).value;
  const m=(+g('hour')%24)*60+ +g('minute');return !/Sat|Sun/.test(g('weekday'))&&m>=570&&m<=970}
 function tokyoOpen(){const j=new Date(Date.now()+9*3600e3),d=j.getUTCDay(),m=j.getUTCHours()*60+j.getUTCMinutes();return d>0&&d<6&&m>=540&&m<=960}
@@ -581,6 +587,7 @@ const cro=new ResizeObserver(drawChart);cro.observe(cs);
 /* 現在地は1時間に1回取り直す。取った時刻は端末に保存し、ページを開き直しても数え直さない */
 if(!ls.get('wc-townmig2',0)){ls.set('wc-locat',0);ls.set('wc-townmig2',1)}
 loadWx();if(loc.auto&&Date.now()-ls.get('wc-locat',0)>3600e3)locate();loadNk();/* 位置情報の確認待ちで天気が出ないことがないよう、先に前回の場所で表示する */
+loadNews();setInterval(loadNews,10*60*1000);
 setInterval(()=>{const wait=(tokyoOpen()||usOpen())?5*60*1000:30*60*1000;if(Date.now()-nkOk>=wait-2000)loadNk()},60*1000);
 setInterval(()=>{if(Date.now()-wxOk>10*60*1000)loadWx()},60*1000);
 setInterval(()=>{if(!apiKey)return;const wait=fxOpen?5*60*1000:30*60*1000;if(Date.now()-fxOk>=wait-2000)loadFx()},60*1000);
@@ -671,7 +678,7 @@ function sideFix(){const r=document.documentElement.style;let a=typeof window.or
 }
 sideFix();addEventListener('orientationchange',()=>setTimeout(sideFix,50));addEventListener('resize',sideFix);
 /* ===== 自動アップデート（GitHubの更新を5分おきに確認して自動で読み直す） ===== */
-const VER='2026-12-01-2212';
+const VER='2026-12-01-2237';
 async function checkUpdate(){
  try{const t=await (await fetch('./index.html?t='+Date.now(),{cache:'no-store'})).text();
   const m=t.match(/const VER='([^']+)'/);if(m&&m[1]!==VER)location.replace('./?v='+m[1]);}catch(e){}

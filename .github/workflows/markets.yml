@@ -1,11 +1,12 @@
 name: 相場データの取得（日経平均・S&P500・ナスダック）
 # 市場が開いている間（と開く75分前から）、5分ごとに取り続ける。為替は平日ほぼ24時間なので、平日はずっと動く。
 # 起動はClaudeのスケジュールタスク（平日 8:50 と 22:20 日本時間）がworkflow_dispatchで行う。
-# GitHubの定期実行は遅れたり飛ばされたりするので、3時間ごとの予備だけにしている。
+# GitHubの定期実行は遅れたり飛ばされたりするので、1時間ごとの予備だけにしている（土日はこれでニュースを更新）。
+# ニュース（NHKの見出し：主要3件＋経済2件）も同じ回で取る。
 # 1回の実行は最大5時間半。まだ市場が開いていれば、終わる前に自分をもう一度起動する。
 on:
   schedule:
-    - cron: "7 */3 * * *"
+    - cron: "7 * * * *"
   workflow_dispatch:
 permissions:
   contents: write
@@ -28,11 +29,12 @@ jobs:
           mkdir -p /tmp/out && cd /tmp/out
           while true; do
             python3 "$S/markets.py" || echo "取得に失敗（次の回で再試行）"
+            python3 "$S/news.py" || echo "ニュースの取得に失敗（次の回で再試行）"
             if ls *.json >/dev/null 2>&1; then
               rm -rf .git && git init -q -b data
               git config user.name "github-actions[bot]"
               git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-              git add *.json && git commit -q -m "markets update"
+              git add *.json && git commit -q -m "markets/news update"
               git push -q -f "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" data || echo "保存に失敗"
             fi
             python3 "$S/market_hours.py" || { echo "市場が閉じたので終了"; break; }

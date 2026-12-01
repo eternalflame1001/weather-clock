@@ -40,7 +40,7 @@ def main():
                     raise ValueError("price missing")
                 reg = m.get("currentTradingPeriod", {}).get("regular", {})
                 out.append({
-                    "k": key, "name": name, "code": code, "unit": unit,
+                    "k": key, "name": "TOPIX ETF(1306)" if code == "1306.T" else name, "code": code, "unit": unit,
                     "close": round(px, 4), "prev": round(prev, 4),
                     "change": round(px - prev, 4), "pct": round((px - prev) / prev * 100, 2),
                     "time": m.get("regularMarketTime"),

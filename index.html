@@ -154,6 +154,11 @@ button:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
  .clock .date{font-size:min(10cqw,5vw);margin-top:2px}
  .cal{font-size:3.1vw;padding:6px 6px;border-radius:12px}
  .cal th,.cal td{width:1.95em;height:1.28em}
+ /* 縦画面：カレンダーの高さを時計（時刻＋月日）と同じに */
+ .lt{align-items:stretch}.lt>.clock{align-self:center}
+ .lt>.cal{height:0;min-height:100%;display:flex;flex-direction:column;overflow:hidden;padding:4px 6px}
+ .lt>.cal table{flex:1}.lt>.cal th,.lt>.cal td{height:auto}.cal tr.emp{display:none}
+ .lt>.cal .ym{margin-bottom:0}
  .slot{height:auto;min-height:0}
  body>.slot{height:100%}
  .card{padding:10px 12px;border-radius:14px}
@@ -454,7 +459,14 @@ function setTick(){const s=$('tickT');if(!s)return;const t=[tickWx,tickRain].fil
  if(s.dataset.t===t)return;s.dataset.t=t;s.innerHTML=t;
  requestAnimationFrame(()=>{const w=s.scrollWidth;s.style.setProperty('--td',Math.max(8,w/55)+'s');s.style.animation='none';void s.offsetWidth;s.style.animation=''});}
 
-function tickSize(){const r=$('rainst'),c=document.querySelector('.clock');if(!r||!c)return;const w=c.getBoundingClientRect().right-r.getBoundingClientRect().left;if(w>60)r.style.width=w+'px'}
+/* 縦画面：カレンダーが時計の高さに収まる文字サイズにする */
+function fitCal(){const c=$('cal');if(!c)return;if(!matchMedia('(orientation:portrait)').matches){c.style.fontSize='';return}
+ let f=Math.min(16,innerWidth*.036);c.style.fontSize=f+'px';
+ for(let i=0;i<30&&c.scrollHeight>c.clientHeight+1&&f>8;i++){f-=.4;c.style.fontSize=f+'px'}}
+function tickSize(){const r=$('rainst'),c=document.querySelector('.clock');if(!r||!c)return;const L=r.getBoundingClientRect().left;
+ const w=matchMedia('(orientation:portrait)').matches?innerWidth-L-(parseFloat(getComputedStyle(document.body).paddingRight)||10):c.getBoundingClientRect().right-L;
+ if(w>60)r.style.width=w+'px';fitCal()}
+drawCal=(o=>d=>{o(d);try{fitCal()}catch(e){}})(drawCal);
 addEventListener('resize',()=>setTimeout(tickSize,60));setTimeout(tickSize,300);setInterval(tickSize,5000);
 function renderWx(j){
  lastWx=j;try{checkRain(j)}catch(e){}
@@ -651,7 +663,7 @@ function sideFix(){const r=document.documentElement.style;let a=typeof window.or
 }
 sideFix();addEventListener('orientationchange',()=>setTimeout(sideFix,50));addEventListener('resize',sideFix);
 /* ===== 自動アップデート（GitHubの更新を5分おきに確認して自動で読み直す） ===== */
-const VER='2026-12-01-1839';
+const VER='2026-12-01-1907';
 async function checkUpdate(){
  try{const t=await (await fetch('./index.html?t='+Date.now(),{cache:'no-store'})).text();
   const m=t.match(/const VER='([^']+)'/);if(m&&m[1]!==VER)location.replace('./?v='+m[1]);}catch(e){}

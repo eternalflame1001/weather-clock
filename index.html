@@ -104,6 +104,7 @@ body.mk .wx,body:not(.mk) .mk{opacity:0;pointer-events:none}
 .bell.off{opacity:.45}
 .rainst{position:fixed;left:calc(max(env(safe-area-inset-left),2vw) + 48px);top:max(env(safe-area-inset-top),.6vh);height:44px;display:flex;align-items:center;gap:6px;z-index:4;pointer-events:none;white-space:nowrap}
 .rainst .ri{font-size:26px;line-height:44px}/* ベルと同じ大きさ・同じ高さ */
+.rainst .sv{width:36px;height:36px;display:block}/* 天気予報と同じ絵。ベルと同じ見た目の大きさに */
 .rainst .rt{font-size:17px;font-weight:700;color:var(--rain)}
 .tools{position:fixed;left:calc(max(env(safe-area-inset-left),2vw) + 52px);top:max(env(safe-area-inset-top),1vh);display:flex;gap:6px;opacity:0;pointer-events:none;transition:opacity .3s}
 .tools.show,.tools:focus-within{opacity:1;pointer-events:auto}
@@ -178,6 +179,7 @@ button:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
  .bell{top:max(env(safe-area-inset-top),6px);width:36px;height:36px;font-size:22px;line-height:36px}
  .rainst{left:calc(max(env(safe-area-inset-left),10px) + 40px);top:max(env(safe-area-inset-top),6px);height:36px}
  .rainst .ri{font-size:22px;line-height:36px}
+ .rainst .sv{width:30px;height:30px}
  .tools{top:max(env(safe-area-inset-top),6px)}
  .dots{top:max(env(safe-area-inset-top),12px)}
  .chb{bottom:max(env(safe-area-inset-bottom),10px);font-size:14px;white-space:nowrap}
@@ -342,7 +344,7 @@ function checkRain(j){
    if(+m.precipitation[i]>=0.1){const min=Math.max(0,Math.round((t-now)/60e3/5)*5);msg=min<=5?'まもなく雨が降ります':`${min}分後に雨が降ります`;st='soon';break}}
  }
  /* ベルの横：雨の心配なし＝☀️、降り出しそう＝🌂＋「〇分後に雨が降ります」、降っている＝☔（1時間以内に止みそうなら「〇分後に雨が止みます」） */
- $('rainst').innerHTML=st==='now'?`<span class="ri" title="雨が降っています">☔</span>${msg?`<span class="rt">${esc(msg)}</span>`:''}`:st==='soon'?`<span class="ri">🌂</span><span class="rt">${esc(msg)}</span>`:'<span class="ri" title="1時間以内に雨の心配はありません">☀️</span>';
+ $('rainst').innerHTML=st==='now'?`<span class="ri" title="雨が降っています">☔</span>${msg?`<span class="rt">${esc(msg)}</span>`:''}`:st==='soon'?`<span class="ri">🌂</span><span class="rt">${esc(msg)}</span>`:`<svg class="ri sv" viewBox="0 0 64 64"><title>1時間以内に雨の心配はありません</title>${icon('sun',!(j.current||{}).is_day)}</svg>`;
  /* 降り出しそう・降り始めたら一度だけ音で知らせる（2時間に1回まで） */
  if(st&&!rainState&&now-lastRainBeep>2*3600e3){rainBeep();lastRainBeep=now;ls.set('wc-rainbeep',now)}
  rainState=st;
@@ -619,7 +621,7 @@ $('sf').onsubmit=async e=>{
 };
 
 /* ===== 自動アップデート（GitHubの更新を5分おきに確認して自動で読み直す） ===== */
-const VER='2026-12-01-1340';
+const VER='2026-12-01-1345';
 async function checkUpdate(){
  try{const t=await (await fetch('./index.html?t='+Date.now(),{cache:'no-store'})).text();
   const m=t.match(/const VER='([^']+)'/);if(m&&m[1]!==VER)location.replace('./?v='+m[1]);}catch(e){}

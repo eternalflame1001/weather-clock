@@ -48,7 +48,18 @@ body{background:var(--bg);color:var(--ink);font-family:"Noto Sans JP",system-ui,
 .cal .su{color:var(--dn)}.cal .sa{color:var(--rain)}
 .cal td.td span{display:inline-grid;place-items:center;width:1.4em;height:1.4em;border-radius:50%;background:var(--ink);color:var(--bg);font-weight:700}
 .slot{display:grid;height:100%;grid-template-rows:minmax(0,1fr);grid-template-columns:minmax(0,1fr)}.slot>.v{grid-area:1/1;min-height:0;transition:opacity .6s}/* 見えていない画面の高さに引っぱられないように */
-body.mk .wx,body:not(.mk) .mk{opacity:0;pointer-events:none}
+body.mk .wx,body.sm .wx,body:not(.mk) .mk,body:not(.sm) .sm{opacity:0;pointer-events:none}
+/* 経済総合：小さな札を並べる（上の枠に4つ、下の枠に8つ） */
+.smg{display:grid;gap:1.2vh 1vw;min-height:0}
+.smt{grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:repeat(2,minmax(0,1fr))}
+.smb{grid-template-columns:repeat(4,minmax(0,1fr));grid-template-rows:repeat(2,minmax(0,1fr))}
+.sc{background:var(--panel);border-radius:1.6vh;padding:.6vh .9vw;display:flex;flex-direction:column;justify-content:center;min-width:0;min-height:0;overflow:hidden;container-type:inline-size}
+.sc .n{font-size:min(9.5cqw,4.2vh);font-weight:700;white-space:nowrap;display:flex;justify-content:space-between;gap:.4em}
+.sc .n i{font-style:normal;font-size:.7em;opacity:.75}
+.sc .p{font-size:min(17cqw,8.5vh);font-weight:700;line-height:1.1;white-space:nowrap}
+.sc .p small{font-size:.5em;margin-left:.1em}
+.sc .c{font-size:min(9cqw,4.2vh);font-weight:700;white-space:nowrap}
+.sc .c.up{color:var(--up)}.sc .c.dn{color:var(--dn,#e5484d)}
 .card{background:var(--panel);border-radius:2.2vh;padding:1.6vh 1.4vw;height:100%}
 .now{display:grid;grid-template-columns:auto auto minmax(0,1fr);grid-template-rows:auto minmax(0,1fr);row-gap:.4vh;column-gap:.7vw;align-items:center}
 .hd{grid-column:1/-1;display:flex;justify-content:space-between;align-items:center;gap:1vw;font-size:min(2vw,3.9vh);font-weight:700;color:var(--ink);white-space:nowrap}
@@ -196,6 +207,8 @@ button:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
  .rainst{left:max(env(safe-area-inset-left),10px);top:max(env(safe-area-inset-top),6px);height:36px}
  .rainst .ri{font-size:22px;line-height:36px}
  .rainst .sv{width:30px;height:30px}
+ .smb{grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:repeat(4,minmax(0,1fr))}
+ .sc .n{font-size:min(8cqw,2.2vh)}.sc .p{font-size:min(15cqw,4.2vh)}.sc .c{font-size:min(8cqw,2.2vh)}
  .tick{font-size:25px;line-height:30px;height:30px}
  .tools{top:max(env(safe-area-inset-top),6px)}
  .dots{top:max(env(safe-area-inset-top),12px)}
@@ -221,6 +234,7 @@ button:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
    <div class="tcol"><div class="big num" id="nowT">--<small>°C</small></div><div class="lohi num" id="nowLH"></div></div>
    <div class="stats num" id="nowM"></div>
   </div>
+  <div class="v sm smg smt" id="smTop"></div>
   <div class="v mk card q">
    <div class="hd"><span class="nm" id="qName">S&amp;P 500</span><span id="qState"></span></div>
    <div><div class="big num" id="qPx">----</div><div class="ch num" id="qCh"></div></div>
@@ -230,6 +244,7 @@ button:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
 </section>
 <section class="slot">
  <div class="v wx lowwx"><section class="row" id="hourly"></section><section class="row" id="daily"></section></div>
+ <div class="v sm smg smb" id="smBot"></div>
  <div class="v mk mkl">
   <div class="chart" id="chart"><svg id="csvg"></svg><div class="msg" id="cMsg">読み込み中…</div></div>
   <div class="card fx">
@@ -501,15 +516,15 @@ function renderWx(j){
 
 /* ===== S&P500（取引中は1分ごと、時間外は30分ごと） ===== */
 /* S&P500・日経平均：GitHub Actionsが10分ごとに取ってきたデータを読む（APIキー不要） */
-const M={us:null,nq:null,jp:null,fx:null};let nkOk=0,cur='us';
+const M={us:null,nq:null,jp:null,fx:null,sum:null};let nkOk=0,cur='us';
 const DATA='https://raw.githubusercontent.com/eternalflame1001/weather-clock/data/';
 async function loadNk(){
  let got=0;
- for(const [k,f] of [['us','sp500.json'],['nq','nasdaq.json'],['jp','nikkei.json'],['fx','usdjpy.json']]){
+ for(const [k,f] of [['us','sp500.json'],['nq','nasdaq.json'],['jp','nikkei.json'],['fx','usdjpy.json'],['sum','summary.json']]){
   try{const r=await fetch(DATA+f+'?t='+Date.now(),{cache:'no-store'});if(!r.ok)throw 0;M[k]=await r.json();got++}catch(e){}
  }
  if(got){nkOk=Date.now();st.mk=''}else st.mk='株価を取得できません';showStatus();
- if(view>0)renderMk();
+ if(view>0){if(VK[view]==='sum')renderSum();else renderMk()}
  if(!fxFromTd&&M.fx)renderFx(M.fx);
 }
 /* ニュース：GitHub Actionsが取ったNHKの見出し（主要3件＋経済2件）を、天気の後に流す */
@@ -620,10 +635,18 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden)return;if(D
 /* ===== 天気⇔株価の交互表示 ===== */
 let view=0,swT=null;
 /* 0＝天気、1＝S&P500、2＝ナスダック、3＝日経平均 */
-const VK=[null,'us','nq','jp'];
+const VK=[null,'sum','us','nq','jp'];/* 天気の次に経済総合 */
+function fmtPx(x){const v=x.close;if(x.k==='btc')return (v/1e4).toLocaleString('ja-JP',{maximumFractionDigits:0})+'<small>万円</small>';
+ const d=x.k==='us10y'?3:Math.abs(v)>=10000?0:2;return v.toLocaleString('en-US',{minimumFractionDigits:d,maximumFractionDigits:d})+(x.unit==='%'?'<small>%</small>':x.unit==='円'?'<small>円</small>':'')}
+function fmtCh(x){const s=x.change>0?'+':x.change<0?'':'±';const a=x.k==='btc'?(x.change/1e4).toFixed(1)+'万':x.k==='us10y'?x.change.toFixed(3):Math.abs(x.close)>=10000?x.change.toFixed(0):x.change.toFixed(2);
+ return x.k==='us10y'?`${s}${a}pt`:`${s}${Number(a.replace('万','')).toLocaleString('en-US',{maximumFractionDigits:3})}${a.endsWith('万')?'万':''} (${s}${x.pct.toFixed(2)}%)`}
+function renderSum(){const S=M.sum;if(!S)return;const it=S.items||[],by=k=>it.find(x=>x.k===k);
+ const card=x=>x?`<div class="sc"><div class="n"><span>${esc(x.name)}</span><i>${x.open?'●':''}</i></div><div class="p num">${fmtPx(x)}</div><div class="c num ${x.change>0?'up':x.change<0?'dn':''}">${fmtCh(x)}</div></div>`:'';
+ $('smTop').innerHTML=['spx','dow','ndq','nk'].map(k=>card(by(k))).join('');
+ $('smBot').innerHTML=['topix','acwi','btc','gold','usdjpy','us10y','wti','vix'].map(k=>card(by(k))).join('')}
 function views(){const a=[0];VK.forEach((k,i)=>{if(k&&M[k])a.push(i)});return a}
-function setView(v){view=v;document.body.classList.toggle('mk',v>0);if(v>0){cur=VK[v];renderMk()}
- $('dots').innerHTML=views().map(x=>`<i class="${x===v?'on':''}"></i>`).join('');if(v>0)requestAnimationFrame(drawChart)}
+function setView(v){view=v;const sm=VK[v]==='sum';document.body.classList.toggle('sm',sm);document.body.classList.toggle('mk',v>0&&!sm);if(sm)renderSum();else if(v>0){cur=VK[v];renderMk()}
+ $('dots').innerHTML=views().map(x=>`<i class="${x===v?'on':''}"></i>`).join('');if(v>0&&!sm)requestAnimationFrame(drawChart)}
 function nextView(){const a=views();setView(a[(a.indexOf(view)+1)%a.length])}
 function startSwap(){clearInterval(swT);if(ivSec>0)swT=setInterval(nextView,ivSec*1000)}
 setView(0);
@@ -701,7 +724,7 @@ function sideFix(){const r=document.documentElement.style;let a=typeof window.or
 }
 sideFix();addEventListener('orientationchange',()=>setTimeout(sideFix,50));addEventListener('resize',sideFix);
 /* ===== 自動アップデート（GitHubの更新を5分おきに確認して自動で読み直す） ===== */
-const VER='2026-12-01-2305';
+const VER='2026-12-02-0707';
 async function checkUpdate(){
  try{const t=await (await fetch('./index.html?t='+Date.now(),{cache:'no-store'})).text();
   const m=t.match(/const VER='([^']+)'/);if(m&&m[1]!==VER)location.replace('./?v='+m[1]);}catch(e){}

@@ -30,6 +30,7 @@ jobs:
           while true; do
             python3 "$S/markets.py" || echo "取得に失敗（次の回で再試行）"
             python3 "$S/news.py" || echo "ニュースの取得に失敗（次の回で再試行）"
+            python3 "$S/summary.py" || echo "経済総合の取得に失敗（次の回で再試行）"
             if ls *.json >/dev/null 2>&1; then
               rm -rf .git && git init -q -b data
               git config user.name "github-actions[bot]"

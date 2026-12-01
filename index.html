@@ -30,6 +30,12 @@ body{background:var(--bg);color:var(--ink);font-family:"Noto Sans JP",system-ui,
 .clock .date{font-size:min(10.5cqw,7.2vh);color:var(--sub);margin-top:.8vh;line-height:1.2;white-space:nowrap}
 .lt{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:1vw;height:100%}
 .clock{container-type:inline-size;text-align:center}
+/* 時計の上の流れる文字（現在の天気と雨の予報） */
+.tick{overflow:hidden;white-space:nowrap;font-size:min(7.5cqw,5.2vh);font-weight:700;line-height:1.3;margin-bottom:.6vh;color:var(--ink);text-align:left}
+.tick span{display:inline-block;padding-left:100%;animation:tick var(--td,20s) linear infinite}
+.tick .r{color:var(--rain)}
+@keyframes tick{from{transform:translateX(0)}to{transform:translateX(-100%)}}
+
 @media (orientation:landscape){body{gap:10px}.top{align-items:stretch}.lt{align-items:stretch}.lt>.clock{align-self:end}.lt>.cal{display:flex;flex-direction:column;justify-content:center;padding-bottom:1vh}.lt>.cal{font-size:min(2.3vw,4.3vh)}.lt>.cal th,.lt>.cal td{height:1.1em;width:1.75em}.cal table{flex:1}.cal tr.emp{display:none}.now{grid-template-rows:auto auto;align-content:space-evenly}}/* 横画面：上の3つのブロックの下端をそろえ、下の白枠との間をすべて10pxに */
 .cal{flex:none;background:var(--panel);border-radius:2vh;padding:.6vh 1vw;font-size:min(1.8vw,3.4vh);line-height:1;font-weight:700}
 .cal{touch-action:pan-y;user-select:none;-webkit-user-select:none}
@@ -195,6 +201,7 @@ button:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
 <section class="top">
  <div class="lt">
   <div class="clock">
+   <div class="tick" id="tick"><span id="tickT"></span></div>
    <div class="time num"><span id="hm">--:--</span></div>
    <div class="date"><button class="bell" id="bell" type="button" aria-label="時報のオン・オフ">🔕</button><span id="date"></span><span class="sec num" id="ss">--</span></div>
   </div>
@@ -346,6 +353,7 @@ function checkRain(j){
    if(+m.precipitation[i]>=0.1){const min=Math.max(0,Math.round((t-now)/60e3/5)*5);msg=min<=5?'まもなく雨が降ります':`${min}分後に雨が降ります`;st='soon';break}}
  }
  /* ベルの横：雨の心配なし＝☀️、降り出しそう＝🌂＋「〇分後に雨が降ります」、降っている＝☔（1時間以内に止みそうなら「〇分後に雨が止みます」） */
+ tickRain=st==='now'?`<span class="r">☔ 雨が降っています${msg?'　'+esc(msg):''}</span>`:st==='soon'?`<span class="r">🌂 ${esc(msg.replace(/^(\d+)分後に/,'あと$1分で'))}</span>`:'1時間以内に雨の心配はありません';try{setTick()}catch(e){}
  $('rainst').innerHTML=st==='now'?`<span class="ri" title="雨が降っています">☔</span>${msg?`<span class="rt">${esc(msg)}</span>`:''}`:st==='soon'?`<span class="ri">🌂</span><span class="rt">${esc(msg)}</span>`:(()=>{const c=j.current||{},[k,lb]=codeInfo(c.weather_code);return `<svg class="ri sv" viewBox="0 0 64 64"><title>${esc(lb)}（1時間以内に雨の心配はありません）</title>${icon(k,!c.is_day)}</svg>`})();
  /* 降り出しそう・降り始めたら一度だけ音で知らせる（2時間に1回まで） */
  if(st&&!rainState&&now-lastRainBeep>2*3600e3){rainBeep();lastRainBeep=now;ls.set('wc-rainbeep',now)}
@@ -438,6 +446,12 @@ async function loadWx(){
  }catch(e){const where=location.protocol==='https:'||location.protocol==='http:'?'':'（ファイルのまま開いているため。URLで開いてください）';st.wx='天気を取得できません'+(where||'（再試行します）');if(!wxOk)$('nowD').textContent='取得できません'}
  showStatus();
 }
+
+/* ===== 時計の上の流れる文字 ===== */
+var tickWx='',tickRain='';
+function setTick(){const s=$('tickT');if(!s)return;const t=[tickWx,tickRain].filter(Boolean).join('　　');
+ if(s.dataset.t===t)return;s.dataset.t=t;s.innerHTML=t;
+ requestAnimationFrame(()=>{const w=s.scrollWidth;s.style.setProperty('--td',Math.max(8,w/55)+'s');s.style.animation='none';void s.offsetWidth;s.style.animation=''});}
 function renderWx(j){
  lastWx=j;try{checkRain(j)}catch(e){}
  const c=j.current,[k,label]=codeInfo(c.weather_code);
@@ -448,6 +462,8 @@ function renderWx(j){
  const dd=j.daily;
  $('nowLH').innerHTML=`<span class="lo">${Math.round(dd.temperature_2m_min[0])}°</span>/<span class="hi">${Math.round(dd.temperature_2m_max[0])}°</span>`;
  $('nowM').innerHTML=`<span>体感</span><b>${Math.round(c.apparent_temperature)}°</b><span>湿度</span><b>${Math.round(c.relative_humidity_2m)}%</b><span>風</span><b>${Number(c.wind_speed_10m).toFixed(1)}m/s</b><span>降水</span><b style="color:var(--rain)">${dd.precipitation_probability_max[0]??'-'}%</b>`;
+ {const h0=j.hourly;let ix=h0.time.findIndex(t=>t.slice(0,13)===c.time.slice(0,13));if(ix<0)ix=0;
+  tickWx=`現在の天気　${esc(loc.name)}　${esc(label)}　${Math.round(c.temperature_2m)}°C（最低${Math.round(dd.temperature_2m_min[0])}°／最高${Math.round(dd.temperature_2m_max[0])}°）　体感${Math.round(c.apparent_temperature)}°　降水確率${h0.precipitation_probability[ix]??'-'}%`;setTick()}
  $('sun').innerHTML=`日の出 ${esc(dd.sunrise[0].slice(11,16))}<br>日の入 ${esc(dd.sunset[0].slice(11,16))}`;
  const h=j.hourly;let i0=h.time.findIndex(t=>t.slice(0,13)===c.time.slice(0,13));if(i0<0)i0=0;
  const hrs=[];for(let i=i0;hrs.length<8&&i<h.time.length;i+=3)hrs.push(i);
@@ -631,7 +647,7 @@ function sideFix(){const r=document.documentElement.style;let a=typeof window.or
 }
 sideFix();addEventListener('orientationchange',()=>setTimeout(sideFix,50));addEventListener('resize',sideFix);
 /* ===== 自動アップデート（GitHubの更新を5分おきに確認して自動で読み直す） ===== */
-const VER='2026-12-01-1748';
+const VER='2026-12-01-1750';
 async function checkUpdate(){
  try{const t=await (await fetch('./index.html?t='+Date.now(),{cache:'no-store'})).text();
   const m=t.match(/const VER='([^']+)'/);if(m&&m[1]!==VER)location.replace('./?v='+m[1]);}catch(e){}

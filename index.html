@@ -504,6 +504,7 @@ const cro=new ResizeObserver(drawChart);cro.observe(cs);
 
 /* ===== 定期更新 ===== */
 /* 現在地は1時間に1回取り直す。取った時刻は端末に保存し、ページを開き直しても数え直さない */
+if(!ls.get('wc-townmig',0)){ls.set('wc-locat',0);ls.set('wc-townmig',1)}
 loadWx();if(loc.auto&&Date.now()-ls.get('wc-locat',0)>3600e3)locate();loadNk();/* 位置情報の確認待ちで天気が出ないことがないよう、先に前回の場所で表示する */
 setInterval(()=>{const wait=(tokyoOpen()||usOpen())?5*60*1000:30*60*1000;if(Date.now()-nkOk>=wait-2000)loadNk()},60*1000);
 setInterval(()=>{if(Date.now()-wxOk>10*60*1000)loadWx()},60*1000);
@@ -553,7 +554,13 @@ function locate(){
  if(!navigator.geolocation){st.wx='この端末は現在地に対応していません';showStatus();return}
  navigator.geolocation.getCurrentPosition(async pos=>{
   const lat=+pos.coords.latitude.toFixed(4),lon=+pos.coords.longitude.toFixed(4);let name='現在地';
-  try{const r=await fetch(`https://api.bigdatacloud.net/data/reverse-geocode-client?latitude=${lat}&longitude=${lon}&localityLanguage=ja`);const j=await r.json();name=placeName(j)||name}catch(e){}
+  /* 区・市はBigDataCloud、町名は国土地理院（日本の町名に強い）から取って組み合わせる */
+  const [bdc,gsi]=await Promise.all([
+   fetch(`https://api.bigdatacloud.net/data/reverse-geocode-client?latitude=${lat}&longitude=${lon}&localityLanguage=ja`).then(r=>r.json()).catch(()=>null),
+   fetch(`https://mreversegeocoder.gsi.go.jp/reverse-geocoder/LonLatToAddress?lat=${lat}&lon=${lon}`).then(r=>r.json()).catch(()=>null)]);
+  if(bdc)name=placeName(bdc)||name;
+  const town=String(gsi&&gsi.results&&gsi.results.lv01Nm||'').replace(/[一二三四五六七八九十０-９0-9]+丁目$/,'').trim();
+  if(town&&town!=='－'&&!name.includes(town))name=name.split(' ')[0]+' '+town;
   loc={name:'📍'+name,lat,lon,auto:true};ls.set('wc-loc',loc);ls.set('wc-locat',Date.now());loadWx();
  },err=>{st.wx=err.code===1?'位置情報が許可されていません（設定→Safari→位置情報）':'現在地を取得できません';showStatus();if(!wxOk)loadWx()},
  {enableHighAccuracy:false,timeout:15000,maximumAge:30*60*1000});
@@ -576,7 +583,7 @@ $('sf').onsubmit=async e=>{
 };
 
 /* ===== 自動アップデート（GitHubの更新を5分おきに確認して自動で読み直す） ===== */
-const VER='2026-12-01-1305';
+const VER='2026-12-01-1310';
 async function checkUpdate(){
  try{const t=await (await fetch('./index.html?t='+Date.now(),{cache:'no-store'})).text();
   const m=t.match(/const VER='([^']+)'/);if(m&&m[1]!==VER)location.replace('./?v='+m[1]);}catch(e){}

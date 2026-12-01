@@ -53,6 +53,7 @@ body.mk .wx,body:not(.mk) .mk{opacity:0;pointer-events:none}
 #qState,#fxState{text-align:center;line-height:1.25;font-variant-numeric:tabular-nums}
 #sun{text-align:right;line-height:1.25;font-variant-numeric:tabular-nums}
 .hd .plc{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer;min-height:32px}
+.hd .plc.nm.long{font-size:min(2.5vw,4.8vh)}
 .hd .nm,.hd .plc.nm{font-size:min(3.4vw,6.6vh);font-weight:500;line-height:1.1}
 .now .ico{display:block;margin:0 auto;width:min(9vw,12vh);height:min(9vw,12vh)}
 .icw{text-align:center}
@@ -144,6 +145,7 @@ button:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
  .card{padding:10px 12px;border-radius:14px}
  .hd{font-size:3.6vw}
  .hd .nm,.hd .plc.nm,.fx .hd .nm{font-size:6vw}
+ .hd .plc.nm.long{font-size:5vw}
  #qState,#fxState,#sun{font-size:3.5vw}
  .now{column-gap:10px;row-gap:4px}
  .now .ico{width:13vw;height:13vw}
@@ -386,7 +388,7 @@ function icon(kind,night){
 /* ===== 天気（10分ごと更新） ===== */
 let wxOk=0;
 async function loadWx(){
- $('place').textContent=loc.name;
+ $('place').textContent=loc.name;$('chg').classList.toggle('long',loc.name.length>5);
  const u='https://api.open-meteo.com/v1/forecast?latitude='+loc.lat+'&longitude='+loc.lon+
   '&current=temperature_2m,relative_humidity_2m,apparent_temperature,weather_code,wind_speed_10m,is_day'+
   '&hourly=temperature_2m,weather_code,precipitation_probability,is_day'+
@@ -526,13 +528,21 @@ $('sok').onclick=()=>{const k=$('key').value.trim();apiKey=k;ls.set('wc-key',k);
 
 /* ===== 地点検索 ===== */
 const dlg=$('dlg');
+/* 地名：区・市・町・村のいちばん細かい単位と、町名（例：港区 西新橋）。取れなければ都道府県 */
+function placeName(j){
+ const adm=((j.localityInfo&&j.localityInfo.administrative)||[]).filter(a=>a&&a.name).sort((a,b)=>(a.order||0)-(b.order||0)).map(a=>String(a.name));
+ const ward=[...adm].reverse().find(n=>/(区|市|町|村)$/.test(n))||j.city||'';
+ let town=String(j.locality||'');if(town===ward||adm.includes(town)&&!/[^区市町村]$/.test(town))town='';
+ if(town&&ward&&town.startsWith(ward))town=town.slice(ward.length);
+ return [ward,town].filter(Boolean).join(' ')||j.city||j.principalSubdivision||'';
+}
 /* 現在地：iPhoneの位置情報から取り、地名は逆ジオコーディングで付ける。1時間ごとに取り直す */
 let locAt=0;
 function locate(){
  if(!navigator.geolocation){st.wx='この端末は現在地に対応していません';showStatus();return}
  navigator.geolocation.getCurrentPosition(async pos=>{
   const lat=+pos.coords.latitude.toFixed(4),lon=+pos.coords.longitude.toFixed(4);let name='現在地';
-  try{const r=await fetch(`https://api.bigdatacloud.net/data/reverse-geocode-client?latitude=${lat}&longitude=${lon}&localityLanguage=ja`);const j=await r.json();name=j.city||j.locality||j.principalSubdivision||name}catch(e){}
+  try{const r=await fetch(`https://api.bigdatacloud.net/data/reverse-geocode-client?latitude=${lat}&longitude=${lon}&localityLanguage=ja`);const j=await r.json();name=placeName(j)||name}catch(e){}
   loc={name:'📍'+name,lat,lon,auto:true};ls.set('wc-loc',loc);locAt=Date.now();loadWx();
  },err=>{st.wx=err.code===1?'位置情報が許可されていません（設定→Safari→位置情報）':'現在地を取得できません';showStatus();if(!wxOk)loadWx()},
  {enableHighAccuracy:false,timeout:15000,maximumAge:30*60*1000});
@@ -555,7 +565,7 @@ $('sf').onsubmit=async e=>{
 };
 
 /* ===== 自動アップデート（GitHubの更新を5分おきに確認して自動で読み直す） ===== */
-const VER='2026-12-01-0745';
+const VER='2026-12-01-0905';
 async function checkUpdate(){
  try{const t=await (await fetch('./index.html?t='+Date.now(),{cache:'no-store'})).text();
   const m=t.match(/const VER='([^']+)'/);if(m&&m[1]!==VER)location.replace('./?v='+m[1]);}catch(e){}

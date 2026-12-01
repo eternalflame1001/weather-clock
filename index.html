@@ -47,7 +47,7 @@ body{background:var(--bg);color:var(--ink);font-family:"Noto Sans JP",system-ui,
 .cal th{color:var(--sub);font-size:.85em}
 .cal .su{color:var(--dn)}.cal .sa{color:var(--rain)}
 .cal td.td span{display:inline-grid;place-items:center;width:1.4em;height:1.4em;border-radius:50%;background:var(--ink);color:var(--bg);font-weight:700}
-.slot{display:grid;height:100%}.slot>.v{grid-area:1/1;transition:opacity .6s}
+.slot{display:grid;height:100%;grid-template-rows:minmax(0,1fr);grid-template-columns:minmax(0,1fr)}.slot>.v{grid-area:1/1;min-height:0;transition:opacity .6s}/* 見えていない画面の高さに引っぱられないように */
 body.mk .wx,body:not(.mk) .mk{opacity:0;pointer-events:none}
 .card{background:var(--panel);border-radius:2.2vh;padding:1.6vh 1.4vw;height:100%}
 .now{display:grid;grid-template-columns:auto auto minmax(0,1fr);grid-template-rows:auto minmax(0,1fr);row-gap:.4vh;column-gap:.7vw;align-items:center}
@@ -57,7 +57,7 @@ body.mk .wx,body:not(.mk) .mk{opacity:0;pointer-events:none}
 .hd>span:last-child{margin-left:auto}
 .fx .hd .nm{font-size:min(2.5vw,4.8vh)}
 #qState .loc,#fxState .loc{color:var(--ink)}
-.cd{color:var(--dn,#e5484d);font-weight:700}
+.cd{color:var(--dn,#e5484d);font-weight:700}.cd.op{color:var(--up,#1a9e55)}#fxState .cd{font-size:.85em;letter-spacing:-.02em}
 #qState,#fxState{text-align:center;line-height:1.25;font-variant-numeric:tabular-nums}
 #sun{text-align:right;line-height:1.25;font-variant-numeric:tabular-nums}
 .hd .plc{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer;min-height:32px}
@@ -544,7 +544,7 @@ async function loadFx(){
  catch(e){fxFromTd=false;fxOk=Date.now();if(M.fx)renderFx(M.fx);else $('fxState').textContent='取得できません'}
 }
 /* 1行目：取引中（緑）／時間外（赤）、2行目：日時 */
-function setState(el,open,t,loc,stale,mk){el.innerHTML=`<span class="${open&&!stale?'up':'dn'}">${stale?'更新遅れ':open?'取引中':'時間外'}</span> <span class="loc">${loc}</span><br>${!open&&mk==='FX'?`<span class="cd" data-mk="FX"></span>`:esc(t)}${!open&&mk&&mk!=='FX'?`<br><span class="cd" data-mk="${mk}"></span>`:''}`;updCd()}/* USD/JPYは枠に余裕がないので、時間外は日時の代わりに表示 */
+function setState(el,open,t,loc,stale,mk){el.innerHTML=`<span class="${open&&!stale?'up':'dn'}">${stale?'更新遅れ':open?'取引中':'時間外'}</span> <span class="loc">${loc}</span><br>${mk==='FX'&&!stale?`<span class="cd${open?' op':''}" data-mk="FX"></span>`:esc(t)}${mk&&mk!=='FX'&&!stale?`<br><span class="cd${open?' op':''}" data-mk="${mk}"></span>`:''}`;updCd()}/* USD/JPYは枠に余裕がないので、日時の代わりに表示 */
 /* ===== 時間外のとき「開場まで 8h25m」 ===== */
 /* tzの壁時計 y/m/d h:mi を実際の時刻（ms）に直す */
 function zoned(y,m,d,hh,mi,tz){let g=Date.UTC(y,m-1,d,hh,mi);for(let i=0;i<2;i++){const p=new Intl.DateTimeFormat('en-US',{timeZone:tz,year:'numeric',month:'numeric',day:'numeric',hour:'numeric',minute:'numeric',hour12:false}).formatToParts(new Date(g)),v=t=>+p.find(x=>x.type===t).value;
@@ -558,8 +558,14 @@ function nextOpen(mk,now=Date.now()){
   else{if(dow!==0)continue;t=zoned(y,m,d,17,0,tz)}/* 為替：NYの日曜17時（日本の月曜朝） */
   if(t>now)return t}
  return 0}
-function updCd(){document.querySelectorAll('.cd').forEach(e=>{const t=nextOpen(e.dataset.mk);if(!t){e.textContent='';return}
- const mn=Math.max(1,Math.ceil((t-Date.now())/60e3)),hh=Math.floor(mn/60),mm=mn%60;e.textContent='開場まで '+(hh?hh+'h'+(mm?mm+'m':''):mm+'m')})}
+/* 取引中なら閉場の時刻：東京15:30、NY16:00、為替はNYの金曜17時 */
+function nextClose(mk,now=Date.now()){const tz=mk==='JP'?'Asia/Tokyo':'America/New_York';
+ for(let i=0;i<8;i++){const p=new Intl.DateTimeFormat('en-US',{timeZone:tz,year:'numeric',month:'numeric',day:'numeric'}).formatToParts(new Date(now+i*864e5)),v=t=>+p.find(x=>x.type===t).value;
+  const y=v('year'),m=v('month'),d=v('day'),dow=new Date(Date.UTC(y,m-1,d)).getUTCDay();
+  const t=mk==='JP'?zoned(y,m,d,15,30,tz):mk==='NY'?zoned(y,m,d,16,0,tz):(dow===5?zoned(y,m,d,17,0,tz):0);if(t&&t>now)return t}
+ return 0}
+function updCd(){document.querySelectorAll('.cd').forEach(e=>{const op=e.classList.contains('op'),t=op?nextClose(e.dataset.mk):nextOpen(e.dataset.mk);if(!t){e.textContent='';return}
+ const mn=Math.max(1,Math.ceil((t-Date.now())/60e3)),hh=Math.floor(mn/60),mm=mn%60;e.textContent=(op?'閉場まで ':'開場まで ')+(hh>=24?Math.floor(hh/24)+'d'+(hh%24?hh%24+'h':''):hh>=10?hh+'h':hh?hh+'h'+(mm?mm+'m':''):mm+'m')/* 1日以上は 3d7h */})}
 setInterval(updCd,30000);
 function curData(){const q=M[cur];return q?{q,s:q.series||[]}:null}
 function renderMk(){
@@ -695,7 +701,7 @@ function sideFix(){const r=document.documentElement.style;let a=typeof window.or
 }
 sideFix();addEventListener('orientationchange',()=>setTimeout(sideFix,50));addEventListener('resize',sideFix);
 /* ===== 自動アップデート（GitHubの更新を5分おきに確認して自動で読み直す） ===== */
-const VER='2026-12-01-2300';
+const VER='2026-12-01-2305';
 async function checkUpdate(){
  try{const t=await (await fetch('./index.html?t='+Date.now(),{cache:'no-store'})).text();
   const m=t.match(/const VER='([^']+)'/);if(m&&m[1]!==VER)location.replace('./?v='+m[1]);}catch(e){}

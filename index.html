@@ -225,9 +225,6 @@ button:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
 <dialog id="sdlg">
  <strong>設定</strong>
  <div class="cols"><div>
- <label for="key">Twelve Data のAPIキー（無料）</label>
- <input id="key" placeholder="APIキーを貼り付け" autocomplete="off" spellcheck="false">
- <p class="note">twelvedata.com で無料登録するとキーが出ます（ドル円の表示に使います。S&P500と日経平均はキーなしで表示されます）。キーはこの端末のブラウザ内にだけ保存されます。</p>
  <label for="iv">天気と株価の切替間隔</label>
  <select id="iv"><option value="5">5秒</option><option value="10">10秒</option><option value="15">15秒</option><option value="30">30秒</option><option value="60">1分</option><option value="0">自動で切替しない</option></select>
  </div><div>
@@ -263,7 +260,8 @@ const ls={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.par
 /* 既定は現在地（取れないときは牛久市）。以前の既定（牛久市固定）からも一度だけ現在地に切り替える */
 let loc=ls.get('wc-loc',{name:'牛久市',lat:35.9795,lon:140.1494,auto:true});
 if(!ls.get('wc-locmig',0)){if(loc.name==='牛久市')loc.auto=true;ls.set('wc-locmig',1)}
-let apiKey=ls.get('wc-key','');
+let apiKey='';/* APIキーは使わない（USD/JPYもGitHubの自動取得から取る） */
+try{localStorage.removeItem('wc-key')}catch(e){}
 let ivSec=ls.get('wc-iv',10);
 if(!ls.get('wc-ivmig',0)){if(ivSec===15){ivSec=10;ls.set('wc-iv',10)}ls.set('wc-ivmig',1)}/* 既定を15秒→10秒に変更 */
 const st={wx:'',mk:''};
@@ -527,7 +525,7 @@ startSwap();
 
 /* ===== 設定 ===== */
 const sdlg=$('sdlg');
-$('set').onclick=()=>{$('key').value=apiKey;$('iv').value=String(ivSec);$('chOn').value=String(chime.on);syncCh();$('chTop').value=chime.top;$('chHalf').value=chime.half;$('chFrom').value=String(chime.from);$('chTo').value=String(chime.to);$('chVol').value=String(chime.vol);sdlg.showModal()};
+$('set').onclick=()=>{$('iv').value=String(ivSec);$('chOn').value=String(chime.on);syncCh();$('chTop').value=chime.top;$('chHalf').value=chime.half;$('chFrom').value=String(chime.from);$('chTo').value=String(chime.to);$('chVol').value=String(chime.vol);sdlg.showModal()};
 document.querySelectorAll('.snd').forEach(sel=>sel.innerHTML='<option value="">鳴らさない</option>'+Object.entries(SOUNDS).map(([k,s])=>`<option value="${k}">${s.name}</option>`).join(''));
 $('chSwap').onclick=()=>{const t=$('chTop').value;$('chTop').value=$('chHalf').value;$('chHalf').value=t};
 function syncCh(){const on=$('chOn').value==='1';$('chFrom').disabled=!on;$('chTo').disabled=!on}
@@ -535,7 +533,7 @@ function syncCh(){const on=$('chOn').value==='1';$('chFrom').disabled=!on;$('chT
 $('chOn').onchange=()=>{if($('chOn').value==='1'){$('chFrom').value='7';$('chTo').value='10'}syncCh()};
 $('chTest').onclick=()=>{const v=+$('chVol').value,a=$('chTop').value,b=$('chHalf').value,la=(SOUNDS[a]||{}).lead||0,lb=(SOUNDS[b]||{}).lead||0;
  if(a)playChime(a,v,la+.2);if(b)playChime(b,v,(a?la+.2+2.2:0)+lb+.2)};
-$('sok').onclick=()=>{const k=$('key').value.trim();apiKey=k;ls.set('wc-key',k);ivSec=+$('iv').value;ls.set('wc-iv',ivSec);
+$('sok').onclick=()=>{ivSec=+$('iv').value;ls.set('wc-iv',ivSec);
  chime={on:+$('chOn').value,top:$('chTop').value,half:$('chHalf').value,from:+$('chFrom').value,to:+$('chTo').value,vol:+$('chVol').value};ls.set('wc-chime',chime);if(chime.on)audio();drawBell();
  sdlg.close();startSwap();if(apiKey)loadFx();};
 
@@ -577,7 +575,7 @@ $('sf').onsubmit=async e=>{
 };
 
 /* ===== 自動アップデート（GitHubの更新を5分おきに確認して自動で読み直す） ===== */
-const VER='2026-12-01-1255';
+const VER='2026-12-01-1300';
 async function checkUpdate(){
  try{const t=await (await fetch('./index.html?t='+Date.now(),{cache:'no-store'})).text();
   const m=t.match(/const VER='([^']+)'/);if(m&&m[1]!==VER)location.replace('./?v='+m[1]);}catch(e){}

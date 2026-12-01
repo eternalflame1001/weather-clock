@@ -307,7 +307,7 @@ function checkChime(d){
  if(snd&&inHours(next.getHours()))playChime(snd,+chime.vol,(next-Date.now())/1000);
 }
 document.addEventListener('pointerdown',()=>{if(+chime.on)audio()},{passive:true});
-$('chb').onclick=()=>{audio()};
+$('chb').onclick=()=>{audio();reWake()};
 /* 左上の🔔：タップで時報のオン・オフ（オンにすると前回の鳴らし方＝24時間か時間帯指定に戻る） */
 function drawBell(){const on=+chime.on>0;$('bell').textContent=on?'🔔':'🔕';$('bell').classList.toggle('off',!on);$('bell').title=on?'時報オン':'時報オフ'}
 $('bell').onclick=e=>{e.stopPropagation();
@@ -356,7 +356,8 @@ function tick(){
  $('date').textContent=`${d.getMonth()+1}月${d.getDate()}日(${WD[d.getDay()]})`;
  const key=d.toDateString();if(key!==calKey){calKey=key;drawCal(d)}
  checkChime(d);
- $('chb').hidden=!(+chime.on&&!(actx&&actx.state==='running'));
+ {const needSnd=+chime.on&&!(actx&&actx.state==='running'),needWake=typeof awake==='function'&&!awake();$('chb').hidden=!(needSnd||needWake);
+  $('chb').textContent=needSnd&&needWake?'👆 画面をタップ（時報・常時点灯をオン）':needSnd?'🔕 時報を鳴らすには画面をタップ':'👆 常時点灯にするには画面をタップ'}
 }
 tick();setInterval(tick,1000);
 
@@ -565,7 +566,7 @@ $('sf').onsubmit=async e=>{
 };
 
 /* ===== 自動アップデート（GitHubの更新を5分おきに確認して自動で読み直す） ===== */
-const VER='2026-12-01-0940';
+const VER='2026-12-01-0950';
 async function checkUpdate(){
  try{const t=await (await fetch('./index.html?t='+Date.now(),{cache:'no-store'})).text();
   const m=t.match(/const VER='([^']+)'/);if(m&&m[1]!==VER)location.replace('./?v='+m[1]);}catch(e){}
@@ -578,11 +579,13 @@ if(!document.documentElement.requestFullscreen)$('fs').style.display='none';/* i
 $('fs').onclick=async()=>{try{if(document.fullscreenElement)await document.exitFullscreen();else{await document.documentElement.requestFullscreen();try{await screen.orientation.lock('landscape')}catch(e){}}}catch(e){$('status').textContent='この端末では全画面にできません'}};
 /* 常時点灯：ページを開いている間は画面を消さない（いつもオン）。
    iPhoneでは画面を離れると解除されるので、戻ったときや画面に触れたときに取り直す */
-let lock=null;
-async function wake(){if(!('wakeLock' in navigator))return;if(lock&&!lock.released)return;try{lock=await navigator.wakeLock.request('screen')}catch(e){}}
+var lock=null;/* var：時計の処理が先に読むため */
+async function wake(){if(!('wakeLock' in navigator))return;if(lock&&!lock.released)return;try{lock=await navigator.wakeLock.request('screen');lock.addEventListener('release',()=>{lock=null})}catch(e){lock=null}}
+function awake(){return !('wakeLock' in navigator)||!!(lock&&!lock.released)}
 function reWake(){wake()}
 wake();
-document.addEventListener('pointerdown',reWake,{passive:true});
+/* iPhoneは「タップ（指を離した瞬間）」でないと受け付けないので click と touchend で取り直す */
+['click','touchend'].forEach(ev=>document.addEventListener(ev,()=>{reWake();if(+chime.on)audio()},{passive:true}));
 }
 </script>
 </body>

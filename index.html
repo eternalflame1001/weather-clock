@@ -658,7 +658,7 @@ function renderSum(){const S=M.sum;if(!S)return;const it=S.items||[],by=k=>it.fi
  const card=e=>e&&e.closest&&e.closest('.sc[data-k]');
  const clear=()=>{clearTimeout(tm);tm=null;document.querySelectorAll('.sc.grab,.sc.drop').forEach(x=>x.classList.remove('grab','drop'))};
  document.addEventListener('pointerdown',e=>{const c=card(e.target);if(!c||!document.body.classList.contains('sm'))return;src=c;sx=e.clientX;sy=e.clientY;drag=false;
-  tm=setTimeout(()=>{drag=true;c.classList.add('grab');clearInterval(swT);try{navigator.vibrate&&navigator.vibrate(15)}catch(_){}},450)});
+  tm=setTimeout(()=>{drag=true;c.classList.add('grab');clearTimeout(swT);try{navigator.vibrate&&navigator.vibrate(15)}catch(_){}},450)});
  document.addEventListener('pointermove',e=>{if(!src)return;if(!drag){if(Math.hypot(e.clientX-sx,e.clientY-sy)>10){clearTimeout(tm);src=null}return}
   e.preventDefault();const t=card(document.elementFromPoint(e.clientX,e.clientY));if(over&&over!==t)over.classList.remove('drop');over=t&&t!==src?t:null;if(over)over.classList.add('drop')},{passive:false});
  const end=()=>{if(drag&&src&&over){const o=smOrder(),a=o.indexOf(src.dataset.k),b=o.indexOf(over.dataset.k);if(a>=0&&b>=0){[o[a],o[b]]=[o[b],o[a]];ls.set('wc-smord',o)}}
@@ -670,7 +670,8 @@ function views(){const a=[0];VK.forEach((k,i)=>{if(k&&M[k])a.push(i)});return a}
 function setView(v){view=v;const sm=VK[v]==='sum';document.body.classList.toggle('sm',sm);document.body.classList.toggle('mk',v>0&&!sm);if(sm)renderSum();else if(v>0){cur=VK[v];renderMk()}
  $('dots').innerHTML=views().map(x=>`<i class="${x===v?'on':''}"></i>`).join('');if(v>0&&!sm)requestAnimationFrame(drawChart)}
 function nextView(){const a=views();setView(a[(a.indexOf(view)+1)%a.length])}
-function startSwap(){clearInterval(swT);if(ivSec>0)swT=setInterval(nextView,ivSec*1000)}
+/* 経済総合だけ2倍の時間表示する */
+function startSwap(){clearInterval(swT);clearTimeout(swT);if(ivSec>0)swT=setTimeout(()=>{nextView();startSwap()},ivSec*1000*(VK[view]==='sum'?2:1))}
 setView(0);
 $('sw').onclick=()=>{nextView();startSwap()};
 startSwap();
@@ -747,7 +748,7 @@ function sideFix(){const r=document.documentElement.style;let a=typeof window.or
 }
 sideFix();addEventListener('orientationchange',()=>setTimeout(sideFix,50));addEventListener('resize',sideFix);
 /* ===== 自動アップデート（GitHubの更新を5分おきに確認して自動で読み直す） ===== */
-const VER='2026-12-02-0726';
+const VER='2026-12-02-0730';
 async function checkUpdate(){
  try{const t=await (await fetch('./index.html?t='+Date.now(),{cache:'no-store'})).text();
   const m=t.match(/const VER='([^']+)'/);if(m&&m[1]!==VER)location.replace('./?v='+m[1]);}catch(e){}

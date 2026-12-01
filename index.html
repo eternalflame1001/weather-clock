@@ -277,7 +277,11 @@ delete chime.snd;
 function audio(){
  try{if(navigator.audioSession)navigator.audioSession.type='playback'}catch(e){}/* マナーモードでも鳴らす */
  if(!actx){const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return null;actx=new AC()}
- if(actx.state==='suspended')actx.resume();return actx;
+ /* iPhoneでは止まっている状態が suspended のほかに interrupted もあるので、running 以外ならすべて再開を頼む。
+    さらに無音を一瞬鳴らすと、iPhoneが「音を出してよい」と確定させる */
+ if(actx.state!=='running'){try{actx.resume().catch(()=>{})}catch(e){}}
+ try{const b=actx.createBuffer(1,1,22050),s=actx.createBufferSource();s.buffer=b;s.connect(actx.destination);s.start(0)}catch(e){}
+ return actx;
 }
 /* 腕時計の圧電ブザーを模した矩形波 */
 function beep(ctx,t,f,d,v){const o=ctx.createOscillator(),g=ctx.createGain(),lp=ctx.createBiquadFilter();o.type='square';o.frequency.value=f;lp.type='lowpass';lp.frequency.value=7000;
@@ -306,7 +310,6 @@ function checkChime(d){
  const snd=m===59?chime.top:chime.half;
  if(snd&&inHours(next.getHours()))playChime(snd,+chime.vol,(next-Date.now())/1000);
 }
-document.addEventListener('pointerdown',()=>{if(+chime.on)audio()},{passive:true});
 $('chb').onclick=()=>{audio();reWake()};
 /* 左上の🔔：タップで時報のオン・オフ（オンにすると前回の鳴らし方＝24時間か時間帯指定に戻る） */
 function drawBell(){const on=+chime.on>0;$('bell').textContent=on?'🔔':'🔕';$('bell').classList.toggle('off',!on);$('bell').title=on?'時報オン':'時報オフ'}
@@ -571,7 +574,7 @@ $('sf').onsubmit=async e=>{
 };
 
 /* ===== 自動アップデート（GitHubの更新を5分おきに確認して自動で読み直す） ===== */
-const VER='2026-12-01-1005';
+const VER='2026-12-01-1240';
 async function checkUpdate(){
  try{const t=await (await fetch('./index.html?t='+Date.now(),{cache:'no-store'})).text();
   const m=t.match(/const VER='([^']+)'/);if(m&&m[1]!==VER)location.replace('./?v='+m[1]);}catch(e){}

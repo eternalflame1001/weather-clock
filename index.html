@@ -296,8 +296,13 @@ let chime=Object.assign({on:2,top:'s',half:'g',from:7,to:22,vol:0.15},ls.get('wc
 if(!ls.get('wc-chmig2',0)){Object.assign(chime,{on:2,from:7,to:22});ls.set('wc-chime',chime);ls.set('wc-chmig2',1)}
 if(chime.from===7&&chime.to===10){chime.to=22;ls.set('wc-chime',chime)}/* 一時的に入れていた7時〜10時を7時〜22時に直す */
 delete chime.snd;
+/* 音の場：ふだんは ambient（他のアプリの音と一緒に鳴る）。鳴らす直前だけ transient（他の音を一時的に小さくする）にして、鳴り終わったら戻す */
+var sessHold=0;
+function setSess(t){try{if(navigator.audioSession&&navigator.audioSession.type!==t)navigator.audioSession.type=t}catch(e){}}
+function duckFor(startIn,len){setTimeout(()=>{sessHold++;setSess('transient')},Math.max(0,(startIn-.4)*1000));
+ setTimeout(()=>{sessHold=Math.max(0,sessHold-1);if(!sessHold)setSess('ambient')},(startIn+len+.6)*1000)}
 function audio(){
- try{if(navigator.audioSession)navigator.audioSession.type='playback'}catch(e){}/* マナーモードでも鳴らす */
+ setSess(sessHold?'transient':'ambient');/* ふだんは他のアプリ（YouTube等）の音を止めない */
  if(!actx){const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return null;actx=new AC()}
  /* iPhoneでは止まっている状態が suspended のほかに interrupted もあるので、running 以外ならすべて再開を頼む。
     さらに無音を一瞬鳴らすと、iPhoneが「音を出してよい」と確定させる */
@@ -321,7 +326,7 @@ const SOUNDS={
  s:{name:'シャーク風',lead:2,play(ctx,t0,v){beep(ctx,t0-2,3200,.07,v);beep(ctx,t0-1,3200,.07,v);beep(ctx,t0,3200,1.0,v*.6)}},
 };
 function playChime(snd,vol,at){
- const ctx=audio(),S=SOUNDS[snd];if(!ctx||!S)return;S.play(ctx,ctx.currentTime+at,vol);
+ const ctx=audio(),S=SOUNDS[snd];if(!ctx||!S)return;duckFor(at-(S.lead||0),(S.lead||0)+1.2);S.play(ctx,ctx.currentTime+at,vol);
 }
 function inHours(hr){if(+chime.on===2)return true;const f=+chime.from,to=+chime.to;return f<=to?hr>=f&&hr<=to:(hr>=f||hr<=to)}
 /* 59分50秒／29分50秒を過ぎたら、次の00分・30分ぴったりに合わせて音を予約する */
@@ -344,7 +349,7 @@ drawBell();
 var lastWx=null;
 const rainOn=1;/* 雨のアラームはいつもオン */
 let rainState='',lastRainBeep=+ls.get('wc-rainbeep',0);
-function rainBeep(){const ctx=audio();if(!ctx)return;const t=ctx.currentTime+.05,v=+chime.vol||.15;[0,.18,.36].forEach((o,i)=>beep(ctx,t+o,i%2?2400:3000,.12,v))}
+function rainBeep(){const ctx=audio();if(!ctx)return;duckFor(0,.8);const t=ctx.currentTime+.05,v=+chime.vol||.15;[0,.18,.36].forEach((o,i)=>beep(ctx,t+o,i%2?2400:3000,.12,v))}
 function checkRain(j){
  if(!rainOn)return;
  const m=j.minutely_15,now=Date.now();let msg='',st='';
@@ -666,7 +671,7 @@ function sideFix(){const r=document.documentElement.style;let a=typeof window.or
 }
 sideFix();addEventListener('orientationchange',()=>setTimeout(sideFix,50));addEventListener('resize',sideFix);
 /* ===== 自動アップデート（GitHubの更新を5分おきに確認して自動で読み直す） ===== */
-const VER='2026-12-01-2208';
+const VER='2026-12-01-2212';
 async function checkUpdate(){
  try{const t=await (await fetch('./index.html?t='+Date.now(),{cache:'no-store'})).text();
   const m=t.match(/const VER='([^']+)'/);if(m&&m[1]!==VER)location.replace('./?v='+m[1]);}catch(e){}

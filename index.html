@@ -647,7 +647,7 @@ function fmtPx(x){const v=x.close;if(x.k==='btc')return (v/1e4).toLocaleString('
 function fmtCh(x){const s=x.change>0?'+':x.change<0?'':'±';const a=x.k==='btc'?(x.change/1e4).toFixed(1)+'万':x.k==='us10y'?x.change.toFixed(3):Math.abs(x.close)>=10000?x.change.toFixed(0):x.change.toFixed(2);
  return x.k==='us10y'?`${s}${a}pt`:`${s}${Number(a.replace('万','')).toLocaleString('en-US',{maximumFractionDigits:3})}${a.endsWith('万')?'万':''} (${s}${x.pct.toFixed(2)}%)`}
 /* 経済総合の並び（長押しして動かすと入れ替え。iPhoneに保存） */
-const SM_DEF=['spx','dow','ndq','nk','topix','acwi','btc','gold','usdjpy','us10y','wti','vix'];
+const SM_DEF=['spx','dow','ndq','acwi','nk','topix','btc','gold','wti','us10y','vix','usdjpy'];
 function smOrder(){let o=ls.get('wc-smord',null);if(!Array.isArray(o)||o.length!==SM_DEF.length||SM_DEF.some(k=>!o.includes(k)))o=SM_DEF.slice();return o}
 function renderSum(){const S=M.sum;if(!S)return;const it=S.items||[],by=k=>it.find(x=>x.k===k),O=smOrder();
  const card=(x,k)=>x?`<div class="sc" data-k="${k}"><div class="n"><span>${esc(x.name)}</span><i>${x.open?'●':''}</i></div><div class="p num">${fmtPx(x)}</div><div class="c num ${x.change>0?'up':x.change<0?'dn':''}">${fmtCh(x)}</div></div>`:'';
@@ -747,7 +747,7 @@ function sideFix(){const r=document.documentElement.style;let a=typeof window.or
 }
 sideFix();addEventListener('orientationchange',()=>setTimeout(sideFix,50));addEventListener('resize',sideFix);
 /* ===== 自動アップデート（GitHubの更新を5分おきに確認して自動で読み直す） ===== */
-const VER='2026-12-02-0721';
+const VER='2026-12-02-0726';
 async function checkUpdate(){
  try{const t=await (await fetch('./index.html?t='+Date.now(),{cache:'no-store'})).text();
   const m=t.match(/const VER='([^']+)'/);if(m&&m[1]!==VER)location.replace('./?v='+m[1]);}catch(e){}

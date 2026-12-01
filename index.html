@@ -621,14 +621,14 @@ $('sf').onsubmit=async e=>{
 };
 
 /* ===== 自動アップデート（GitHubの更新を5分おきに確認して自動で読み直す） ===== */
-const VER='2026-12-01-1345';
+const VER='2026-12-01-1350';
 async function checkUpdate(){
  try{const t=await (await fetch('./index.html?t='+Date.now(),{cache:'no-store'})).text();
   const m=t.match(/const VER='([^']+)'/);if(m&&m[1]!==VER)location.replace('./?v='+m[1]);}catch(e){}
 }
 setInterval(checkUpdate,5*60*1000);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkUpdate()});
-$('tools').insertAdjacentHTML('beforeend','<span style="align-self:center;font-size:11px;color:var(--sub);padding:0 4px">'+VER.slice(5)+'</span>');
+$('tools').insertAdjacentHTML('beforeend','<span style="align-self:center;font-size:13px;color:var(--ink);padding:0 4px">'+VER.slice(5).replace('-','')+'</span>');
 /* ===== 全画面・常時点灯 ===== */
 if(!document.documentElement.requestFullscreen)$('fs').style.display='none';/* iPhoneはホーム画面に追加で全画面 */
 $('fs').onclick=async()=>{try{if(document.fullscreenElement)await document.exitFullscreen();else{await document.documentElement.requestFullscreen();try{await screen.orientation.lock('landscape')}catch(e){}}}catch(e){$('status').textContent='この端末では全画面にできません'}};

@@ -32,7 +32,7 @@ body{background:var(--bg);color:var(--ink);font-family:"Noto Sans JP",system-ui,
 .clock{container-type:inline-size;text-align:center}
 /* 天気マークの右に流れる文字（現在の天気と雨の予報）。マークと同じ高さ・同じ縦幅 */
 .tick{flex:1;overflow:hidden;white-space:nowrap;font-size:30px;font-weight:700;line-height:36px;height:36px;color:var(--ink)}
-.tick{position:relative}.tick>span{position:absolute;left:0;top:0;white-space:nowrap}/* iPhoneで長い文字が途中で欠けないよう、JSで少しずつ左へ動かす */
+.tick{position:relative;pointer-events:auto;touch-action:none;cursor:grab;-webkit-user-select:none;user-select:none}.tick>span{position:absolute;left:0;top:0;white-space:nowrap}/* iPhoneで長い文字が途中で欠けないよう、JSで少しずつ左へ動かす */
 .tick .r{color:var(--rain)}
 .tick .nc{font-size:.6em;padding:0 .3em;border:1px solid currentColor;border-radius:.3em;vertical-align:.25em;opacity:.8}
 
@@ -487,7 +487,18 @@ function setTick(){const s=$('tickT');if(!s)return;const t=[tickWx,tickRain,tick
 /* 流れる文字：1秒に約55px、左へ。最後まで流れたら右端からくり返し */
 var tickX=null,tickLast=0;
 function tickLoop(ts){const s=$('tickT'),b=$('tick');if(s&&b){const dt=tickLast?Math.min(100,ts-tickLast):0;tickLast=ts;const W=b.clientWidth,w=s.offsetWidth;
- if(tickX===null)tickX=W;tickX-=dt*0.055;if(tickX<-w)tickX=W;s.style.left=Math.round(tickX)+'px'}requestAnimationFrame(tickLoop)}
+ if(tickX===null)tickX=W;
+ if(!tickDrag){if(Math.abs(tickV)>0.02){tickX+=tickV*dt;tickV*=Math.pow(0.995,dt)}else{tickV=0;tickX-=dt*0.055}}/* 指を離した後は少し滑ってから、いつもの速さに戻る */
+ if(tickX<-w)tickX+=w+W;else if(tickX>W)tickX-=w+W;/* 端まで行ったら反対側へつなぐ */
+ s.style.left=Math.round(tickX)+'px'}requestAnimationFrame(tickLoop)}
+/* 指で左右にスワイプして早送り・巻き戻し */
+var tickDrag=false,tickV=0;
+(function(){const b=$('tick');if(!b)return;let px=0,pt=0;
+ b.addEventListener('pointerdown',e=>{tickDrag=true;tickV=0;px=e.clientX;pt=performance.now();try{b.setPointerCapture(e.pointerId)}catch(_){}});
+ b.addEventListener('pointermove',e=>{if(!tickDrag)return;e.preventDefault();const now=performance.now(),dx=e.clientX-px;
+  if(tickX!==null)tickX+=dx;if(now>pt)tickV=dx/(now-pt)*0.6+tickV*0.4;px=e.clientX;pt=now},{passive:false});
+ const up=()=>{if(!tickDrag)return;tickDrag=false;if(performance.now()-pt>120)tickV=0;tickV=Math.max(-3,Math.min(3,tickV))};
+ b.addEventListener('pointerup',up);b.addEventListener('pointercancel',up);})();
 requestAnimationFrame(tickLoop);
 
 /* 縦画面：カレンダーが時計の高さに収まる文字サイズにする */
@@ -748,7 +759,7 @@ function sideFix(){const r=document.documentElement.style;let a=typeof window.or
 }
 sideFix();addEventListener('orientationchange',()=>setTimeout(sideFix,50));addEventListener('resize',sideFix);
 /* ===== 自動アップデート（GitHubの更新を5分おきに確認して自動で読み直す） ===== */
-const VER='2026-12-02-0730';
+const VER='2026-12-13-2151';
 async function checkUpdate(){
  try{const t=await (await fetch('./index.html?t='+Date.now(),{cache:'no-store'})).text();
   const m=t.match(/const VER='([^']+)'/);if(m&&m[1]!==VER)location.replace('./?v='+m[1]);}catch(e){}

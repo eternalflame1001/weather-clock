@@ -32,11 +32,12 @@ def fetch(code, symbol, tzname):
         raise ValueError(f"{symbol}: price missing")
     reg = m.get("currentTradingPeriod", {}).get("regular", {})
     now = datetime.datetime.now(datetime.timezone.utc).timestamp()
+    nd = 4 if "CNY" in symbol else 2  # 人民元は小数4桁まで残す
     return {
         "symbol": symbol,
-        "close": round(price, 2),
-        "previous_close": round(prev, 2),
-        "change": round(price - prev, 2),
+        "close": round(price, nd),
+        "previous_close": round(prev, nd),
+        "change": round(price - prev, nd),
         "percent_change": round((price - prev) / prev * 100, 2),
         "high": m.get("regularMarketDayHigh"),
         "low": m.get("regularMarketDayLow"),

@@ -47,7 +47,7 @@ body{background:var(--bg);color:var(--ink);font-family:"Noto Sans JP",system-ui,
 .cal th{color:var(--sub);font-size:.85em}
 .cal .su{color:var(--dn)}.cal .sa{color:var(--rain)}
 .cal td.td span{display:inline-grid;place-items:center;width:1.4em;height:1.4em;border-radius:50%;background:var(--ink);color:var(--bg);font-weight:700}
-.slot{display:grid;height:100%;grid-template-rows:minmax(0,1fr);grid-template-columns:minmax(0,1fr)}.slot>.v{grid-area:1/1;min-height:0;transition:opacity .6s}/* 見えていない画面の高さに引っぱられないように */
+.slot{display:grid;height:100%;overflow:hidden;touch-action:none;-webkit-user-select:none;user-select:none;grid-template-rows:minmax(0,1fr);grid-template-columns:minmax(0,1fr)}.slot>.v{grid-area:1/1;min-height:0;transition:opacity .6s}/* 見えていない画面の高さに引っぱられないように */
 body.mk .wx,body.sm .wx,body:not(.mk) .mk,body:not(.sm) .sm{opacity:0;pointer-events:none}
 /* 経済総合：小さな札を並べる（上の枠に4つ、下の枠に8つ） */
 .smg{display:grid;gap:1.2vh 1vw;min-height:0}
@@ -680,7 +680,25 @@ function renderSum(){const S=M.sum;if(!S)return;const it=S.items||[],by=k=>it.fi
 function views(){const a=[0];VK.forEach((k,i)=>{if(k&&M[k])a.push(i)});return a}
 function setView(v){view=v;const sm=VK[v]==='sum';document.body.classList.toggle('sm',sm);document.body.classList.toggle('mk',v>0&&!sm);if(sm)renderSum();else if(v>0){cur=VK[v];renderMk()}
  $('dots').innerHTML=views().map(x=>`<i class="${x===v?'on':''}"></i>`).join('');if(v>0&&!sm)requestAnimationFrame(drawChart)}
-function nextView(){const a=views();setView(a[(a.indexOf(view)+1)%a.length])}
+/* 画面の切替：今の画面が左（戻るときは右）へ抜けて、次の画面が反対側から入ってくる */
+var sliding=false;
+function slideTo(v,dir){if(sliding)return;const els=[...document.querySelectorAll('.slot>.v')];
+ if(matchMedia('(prefers-reduced-motion: reduce)').matches){setView(v);return}
+ sliding=true;const out='transform .28s ease-in,opacity .28s ease-in',inn='transform .34s ease-out,opacity .34s ease-out';
+ els.forEach(e=>{e.style.transition=out;e.style.transform=`translateX(${-dir*100}%)`});
+ setTimeout(()=>{setView(v);els.forEach(e=>{e.style.transition='none';e.style.transform=`translateX(${dir*100}%)`});void document.body.offsetWidth;
+  els.forEach(e=>{e.style.transition=inn;e.style.transform=''});
+  setTimeout(()=>{els.forEach(e=>{e.style.transition=''});sliding=false},360)},290)}
+function nextView(){const a=views();slideTo(a[(a.indexOf(view)+1)%a.length],1)}
+function prevView(){const a=views();slideTo(a[(a.indexOf(view)-1+a.length)%a.length],-1)}
+/* 天気・株価の画面を左右にスワイプ：左へで次、右へで前の画面 */
+(function(){let sx=0,sy=0,st=0,on=false;
+ document.querySelectorAll('.slot').forEach(s=>{
+  s.addEventListener('pointerdown',e=>{on=true;sx=e.clientX;sy=e.clientY;st=performance.now()});
+  s.addEventListener('pointerup',e=>{if(!on)return;on=false;if(document.querySelector('.sc.grab'))return;/* 経済総合の札を動かしている時は除く */
+   const dx=e.clientX-sx,dy=e.clientY-sy;if(performance.now()-st>800||Math.abs(dx)<50||Math.abs(dx)<Math.abs(dy)*1.3)return;
+   dx<0?nextView():prevView();startSwap()});
+  s.addEventListener('pointercancel',()=>{on=false});});})();
 /* 経済総合だけ2倍の時間表示する */
 function startSwap(){clearInterval(swT);clearTimeout(swT);if(ivSec>0)swT=setTimeout(()=>{nextView();startSwap()},ivSec*1000*(VK[view]==='sum'?2:1))}
 setView(0);
@@ -759,7 +777,7 @@ function sideFix(){const r=document.documentElement.style;let a=typeof window.or
 }
 sideFix();addEventListener('orientationchange',()=>setTimeout(sideFix,50));addEventListener('resize',sideFix);
 /* ===== 自動アップデート（GitHubの更新を5分おきに確認して自動で読み直す） ===== */
-const VER='2026-12-13-2151';
+const VER='2026-12-22-0828';
 async function checkUpdate(){
  try{const t=await (await fetch('./index.html?t='+Date.now(),{cache:'no-store'})).text();
   const m=t.match(/const VER='([^']+)'/);if(m&&m[1]!==VER)location.replace('./?v='+m[1]);}catch(e){}

@@ -9,6 +9,8 @@ MARKETS = [
     ("%5EGSPC", "SPX", "sp500.json", "America/New_York"),
     ("%5EIXIC", "IXIC", "nasdaq.json", "America/New_York"),
     ("JPY%3DX", "USDJPY", "usdjpy.json", "Asia/Tokyo"),
+    ("CNYJPY%3DX", "CNYJPY", "cnyjpy.json", "Asia/Tokyo"),
+    ("CNY%3DX", "USDCNY", "usdcny.json", "Asia/Tokyo"),
 ]
 
 def get(url):

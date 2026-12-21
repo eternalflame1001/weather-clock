@@ -33,7 +33,7 @@ body{background:var(--bg);color:var(--ink);font-family:"Noto Sans JP",system-ui,
 /* 天気マークの右に流れる文字（現在の天気と雨の予報）。マークと同じ高さ・同じ縦幅 */
 .tick{flex:1;overflow:hidden;white-space:nowrap;font-size:30px;font-weight:700;line-height:36px;height:36px;color:var(--ink)}
 .tick{position:relative;pointer-events:auto;touch-action:none;cursor:grab;-webkit-user-select:none;user-select:none}.tick>span{position:absolute;left:0;top:0;white-space:nowrap}/* iPhoneで長い文字が途中で欠けないよう、JSで少しずつ左へ動かす */
-.tick .r{color:var(--rain)}
+.tick .r{color:var(--rain)}.tick .qk{color:#e5484d}
 .tick .nc{font-size:.6em;padding:0 .3em;border:1px solid currentColor;border-radius:.3em;vertical-align:.25em;opacity:.8}
 
 @media (orientation:landscape){body{gap:10px;padding-top:calc(max(env(safe-area-inset-top),.6vh) + 46px);grid-template-rows:minmax(0,1.32fr) minmax(0,1.58fr)}.top{align-items:stretch}.lt{align-items:stretch}.lt>.clock{align-self:end}.lt>.cal{display:flex;flex-direction:column;justify-content:center;padding-bottom:1vh}.lt>.cal{font-size:min(2.3vw,4.3vh)}.lt>.cal th,.lt>.cal td{height:1.1em;width:1.75em}.cal table{flex:1}.cal tr.emp{display:none}.now{grid-template-rows:auto auto;align-content:space-evenly}}/* 横画面：上の3つのブロックの下端をそろえ、下の白枠との間をすべて10pxに */
@@ -251,7 +251,7 @@ button:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
  <div class="v mk mkl">
   <div class="chart" id="chart"><svg id="csvg"></svg><div class="msg" id="cMsg">読み込み中…</div></div>
   <div class="card fx">
-   <div class="hd"><span class="nm">USD/JPY</span><span id="fxState"></span></div>
+   <div class="hd"><span class="nm" id="fxNm">USD/JPY</span><span id="fxState"></span></div>
    <div><div class="fxp num" id="fxPx">---.--<small>円</small></div><div class="ch num" id="fxCh"></div></div>
    <div class="stats num" id="fxMeta"></div>
   </div>
@@ -481,8 +481,8 @@ async function loadWx(){
 }
 
 /* ===== 時計の上の流れる文字 ===== */
-var tickWx='',tickRain='',tickNews='';
-function setTick(){const s=$('tickT');if(!s)return;const t=[tickWx,tickRain,tickNews].filter(Boolean).join('　　　');
+var tickWx='',tickRain='',tickNews='',tickQuake='';
+function setTick(){const s=$('tickT');if(!s)return;const t=[tickQuake,tickWx,tickRain,tickNews].filter(Boolean).join('　　　');
  if(s.dataset.t===t)return;const first=!s.dataset.t;s.dataset.t=t;s.innerHTML=t;if(first)tickX=null;}
 /* 流れる文字：1秒に約55px、左へ。最後まで流れたら右端からくり返し */
 var tickX=null,tickLast=0;
@@ -533,22 +533,44 @@ function renderWx(j){
 
 /* ===== S&P500（取引中は1分ごと、時間外は30分ごと） ===== */
 /* S&P500・日経平均：GitHub Actionsが10分ごとに取ってきたデータを読む（APIキー不要） */
-const M={us:null,nq:null,jp:null,fx:null,sum:null};let nkOk=0,cur='us';
+const M={us:null,nq:null,jp:null,fx:null,cj:null,uc:null,sum:null};let nkOk=0,cur='us';
 const DATA='https://raw.githubusercontent.com/eternalflame1001/weather-clock/data/';
 async function loadNk(){
  let got=0;
- for(const [k,f] of [['us','sp500.json'],['nq','nasdaq.json'],['jp','nikkei.json'],['fx','usdjpy.json'],['sum','summary.json']]){
+ for(const [k,f] of [['us','sp500.json'],['nq','nasdaq.json'],['jp','nikkei.json'],['fx','usdjpy.json'],['cj','cnyjpy.json'],['uc','usdcny.json'],['sum','summary.json']]){
   try{const r=await fetch(DATA+f+'?t='+Date.now(),{cache:'no-store'});if(!r.ok)throw 0;M[k]=await r.json();got++}catch(e){}
  }
  if(got){nkOk=Date.now();st.mk=''}else st.mk='株価を取得できません';showStatus();
  if(view>0){if(VK[view]==='sum')renderSum();else renderMk()}
- if(!fxFromTd&&M.fx)renderFx(M.fx);
+ if(!fxFromTd)renderFxCur();
 }
 /* ニュース：GitHub Actionsが取ったNHKの見出し（主要3件＋経済2件）を、天気の後に流す */
 async function loadNews(){try{const r=await fetch(DATA+'news.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)throw 0;const j=await r.json();
  const old=Date.now()-new Date(j.fetched_at).getTime()>36*3600e3;/* 1日半より古ければ出さない */
  tickNews=old?'':(j.items||[]).map(x=>`📰 <span class="nc">${esc(x.cat)}</span> ${esc(x.title)}`).join('　　');}catch(e){}
  try{setTick()}catch(e){}}
+/* ===== 地震・津波（P2P地震情報。震度3以上・津波予報が出たら流れる文字の先頭に出して音で知らせる） ===== */
+const SCALE={10:'1',20:'2',30:'3',40:'4',45:'5弱',50:'5強',55:'6弱',60:'6強',70:'7'};
+const TSU={None:'津波の心配なし',NonEffective:'若干の海面変動',Watch:'津波注意報',Warning:'津波警報',Checking:'津波は調査中',Unknown:''};
+const TGR={MajorWarning:'大津波警報',Warning:'津波警報',Watch:'津波注意報',Unknown:'津波予報'};
+const pTime=s=>new Date((s||'').replace(/\//g,'-').replace(' ','T')+'+09:00').getTime();
+function quakeBeep(){const ctx=audio();if(!ctx)return;duckFor(0,1.6);const t=ctx.currentTime+.05,v=Math.max(+chime.vol||.15,.15);for(let i=0;i<6;i++)beep(ctx,t+i*.25,i%2?1800:2600,.18,v)}
+async function loadQuake(){try{const r=await fetch('https://api.p2pquake.net/v2/history?codes=551&codes=552&limit=20',{cache:'no-store'});if(!r.ok)throw 0;const a=await r.json(),now=Date.now();
+ const parts=[];let key='';
+ /* 津波（12時間以内・取り消しでないもの） */
+ const ts=a.find(x=>x.code===552);
+ if(ts&&!ts.cancelled&&now-pTime(ts.time)<12*3600e3&&(ts.areas||[]).length){const g={};ts.areas.forEach(x=>{const k=TGR[x.grade]||'津波予報';(g[k]=g[k]||[]).push(x.name)});
+  parts.push(`<span class="qk">🌊 ${Object.entries(g).map(([k,v])=>`${k}：${v.slice(0,6).map(esc).join('・')}${v.length>6?' ほか':''}`).join('　')}</span>`);key+='T'+ts.id}
+ /* 地震（3時間以内・最大震度3以上。同じ地震の続報は一番新しいものだけ） */
+ const seen=new Set();
+ for(const x of a){if(x.code!==551||!x.earthquake)continue;const e=x.earthquake,et=pTime(e.time);if(seen.has(e.time))continue;seen.add(e.time);
+  if(now-et>3*3600e3||!(e.maxScale>=30))continue;const hy=e.hypocenter||{},d=new Date(et);
+  const mag=hy.magnitude>0?` M${hy.magnitude}`:'',dep=hy.depth>0?` 深さ${hy.depth}km`:hy.depth===0?' ごく浅い':'';
+  parts.push(`<span class="qk">⚠️ 地震 ${d.getHours()}:${String(d.getMinutes()).padStart(2,'0')} ${esc(hy.name||'震源調査中')} 最大震度${SCALE[e.maxScale]||'?'}${mag}${dep}　${esc(TSU[e.domesticTsunami]||'')}</span>`);key+='Q'+e.time}
+ const prev=tickQuake;tickQuake=parts.join('　　');
+ if(tickQuake&&tickQuake!==prev){tickX=null;/* 先頭から見えるように流し直す */}
+ if(key&&ls.get('wc-quakebeep','')!==key){ls.set('wc-quakebeep',key);if(prev!==''||parts.length)try{quakeBeep()}catch(e){}}
+ setTick()}catch(e){}}
 function usOpen(){const p=new Intl.DateTimeFormat('en-US',{timeZone:'America/New_York',weekday:'short',hour:'numeric',minute:'numeric',hour12:false}).formatToParts(new Date()),g=t=>p.find(x=>x.type===t).value;
  const m=(+g('hour')%24)*60+ +g('minute');return !/Sat|Sun/.test(g('weekday'))&&m>=570&&m<=970}
 function tokyoOpen(){const j=new Date(Date.now()+9*3600e3),d=j.getUTCDay(),m=j.getUTCHours()*60+j.getUTCMinutes();return d>0&&d<6&&m>=540&&m<=960}
@@ -561,19 +583,25 @@ async function td(path){
 let fxOk=0,fxOpen=true;
 /* USD/JPY：APIキーがあればTwelve Data（5分ごと）。キーがない・回数制限などで取れないときは、GitHubの自動取得（Yahoo）の値を使う */
 let fxFromTd=false;
-function renderFx(q){
- const ch=+q.change,pc=+q.percent_change,sg=ch>=0?'+':'';
- $('fxPx').innerHTML=esc(fmt(q.close))+'<small>円</small>';
- $('fxCh').className='ch num '+(ch>=0?'up':'dn');$('fxCh').textContent=`${sg}${fmt(ch)} (${sg}${pc.toFixed(2)}%)`;
+/* 為替の枠：株価の画面が変わるたびに USD/JPY → CNY/JPY → USD/CNY と順に替える */
+const FXP=[{k:'fx',nm:'USD/JPY',u:'円',d:2},{k:'cj',nm:'CNY/JPY',u:'円',d:3},{k:'uc',nm:'USD/CNY',u:'元',d:4}];
+var fxI=0;
+function curFx(){for(let i=0;i<FXP.length;i++){const p=FXP[(fxI+i)%FXP.length];if(M[p.k])return [p,M[p.k]]}return [FXP[0],null]}
+function renderFxCur(){const [p,q]=curFx();if(q)renderFx(q,p)}
+function renderFx(q,p=FXP[0]){
+ const ch=+q.change,pc=+q.percent_change,sg=ch>=0?'+':'',d=p.d,f=n=>fmt(n,d);
+ $('fxNm').textContent=p.nm;
+ $('fxPx').innerHTML=esc(f(q.close))+`<small>${p.u}</small>`;
+ $('fxCh').className='ch num '+(ch>=0?'up':'dn');$('fxCh').textContent=`${sg}${f(ch)} (${sg}${pc.toFixed(2)}%)`;
  /* 日時：Twelve Dataは last_quote_at（timestampは1日の区切りの開始時刻なので使わない）、GitHubの値は market_time */
  const ft=new Date((q.last_quote_at||q.market_time)?(q.last_quote_at||q.market_time)*1000:Date.now());
  setState($('fxState'),q.is_market_open!==false,`${ft.getMonth()+1}/${ft.getDate()} ${hhmm(ft)}`,'JP',false,'FX');
- $('fxMeta').innerHTML=`<span>前日</span><b>${esc(fmt(q.previous_close))}</b><span>高値</span><b>${esc(fmt(q.high))}</b><span>安値</span><b>${esc(fmt(q.low))}</b>`;
+ $('fxMeta').innerHTML=`<span>前日</span><b>${esc(f(q.previous_close))}</b><span>高値</span><b>${esc(f(q.high))}</b><span>安値</span><b>${esc(f(q.low))}</b>`;
 }
 async function loadFx(){
- if(!apiKey){fxFromTd=false;if(M.fx)renderFx(M.fx);return}
+ if(!apiKey){fxFromTd=false;renderFxCur();return}
  try{const q=await td('quote?symbol=USD/JPY');fxOpen=q.is_market_open!==false;fxOk=Date.now();fxFromTd=true;renderFx(q)}
- catch(e){fxFromTd=false;fxOk=Date.now();if(M.fx)renderFx(M.fx);else $('fxState').textContent='取得できません'}
+ catch(e){fxFromTd=false;fxOk=Date.now();if(M.fx)renderFxCur();else $('fxState').textContent='取得できません'}
 }
 /* 1行目：取引中（緑）／時間外（赤）、2行目：日時 */
 function setState(el,open,t,loc,stale,mk){el.innerHTML=`<span class="${open&&!stale?'up':'dn'}">${stale?'更新遅れ':open?'取引中':'時間外'}</span> <span class="loc">${loc}</span><br>${mk==='FX'&&!stale?`<span class="cd${open?' op':''}" data-mk="FX"></span>`:esc(t)}${mk&&mk!=='FX'&&!stale?`<br><span class="cd${open?' op':''}" data-mk="${mk}"></span>`:''}`;updCd()}/* USD/JPYは枠に余裕がないので、日時の代わりに表示 */
@@ -643,6 +671,7 @@ const cro=new ResizeObserver(drawChart);cro.observe(cs);
 if(!ls.get('wc-townmig2',0)){ls.set('wc-locat',0);ls.set('wc-townmig2',1)}
 loadWx();if(loc.auto&&Date.now()-ls.get('wc-locat',0)>3600e3)locate();loadNk();/* 位置情報の確認待ちで天気が出ないことがないよう、先に前回の場所で表示する */
 loadNews();setInterval(loadNews,10*60*1000);
+loadQuake();setInterval(loadQuake,60*1000);/* 地震は1分ごとに確認 */
 setInterval(()=>{const wait=(tokyoOpen()||usOpen())?5*60*1000:30*60*1000;if(Date.now()-nkOk>=wait-2000)loadNk()},60*1000);
 setInterval(()=>{if(Date.now()-wxOk>10*60*1000)loadWx()},60*1000);
 setInterval(()=>{if(!apiKey)return;const wait=fxOpen?5*60*1000:30*60*1000;if(Date.now()-fxOk>=wait-2000)loadFx()},60*1000);
@@ -678,7 +707,7 @@ function renderSum(){const S=M.sum;if(!S)return;const it=S.items||[],by=k=>it.fi
  document.addEventListener('contextmenu',e=>{if(card(e.target))e.preventDefault()});
 })();
 function views(){const a=[0];VK.forEach((k,i)=>{if(k&&M[k])a.push(i)});return a}
-function setView(v){view=v;const sm=VK[v]==='sum';document.body.classList.toggle('sm',sm);document.body.classList.toggle('mk',v>0&&!sm);if(sm)renderSum();else if(v>0){cur=VK[v];renderMk()}
+function setView(v){view=v;const sm=VK[v]==='sum';document.body.classList.toggle('sm',sm);document.body.classList.toggle('mk',v>0&&!sm);if(sm)renderSum();else if(v>0){cur=VK[v];renderMk();fxI=(fxI+1)%FXP.length;renderFxCur()}
  $('dots').innerHTML=views().map(x=>`<i class="${x===v?'on':''}"></i>`).join('');if(v>0&&!sm)requestAnimationFrame(drawChart)}
 /* 画面の切替：今の画面が左（戻るときは右）へ抜けて、次の画面が反対側から入ってくる */
 var sliding=false;
@@ -777,7 +806,7 @@ function sideFix(){const r=document.documentElement.style;let a=typeof window.or
 }
 sideFix();addEventListener('orientationchange',()=>setTimeout(sideFix,50));addEventListener('resize',sideFix);
 /* ===== 自動アップデート（GitHubの更新を5分おきに確認して自動で読み直す） ===== */
-const VER='2026-12-22-0828';
+const VER='2026-12-22-0835';
 async function checkUpdate(){
  try{const t=await (await fetch('./index.html?t='+Date.now(),{cache:'no-store'})).text();
   const m=t.match(/const VER='([^']+)'/);if(m&&m[1]!==VER)location.replace('./?v='+m[1]);}catch(e){}

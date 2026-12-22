@@ -34,7 +34,7 @@ body{background:var(--bg);color:var(--ink);font-family:"Noto Sans JP",system-ui,
 @media (orientation:landscape){.wclk{display:flex;justify-content:space-between;align-items:baseline;gap:.5em;font-size:min(7.4cqw,5vh);font-weight:700;line-height:1.2;white-space:nowrap;margin-bottom:.4vh;color:var(--ink)}
  /* 左右とも同じ字体・大きさ・太さ（節気の名前だけ色を変える） */
  .wclk em,.wclk b,.wclk i,.wclk span{font-style:normal;font-weight:700;font-size:1em;font-family:inherit}
- .wclk .ny span{margin-right:.15em}.wclk .ky i,.wclk .ky span{margin-left:.4em}.wclk .ky i{color:var(--rain)}}
+ .wclk .ny span{margin-right:0}.wclk .ky i,.wclk .ky span{margin-left:.4em}.wclk .ky i{color:var(--rain)}}
 
 /* 天気マークの右に流れる文字（現在の天気と雨の予報）。マークと同じ高さ・同じ縦幅 */
 .tick{flex:1;overflow:hidden;white-space:nowrap;font-size:30px;font-weight:700;line-height:36px;height:36px;color:var(--ink)}
@@ -860,7 +860,7 @@ function sideFix(){const r=document.documentElement.style;let a=typeof window.or
 }
 sideFix();addEventListener('orientationchange',()=>setTimeout(sideFix,50));addEventListener('resize',sideFix);
 /* ===== 自動アップデート（GitHubの更新を5分おきに確認して自動で読み直す） ===== */
-const VER='2026-12-22-0950';
+const VER='2026-12-22-0954';
 async function checkUpdate(){
  try{const t=await (await fetch('./index.html?t='+Date.now(),{cache:'no-store'})).text();
   const m=t.match(/const VER='([^']+)'/);if(m&&m[1]!==VER)location.replace('./?v='+m[1]);}catch(e){}

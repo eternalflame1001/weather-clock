@@ -34,7 +34,7 @@ body{background:var(--bg);color:var(--ink);font-family:"Noto Sans JP",system-ui,
 @media (orientation:landscape){.wclk{display:flex;justify-content:space-between;align-items:baseline;gap:.5em;font-size:min(7.4cqw,5vh);font-weight:700;line-height:1.2;white-space:nowrap;margin-bottom:.4vh;color:var(--ink)}
  /* 左右とも同じ字体・大きさ・太さ（節気の名前だけ色を変える） */
  .wclk em,.wclk b,.wclk i,.wclk span{font-style:normal;font-weight:700;font-size:1em;font-family:inherit}
- .wclk .ny span{margin-right:.25em}.wclk .ky i,.wclk .ky span{margin-left:.4em}.wclk .ky i{color:var(--rain)}}
+ .wclk .ny span{margin-right:.15em}.wclk .ky i,.wclk .ky span{margin-left:.4em}.wclk .ky i{color:var(--rain)}}
 
 /* 天気マークの右に流れる文字（現在の天気と雨の予報）。マークと同じ高さ・同じ縦幅 */
 .tick{flex:1;overflow:hidden;white-space:nowrap;font-size:30px;font-weight:700;line-height:36px;height:36px;color:var(--ink)}
@@ -563,7 +563,7 @@ var kyDay=-1,kyTxt='';
 function kyText(d){const dn=Math.floor((d.getTime()+9*3600e3)/864e5);if(dn!==kyDay){kyDay=dn;try{const r=KY.today(d.getTime());kyTxt=`<b>${r.roku}</b>`+(r.sekki?`<i>${r.sekki}</i>`:r.lunar?`<span>旧${r.lunar.leap?'閏':''}${r.lunar.m}/${r.lunar.d}</span>`:'')}catch(e){kyTxt=''}}return kyTxt}
 function wclk(d){const e=$('wclk');if(!e)return;const f=(tz)=>{const p=new Intl.DateTimeFormat('en-US',{timeZone:tz,hour:'numeric',minute:'2-digit',hour12:false,weekday:'short'}).formatToParts(d),g=t=>(p.find(x=>x.type===t)||{}).value;
  const wd={Sun:'日',Mon:'月',Tue:'火',Wed:'水',Thu:'木',Fri:'金',Sat:'土'}[g('weekday')];return `${+g('hour')%24}:${g('minute')}(${wd})`};
- const t=`<em class="ky">${kyText(d)}</em><em class="ny"><span>NY</span> ${f('America/New_York')}</em>`;if(e.dataset.t!==t){e.dataset.t=t;e.innerHTML=t}}
+ const t=`<em class="ky">${kyText(d)}</em><em class="ny"><span>NY</span>${f('America/New_York')}</em>`;if(e.dataset.t!==t){e.dataset.t=t;e.innerHTML=t}}
 function renderWx(j){
  lastWx=j;try{checkRain(j)}catch(e){}
  const c=j.current,[k,label]=codeInfo(c.weather_code);
@@ -860,7 +860,7 @@ function sideFix(){const r=document.documentElement.style;let a=typeof window.or
 }
 sideFix();addEventListener('orientationchange',()=>setTimeout(sideFix,50));addEventListener('resize',sideFix);
 /* ===== 自動アップデート（GitHubの更新を5分おきに確認して自動で読み直す） ===== */
-const VER='2026-12-22-0949';
+const VER='2026-12-22-0950';
 async function checkUpdate(){
  try{const t=await (await fetch('./index.html?t='+Date.now(),{cache:'no-store'})).text();
   const m=t.match(/const VER='([^']+)'/);if(m&&m[1]!==VER)location.replace('./?v='+m[1]);}catch(e){}

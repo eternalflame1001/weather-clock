@@ -31,8 +31,9 @@ body{background:var(--bg);color:var(--ink);font-family:"Noto Sans JP",system-ui,
 .lt{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:1vw;height:100%}
 .clock{container-type:inline-size;text-align:center}
 .wclk{display:none}
-@media (orientation:landscape){.wclk{display:block;font-size:min(8.6cqw,5.4vh);font-weight:700;line-height:1.2;white-space:nowrap;margin-bottom:.4vh;color:var(--ink)}
- .wclk span{font-size:.72em;opacity:.65;margin-right:.15em}.wclk small{font-size:.62em;opacity:.65;margin-left:.1em}}
+@media (orientation:landscape){.wclk{display:flex;justify-content:space-between;align-items:baseline;gap:.5em;font-size:min(8.6cqw,5.4vh);font-weight:700;line-height:1.2;white-space:nowrap;margin-bottom:.4vh;color:var(--ink)}
+ .wclk em{font-style:normal}.wclk span{font-size:.72em;opacity:.65;margin-right:.15em}.wclk small{font-size:.62em;opacity:.65;margin-left:.1em}
+ .wclk .ky b{font-weight:700}.wclk .ky i{font-style:normal;margin-left:.35em;color:var(--rain)}.wclk .ky span{margin-left:.35em;margin-right:0}}
 
 /* 天気マークの右に流れる文字（現在の天気と雨の予報）。マークと同じ高さ・同じ縦幅 */
 .tick{flex:1;overflow:hidden;white-space:nowrap;font-size:30px;font-weight:700;line-height:36px;height:36px;color:var(--ink)}
@@ -519,10 +520,49 @@ function tickSize(){const r=$('rainst'),c=document.querySelector('.clock');if(!r
 drawCal=(o=>d=>{o(d);try{fitCal()}catch(e){}})(drawCal);
 addEventListener('resize',()=>setTimeout(tickSize,60));setTimeout(tickSize,300);setInterval(tickSize,5000);
 
-/* 時計の上のNYの時刻。米国株と合わせて見られるように */
+/* ===== 今日の暦：六曜と二十四節気（天文計算。旧暦は新月と中気から求める） ===== */
+const KY=(()=>{const R=Math.PI/180,sin=x=>Math.sin(x*R);
+ const jd2ms=jd=>(jd-2440587.5)*864e5-69e3;/* TT→UTの差 約69秒 */
+ const ms2jd=ms=>(ms+69e3)/864e5+2440587.5;
+ function sunLon(jd){const T=(jd-2451545)/36525,L0=280.46646+36000.76983*T+.0003032*T*T,M=357.52911+35999.05029*T-.0001537*T*T;
+  const C=(1.914602-.004817*T-.000014*T*T)*sin(M)+(.019993-.000101*T)*sin(2*M)+.000289*sin(3*M);
+  return (((L0+C-.00569-.00478*sin(125.04-1934.136*T))%360)+360)%360}
+ function newMoon(k){const T=k/1236.85,T2=T*T,T3=T2*T,T4=T3*T;
+  let jd=2451550.09766+29.530588861*k+.00015437*T2-.00000015*T3+.00000000073*T4;
+  const M=2.5534+29.1053567*k-.0000014*T2-.00000011*T3,Mp=201.5643+385.81693528*k+.0107582*T2+.00001238*T3-.000000058*T4,
+   F=160.7108+390.67050284*k-.0016118*T2-.00000227*T3+.000000011*T4,O=124.7746-1.56375588*k+.0020672*T2+.00000215*T3,E=1-.002516*T-.0000074*T2;
+  jd+=-.4072*sin(Mp)+.17241*E*sin(M)+.01608*sin(2*Mp)+.01039*sin(2*F)+.00739*E*sin(Mp-M)-.00514*E*sin(Mp+M)+.00208*E*E*sin(2*M)
+   -.00111*sin(Mp-2*F)-.00057*sin(Mp+2*F)+.00056*E*sin(2*Mp+M)-.00042*sin(3*Mp)+.00042*E*sin(M+2*F)+.00038*E*sin(M-2*F)
+   -.00024*E*sin(2*Mp-M)-.00017*sin(O)-.00007*sin(Mp+2*M)+.00004*sin(2*Mp-2*F)+.00004*sin(3*M)+.00003*sin(Mp+M-2*F)
+   +.00003*sin(2*Mp+2*F)-.00003*sin(Mp+M+2*F)+.00003*sin(Mp-M+2*F)-.00002*sin(Mp-M-2*F)-.00002*sin(3*Mp+M)+.00002*sin(4*Mp);
+  return jd}
+ /* JSTの日付番号（1970/1/1からの日数） */
+ const dayNo=ms=>Math.floor((ms+9*3600e3)/864e5);
+ /* 太陽黄経が target 度になる時刻（ms）。jd0の前後で探す */
+ function sunAt(target,jd0){let jd=jd0;for(let i=0;i<20;i++){let d=((target-sunLon(jd)+540)%360)-180;jd+=d/0.9856;if(Math.abs(d)<1e-6)break}return jd2ms(jd)}
+ const SEKKI=['春分','清明','穀雨','立夏','小満','芒種','夏至','小暑','大暑','立秋','処暑','白露','秋分','寒露','霜降','立冬','小雪','大雪','冬至','小寒','大寒','立春','雨水','啓蟄'];
+ const ROKU=['大安','赤口','先勝','友引','先負','仏滅'];
+ function lunar(ms){const dn=dayNo(ms);
+  /* 新月の一覧（前15か月〜後2か月） */
+  let k=Math.floor((ms2jd(ms)-2451550.09766)/29.530588861);const nms=[];
+  for(let i=k-15;i<=k+2;i++)nms.push(dayNo(jd2ms(newMoon(i))));
+  /* 中気（黄経30度ごと）の日付 */
+  const jdNow=ms2jd(ms),zq=[];
+  for(let a=-480;a<=60;a+=30){const tgt=((Math.round(sunLon(jdNow)/30)*30+a)%360+360)%360;zq.push({lon:tgt,dn:dayNo(sunAt(tgt,jdNow+a/0.9856))})}
+  const months=[];for(let i=0;i<nms.length-1;i++){const s=nms[i],e=nms[i+1],z=zq.find(x=>x.dn>=s&&x.dn<e);months.push({s,e,lon:z?z.lon:null})}
+  let prev=null;for(const m of months){if(m.lon!==null){m.no=((Math.round(m.lon/30)+1)%12)+1;/* 雨水330→1, 春分0→2 ... 冬至270→11 */m.leap=false}else{m.no=prev;m.leap=true}prev=m.no}
+  const cur=months.find(m=>dn>=m.s&&dn<m.e);if(!cur||cur.no==null)return null;return {m:cur.no,d:dn-cur.s+1,leap:cur.leap}}
+ function today(ms=Date.now()){const L=lunar(ms);const dn=dayNo(ms),st=dn*864e5-9*3600e3,en=st+864e5;
+  const a=sunLon(ms2jd(st)),b=sunLon(ms2jd(en));let sk='';const ia=Math.floor(a/15),ib=Math.floor(((b<a)?b+360:b)/15);if(ib>ia)sk=SEKKI[ib%24];
+  return {roku:L?ROKU[(L.m+L.d)%6]:'',lunar:L,sekki:sk}}
+ return {today,lunar}})();
+
+/* 時計の上：左に今日の暦（六曜・二十四節気／旧暦）、右にNYの時刻 */
+var kyDay=-1,kyTxt='';
+function kyText(d){const dn=Math.floor((d.getTime()+9*3600e3)/864e5);if(dn!==kyDay){kyDay=dn;try{const r=KY.today(d.getTime());kyTxt=`<b>${r.roku}</b>`+(r.sekki?`<i>${r.sekki}</i>`:r.lunar?`<span>旧${r.lunar.leap?'閏':''}${r.lunar.m}/${r.lunar.d}</span>`:'')}catch(e){kyTxt=''}}return kyTxt}
 function wclk(d){const e=$('wclk');if(!e)return;const f=(tz)=>{const p=new Intl.DateTimeFormat('en-US',{timeZone:tz,hour:'numeric',minute:'2-digit',hour12:false,weekday:'short'}).formatToParts(d),g=t=>(p.find(x=>x.type===t)||{}).value;
  const wd={Sun:'日',Mon:'月',Tue:'火',Wed:'水',Thu:'木',Fri:'金',Sat:'土'}[g('weekday')];return `${+g('hour')%24}:${g('minute')}<small>(${wd})</small>`};
- const t=`<span>NY</span> ${f('America/New_York')}`;if(e.dataset.t!==t){e.dataset.t=t;e.innerHTML=t}}
+ const t=`<em class="ky">${kyText(d)}</em><em class="ny"><span>NY</span> ${f('America/New_York')}</em>`;if(e.dataset.t!==t){e.dataset.t=t;e.innerHTML=t}}
 function renderWx(j){
  lastWx=j;try{checkRain(j)}catch(e){}
  const c=j.current,[k,label]=codeInfo(c.weather_code);
@@ -819,7 +859,7 @@ function sideFix(){const r=document.documentElement.style;let a=typeof window.or
 }
 sideFix();addEventListener('orientationchange',()=>setTimeout(sideFix,50));addEventListener('resize',sideFix);
 /* ===== 自動アップデート（GitHubの更新を5分おきに確認して自動で読み直す） ===== */
-const VER='2026-12-22-0940';
+const VER='2026-12-22-0943';
 async function checkUpdate(){
  try{const t=await (await fetch('./index.html?t='+Date.now(),{cache:'no-store'})).text();
   const m=t.match(/const VER='([^']+)'/);if(m&&m[1]!==VER)location.replace('./?v='+m[1]);}catch(e){}

@@ -559,8 +559,16 @@ const KY=(()=>{const R=Math.PI/180,sin=x=>Math.sin(x*R);
  return {today,lunar}})();
 
 /* 時計の上：左に今日の暦（六曜・二十四節気／旧暦）、右にNYの時刻 */
-var kyDay=-1,kyTxt='';
-function kyText(d){const dn=Math.floor((d.getTime()+9*3600e3)/864e5);if(dn!==kyDay){kyDay=dn;try{const r=KY.today(d.getTime());kyTxt=`<b>${r.roku}</b>`+(r.sekki?`<i>${r.sekki}</i>`:r.lunar?`<span>旧${r.lunar.leap?'閏':''}${r.lunar.m}/${r.lunar.d}</span>`:'')}catch(e){kyTxt=''}}return kyTxt}
+/* 左側は画面が切り替わるごとに替える：六曜・節気 → 旧暦の日付 → 西暦の年 → 令和と干支 */
+var kyDay=-1,kyList=[],kyI=-1;
+const ETO='子丑寅卯辰巳午未申酉戌亥';
+function kyText(d){const dn=Math.floor((d.getTime()+9*3600e3)/864e5);
+ if(dn!==kyDay){kyDay=dn;kyList=[];try{const r=KY.today(d.getTime()),y=d.getFullYear();
+  kyList.push(`<b>${r.roku}</b>`+(r.sekki?`<i>${r.sekki}</i>`:''));
+  if(r.lunar)kyList.push(`<b>旧暦 ${r.lunar.leap?'閏':''}${r.lunar.m}月${r.lunar.d}日</b>`);
+  kyList.push(`<b>${y}年</b>`);
+  kyList.push(`<b>令和${y-2018}年 ${ETO[((y-4)%12+12)%12]}年</b>`);}catch(e){}}
+ return kyList.length?kyList[kyI%kyList.length]:''}
 function wclk(d){const e=$('wclk');if(!e)return;const f=(tz)=>{const p=new Intl.DateTimeFormat('en-US',{timeZone:tz,hour:'numeric',minute:'2-digit',hour12:false,weekday:'short'}).formatToParts(d),g=t=>(p.find(x=>x.type===t)||{}).value;
  const wd={Sun:'日',Mon:'月',Tue:'火',Wed:'水',Thu:'木',Fri:'金',Sat:'土'}[g('weekday')];return `${+g('hour')%24}:${g('minute')}(${wd})`};
  const t=`<em class="ky">${kyText(d)}</em><em class="ny"><span>NY</span>${f('America/New_York')}</em>`;if(e.dataset.t!==t){e.dataset.t=t;e.innerHTML=t}}
@@ -762,6 +770,7 @@ function renderSum(){const S=M.sum;if(!S)return;const it=S.items||[],by=k=>it.fi
 })();
 function views(){const a=[0];VK.forEach((k,i)=>{if(k&&M[k])a.push(i)});return a}
 function setView(v){view=v;const sm=VK[v]==='sum';document.body.classList.toggle('sm',sm);document.body.classList.toggle('mk',v>0&&!sm);if(sm)renderSum();else if(v>0){cur=VK[v];renderMk();fxI=(fxI+1)%FXP.length;renderFxCur()}
+ kyI++;try{wclk(new Date())}catch(e){}
  $('dots').innerHTML=views().map(x=>`<i class="${x===v?'on':''}"></i>`).join('');if(v>0&&!sm)requestAnimationFrame(drawChart)}
 /* 画面の切替：今の画面が左（戻るときは右）へ抜けて、次の画面が反対側から入ってくる */
 var sliding=false;
@@ -860,7 +869,7 @@ function sideFix(){const r=document.documentElement.style;let a=typeof window.or
 }
 sideFix();addEventListener('orientationchange',()=>setTimeout(sideFix,50));addEventListener('resize',sideFix);
 /* ===== 自動アップデート（GitHubの更新を5分おきに確認して自動で読み直す） ===== */
-const VER='2026-12-22-0954';
+const VER='2026-12-22-1019';
 async function checkUpdate(){
  try{const t=await (await fetch('./index.html?t='+Date.now(),{cache:'no-store'})).text();
   const m=t.match(/const VER='([^']+)'/);if(m&&m[1]!==VER)location.replace('./?v='+m[1]);}catch(e){}

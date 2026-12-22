@@ -519,10 +519,10 @@ function tickSize(){const r=$('rainst'),c=document.querySelector('.clock');if(!r
 drawCal=(o=>d=>{o(d);try{fitCal()}catch(e){}})(drawCal);
 addEventListener('resize',()=>setTimeout(tickSize,60));setTimeout(tickSize,300);setInterval(tickSize,5000);
 
-/* 時計の上の世界時計（NY・上海）。株価・人民元と合わせて見られるように */
+/* 時計の上のNYの時刻。米国株と合わせて見られるように */
 function wclk(d){const e=$('wclk');if(!e)return;const f=(tz)=>{const p=new Intl.DateTimeFormat('en-US',{timeZone:tz,hour:'numeric',minute:'2-digit',hour12:false,weekday:'short'}).formatToParts(d),g=t=>(p.find(x=>x.type===t)||{}).value;
  const wd={Sun:'日',Mon:'月',Tue:'火',Wed:'水',Thu:'木',Fri:'金',Sat:'土'}[g('weekday')];return `${+g('hour')%24}:${g('minute')}<small>(${wd})</small>`};
- const t=`<span>NY</span> ${f('America/New_York')}　<span>上海</span> ${f('Asia/Shanghai')}`;if(e.dataset.t!==t){e.dataset.t=t;e.innerHTML=t}}
+ const t=`<span>NY</span> ${f('America/New_York')}`;if(e.dataset.t!==t){e.dataset.t=t;e.innerHTML=t}}
 function renderWx(j){
  lastWx=j;try{checkRain(j)}catch(e){}
  const c=j.current,[k,label]=codeInfo(c.weather_code);
@@ -819,7 +819,7 @@ function sideFix(){const r=document.documentElement.style;let a=typeof window.or
 }
 sideFix();addEventListener('orientationchange',()=>setTimeout(sideFix,50));addEventListener('resize',sideFix);
 /* ===== 自動アップデート（GitHubの更新を5分おきに確認して自動で読み直す） ===== */
-const VER='2026-12-22-0937';
+const VER='2026-12-22-0940';
 async function checkUpdate(){
  try{const t=await (await fetch('./index.html?t='+Date.now(),{cache:'no-store'})).text();
   const m=t.match(/const VER='([^']+)'/);if(m&&m[1]!==VER)location.replace('./?v='+m[1]);}catch(e){}

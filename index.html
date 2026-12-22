@@ -42,7 +42,7 @@ body{background:var(--bg);color:var(--ink);font-family:"Noto Sans JP",system-ui,
 .tick .r{color:var(--rain)}.tick .qk{color:#e5484d}
 .tick .nc{font-size:.6em;padding:0 .3em;border:1px solid currentColor;border-radius:.3em;vertical-align:.25em;opacity:.8}
 
-@media (orientation:landscape){body{gap:10px;padding-top:calc(max(env(safe-area-inset-top),.6vh) + 46px);grid-template-rows:minmax(0,1.32fr) minmax(0,1.58fr)}.top{align-items:stretch}.lt{align-items:stretch}.lt>.clock{align-self:end}.lt>.cal{display:flex;flex-direction:column;justify-content:center;padding-bottom:1vh}.lt>.cal{font-size:min(2.3vw,4.3vh)}.lt>.cal th,.lt>.cal td{height:1.1em;width:1.75em}.cal table{flex:1}.cal tr.emp{display:none}.now{grid-template-rows:auto auto;align-content:space-evenly}}/* 横画面：上の3つのブロックの下端をそろえ、下の白枠との間をすべて10pxに */
+@media (orientation:landscape){body{gap:10px;padding-top:calc(max(env(safe-area-inset-top),.6vh) + 46px);grid-template-rows:minmax(0,1.32fr) minmax(0,1.58fr)}.top{align-items:stretch}.lt{align-items:stretch}.lt>.clock{align-self:end}.lt>.cal{display:flex;flex-direction:column;justify-content:center;padding-bottom:1vh;height:0;min-height:100%;overflow:hidden}/* 6週ある月でも枠の高さを変えない（文字を少し小さくして収める） */.lt>.cal{font-size:min(2.3vw,4.3vh)}.lt>.cal th,.lt>.cal td{height:var(--rh,1.1em);line-height:var(--rh,1.1em);width:1.75em}.cal table{flex:1}.cal tr.emp{display:none}.now{grid-template-rows:auto auto;align-content:space-evenly}}/* 横画面：上の3つのブロックの下端をそろえ、下の白枠との間をすべて10pxに */
 .cal{flex:none;background:var(--panel);border-radius:2vh;padding:.6vh 1vw;font-size:min(1.8vw,3.4vh);line-height:1;font-weight:700}
 .cal{touch-action:pan-y;user-select:none;-webkit-user-select:none}
 .cal .ym{font-weight:700;margin-bottom:.3vh;display:flex;justify-content:space-between;align-items:center}
@@ -512,8 +512,10 @@ var tickDrag=false,tickV=0;
 requestAnimationFrame(tickLoop);
 
 /* 縦画面：カレンダーが時計の高さに収まる文字サイズにする */
-function fitCal(){const c=$('cal');if(!c)return;if(!matchMedia('(orientation:portrait)').matches){c.style.fontSize='';return}
- let f=Math.min(16,innerWidth*.036);c.style.fontSize=f+'px';
+function fitCal(){const c=$('cal');if(!c)return;const land=!matchMedia('(orientation:portrait)').matches;
+ let f=land?Math.min(innerWidth*.023,innerHeight*.043):Math.min(16,innerWidth*.036);c.style.fontSize=f+'px';
+ /* 横画面：まず行の高さだけ詰める（文字の大きさとカレンダーの幅は変えないので、時計の大きさも変わらない） */
+ if(land){let rh=1.1;c.style.setProperty('--rh',rh+'em');for(let i=0;i<8&&c.scrollHeight>c.clientHeight+1&&rh>0.85;i++){rh-=.05;c.style.setProperty('--rh',rh+'em')}}
  for(let i=0;i<30&&c.scrollHeight>c.clientHeight+1&&f>8;i++){f-=.4;c.style.fontSize=f+'px'}}
 function tickSize(){const r=$('rainst'),c=document.querySelector('.clock');if(!r||!c)return;const L=r.getBoundingClientRect().left;
  const w=innerWidth-L-(parseFloat(getComputedStyle(document.body).paddingRight)||10);/* 縦横とも画面の右端から流す */
@@ -869,7 +871,7 @@ function sideFix(){const r=document.documentElement.style;let a=typeof window.or
 }
 sideFix();addEventListener('orientationchange',()=>setTimeout(sideFix,50));addEventListener('resize',sideFix);
 /* ===== 自動アップデート（GitHubの更新を5分おきに確認して自動で読み直す） ===== */
-const VER='2026-12-22-1019';
+const VER='2026-12-22-2253';
 async function checkUpdate(){
  try{const t=await (await fetch('./index.html?t='+Date.now(),{cache:'no-store'})).text();
   const m=t.match(/const VER='([^']+)'/);if(m&&m[1]!==VER)location.replace('./?v='+m[1]);}catch(e){}

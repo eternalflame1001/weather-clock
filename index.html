@@ -30,6 +30,10 @@ body{background:var(--bg);color:var(--ink);font-family:"Noto Sans JP",system-ui,
 .clock .date{font-size:min(10.5cqw,7.2vh);color:var(--sub);margin-top:.8vh;line-height:1.2;white-space:nowrap}
 .lt{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:1vw;height:100%}
 .clock{container-type:inline-size;text-align:center}
+.wclk{display:none}
+@media (orientation:landscape){.wclk{display:block;font-size:min(8.6cqw,5.4vh);font-weight:700;line-height:1.2;white-space:nowrap;margin-bottom:.4vh;color:var(--ink)}
+ .wclk span{font-size:.72em;opacity:.65;margin-right:.15em}.wclk small{font-size:.62em;opacity:.65;margin-left:.1em}}
+
 /* 天気マークの右に流れる文字（現在の天気と雨の予報）。マークと同じ高さ・同じ縦幅 */
 .tick{flex:1;overflow:hidden;white-space:nowrap;font-size:30px;font-weight:700;line-height:36px;height:36px;color:var(--ink)}
 .tick{position:relative;pointer-events:auto;touch-action:none;cursor:grab;-webkit-user-select:none;user-select:none}.tick>span{position:absolute;left:0;top:0;white-space:nowrap}/* iPhoneで長い文字が途中で欠けないよう、JSで少しずつ左へ動かす */
@@ -225,6 +229,7 @@ button:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
 <section class="top">
  <div class="lt">
   <div class="clock">
+   <div class="wclk num" id="wclk"></div>
    <div class="time num"><span id="hm">--:--</span></div>
    <div class="date"><button class="bell" id="bell" type="button" aria-label="時報のオン・オフ">🔕</button><span id="date"></span><span class="sec num" id="ss">--</span></div>
   </div>
@@ -429,6 +434,7 @@ let tT=null;document.querySelector('.clock').onclick=()=>{$('tools').classList.a
 function tick(){
  const d=new Date();
  $('hm').textContent=`${d.getHours()}:${String(d.getMinutes()).padStart(2,'0')}`;
+ wclk(d);
  $('ss').textContent=String(d.getSeconds()).padStart(2,'0');
  $('date').textContent=`${d.getMonth()+1}月${d.getDate()}日(${WD[d.getDay()]})`;
  const key=d.toDateString();if(key!==calKey){calKey=key;drawCal(d)}
@@ -512,6 +518,11 @@ function tickSize(){const r=$('rainst'),c=document.querySelector('.clock');if(!r
  if(w>60)r.style.width=w+'px';fitCal()}
 drawCal=(o=>d=>{o(d);try{fitCal()}catch(e){}})(drawCal);
 addEventListener('resize',()=>setTimeout(tickSize,60));setTimeout(tickSize,300);setInterval(tickSize,5000);
+
+/* 時計の上の世界時計（NY・上海）。株価・人民元と合わせて見られるように */
+function wclk(d){const e=$('wclk');if(!e)return;const f=(tz)=>{const p=new Intl.DateTimeFormat('en-US',{timeZone:tz,hour:'numeric',minute:'2-digit',hour12:false,weekday:'short'}).formatToParts(d),g=t=>(p.find(x=>x.type===t)||{}).value;
+ const wd={Sun:'日',Mon:'月',Tue:'火',Wed:'水',Thu:'木',Fri:'金',Sat:'土'}[g('weekday')];return `${+g('hour')%24}:${g('minute')}<small>(${wd})</small>`};
+ const t=`<span>NY</span> ${f('America/New_York')}　<span>上海</span> ${f('Asia/Shanghai')}`;if(e.dataset.t!==t){e.dataset.t=t;e.innerHTML=t}}
 function renderWx(j){
  lastWx=j;try{checkRain(j)}catch(e){}
  const c=j.current,[k,label]=codeInfo(c.weather_code);
@@ -808,7 +819,7 @@ function sideFix(){const r=document.documentElement.style;let a=typeof window.or
 }
 sideFix();addEventListener('orientationchange',()=>setTimeout(sideFix,50));addEventListener('resize',sideFix);
 /* ===== 自動アップデート（GitHubの更新を5分おきに確認して自動で読み直す） ===== */
-const VER='2026-12-22-0933';
+const VER='2026-12-22-0937';
 async function checkUpdate(){
  try{const t=await (await fetch('./index.html?t='+Date.now(),{cache:'no-store'})).text();
   const m=t.match(/const VER='([^']+)'/);if(m&&m[1]!==VER)location.replace('./?v='+m[1]);}catch(e){}

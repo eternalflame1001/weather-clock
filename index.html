@@ -482,14 +482,16 @@ async function loadWx(){
 
 /* ===== 時計の上の流れる文字 ===== */
 var tickWx='',tickRain='',tickNews='',tickQuake='';
-function setTick(){const s=$('tickT');if(!s)return;const t=[tickQuake,tickWx,tickRain,tickNews].filter(Boolean).join('　　　');
- if(s.dataset.t===t)return;const first=!s.dataset.t;s.dataset.t=t;s.innerHTML=t;if(first)tickX=null;}
+function setTick(){const s=$('tickT');if(!s)return;const t=[tickQuake,tickWx,tickRain,tickNews].filter(Boolean).join('　　');
+ if(s.dataset.t===t)return;const first=!s.dataset.t;s.dataset.t=t;
+ /* 同じ文を2回続けて並べ、最後まで流れたらすぐ先頭が続くようにする（画面が空になる間をなくす） */
+ s.innerHTML=`<span class="tc">${t}　　</span><span class="tc">${t}　　</span>`;if(first)tickX=null;}
 /* 流れる文字：1秒に約55px、左へ。最後まで流れたら右端からくり返し */
 var tickX=null,tickLast=0;
 function tickLoop(ts){const s=$('tickT'),b=$('tick');if(s&&b){const dt=tickLast?Math.min(100,ts-tickLast):0;tickLast=ts;const W=b.clientWidth,w=s.offsetWidth;
  if(tickX===null)tickX=W;
  if(!tickDrag){if(Math.abs(tickV)>0.02){tickX+=tickV*dt;tickV*=Math.pow(0.995,dt)}else{tickV=0;tickX-=dt*0.055}}/* 指を離した後は少し滑ってから、いつもの速さに戻る */
- if(tickX<-w)tickX+=w+W;else if(tickX>W)tickX-=w+W;/* 端まで行ったら反対側へつなぐ */
+ const cyc=(s.firstElementChild&&s.firstElementChild.offsetWidth)||w;if(cyc>0){while(tickX<-cyc)tickX+=cyc;while(tickX>W&&tickX-cyc>-cyc)tickX-=cyc}/* 1周分ずれたら戻す（つなぎ目は見えない） */
  s.style.left=Math.round(tickX)+'px'}requestAnimationFrame(tickLoop)}
 /* 指で左右にスワイプして早送り・巻き戻し */
 var tickDrag=false,tickV=0;
@@ -547,7 +549,7 @@ async function loadNk(){
 /* ニュース：GitHub Actionsが取ったNHKの見出し（主要3件＋経済2件）を、天気の後に流す */
 async function loadNews(){try{const r=await fetch(DATA+'news.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)throw 0;const j=await r.json();
  const old=Date.now()-new Date(j.fetched_at).getTime()>36*3600e3;/* 1日半より古ければ出さない */
- tickNews=old?'':(j.items||[]).map(x=>`📰 <span class="nc">${esc(x.cat)}</span> ${esc(x.title)}`).join('　　');}catch(e){}
+ tickNews=old?'':(j.items||[]).map(x=>`📰 <span class="nc">${esc(x.cat)}</span> ${esc(x.title)}`).join('　');}catch(e){}
  try{setTick()}catch(e){}}
 /* ===== 地震・津波（P2P地震情報。震度3以上・津波予報が出たら流れる文字の先頭に出して音で知らせる） ===== */
 const SCALE={10:'1',20:'2',30:'3',40:'4',45:'5弱',50:'5強',55:'6弱',60:'6強',70:'7'};
@@ -806,7 +808,7 @@ function sideFix(){const r=document.documentElement.style;let a=typeof window.or
 }
 sideFix();addEventListener('orientationchange',()=>setTimeout(sideFix,50));addEventListener('resize',sideFix);
 /* ===== 自動アップデート（GitHubの更新を5分おきに確認して自動で読み直す） ===== */
-const VER='2026-12-22-0835';
+const VER='2026-12-22-0933';
 async function checkUpdate(){
  try{const t=await (await fetch('./index.html?t='+Date.now(),{cache:'no-store'})).text();
   const m=t.match(/const VER='([^']+)'/);if(m&&m[1]!==VER)location.replace('./?v='+m[1]);}catch(e){}

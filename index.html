@@ -648,7 +648,7 @@ let fxOk=0,fxOpen=true;
 /* USD/JPY：APIキーがあればTwelve Data（5分ごと）。キーがない・回数制限などで取れないときは、GitHubの自動取得（Yahoo）の値を使う */
 let fxFromTd=false;
 /* 為替の枠：株価の画面が変わるたびに USD/JPY → CNY/JPY → USD/CNY と順に替える */
-const FXP=[{k:'fx',nm:'USD/JPY',u:'円',d:2},{k:'cj',nm:'CNY/JPY',u:'円',d:3},{k:'uc',nm:'USD/CNY',u:'元',d:4}];
+const FXP=[{k:'fx',nm:'USD/JPY',u:'円',d:2},{k:'cj',nm:'CNY/JPY',u:'円',d:2},{k:'uc',nm:'USD/CNY',u:'元',d:2}];
 var fxI=0;
 function curFx(){for(let i=0;i<FXP.length;i++){const p=FXP[(fxI+i)%FXP.length];if(M[p.k])return [p,M[p.k]]}return [FXP[0],null]}
 function renderFxCur(){const [p,q]=curFx();if(q)renderFx(q,p)}
@@ -871,7 +871,7 @@ function sideFix(){const r=document.documentElement.style;let a=typeof window.or
 }
 sideFix();addEventListener('orientationchange',()=>setTimeout(sideFix,50));addEventListener('resize',sideFix);
 /* ===== 自動アップデート（GitHubの更新を5分おきに確認して自動で読み直す） ===== */
-const VER='2026-12-22-2253';
+const VER='2026-12-24-2028';
 async function checkUpdate(){
  try{const t=await (await fetch('./index.html?t='+Date.now(),{cache:'no-store'})).text();
   const m=t.match(/const VER='([^']+)'/);if(m&&m[1]!==VER)location.replace('./?v='+m[1]);}catch(e){}

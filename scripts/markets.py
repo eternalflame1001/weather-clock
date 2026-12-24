@@ -11,6 +11,10 @@ MARKETS = [
     ("JPY%3DX", "USDJPY", "usdjpy.json", "Asia/Tokyo"),
     ("CNYJPY%3DX", "CNYJPY", "cnyjpy.json", "Asia/Tokyo"),
     ("CNY%3DX", "USDCNY", "usdcny.json", "Asia/Tokyo"),
+    ("EURJPY%3DX", "EURJPY", "eurjpy.json", "Asia/Tokyo"),
+    ("GBPJPY%3DX", "GBPJPY", "gbpjpy.json", "Asia/Tokyo"),
+    ("AUDJPY%3DX", "AUDJPY", "audjpy.json", "Asia/Tokyo"),
+    ("TWDJPY%3DX", "TWDJPY", "twdjpy.json", "Asia/Tokyo"),
 ]
 
 def get(url):
@@ -32,7 +36,7 @@ def fetch(code, symbol, tzname):
         raise ValueError(f"{symbol}: price missing")
     reg = m.get("currentTradingPeriod", {}).get("regular", {})
     now = datetime.datetime.now(datetime.timezone.utc).timestamp()
-    nd = 4 if "CNY" in symbol else 2  # 人民元は小数4桁まで残す
+    nd = 4 if ("CNY" in symbol or "TWD" in symbol) else 2  # 人民元は小数4桁まで残す
     return {
         "symbol": symbol,
         "close": round(price, nd),

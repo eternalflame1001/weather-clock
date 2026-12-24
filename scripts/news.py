@@ -44,11 +44,26 @@ def fetch(urls):
     return []
 
 
+# ニュース一覧のページ用（分野ごとに多めに取る）
+LIST_FEEDS = [
+    ("主要", 6, ["https://www.nhk.or.jp/rss/news/cat0.xml", "https://www3.nhk.or.jp/rss/news/cat0.xml", "https://news.yahoo.co.jp/rss/topics/top-picks.xml"]),
+    ("経済", 6, ["https://www.nhk.or.jp/rss/news/cat5.xml", "https://www3.nhk.or.jp/rss/news/cat5.xml", "https://news.yahoo.co.jp/rss/topics/business.xml"]),
+    ("国際", 6, ["https://www.nhk.or.jp/rss/news/cat6.xml", "https://www3.nhk.or.jp/rss/news/cat6.xml", "https://news.yahoo.co.jp/rss/topics/world.xml"]),
+    ("社会", 6, ["https://www.nhk.or.jp/rss/news/cat1.xml", "https://www3.nhk.or.jp/rss/news/cat1.xml", "https://news.yahoo.co.jp/rss/topics/domestic.xml"]),
+]
+
+
 def main():
+    lists = {}
+    cache = {}
+    for cat, n, urls in LIST_FEEDS:
+        got = fetch(urls)
+        cache[cat] = got
+        lists[cat] = got[:n]
     items, seen = [], set()
     for cat, n, urls in FEEDS:
         k = 0
-        for it in fetch(urls):
+        for it in (cache.get(cat) or fetch(urls)):
             if it["title"] in seen:
                 continue
             seen.add(it["title"])
@@ -60,7 +75,7 @@ def main():
         print("ニュースが取れなかったので前のものを残す", file=sys.stderr)
         return
     with open("news.json", "w", encoding="utf-8") as f:
-        json.dump({"fetched_at": datetime.now(timezone.utc).isoformat(), "items": items}, f, ensure_ascii=False)
+        json.dump({"fetched_at": datetime.now(timezone.utc).isoformat(), "items": items, "lists": lists}, f, ensure_ascii=False)
     print(f"ニュース {len(items)} 件")
 
 

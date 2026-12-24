@@ -862,7 +862,7 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden)return;if(D
 /* ===== 天気⇔株価の交互表示 ===== */
 let view=0,swT=null;
 /* 0＝天気、1＝S&P500、2＝ナスダック、3＝日経平均 */
-const VK=[null,'sum','fxl','ev','fort','news','eq','day','us','nq','jp'];/* 天気→経済総合→為替→経済イベント→占い→ニュース→地震→今日は何の日→株価 *//* 天気の次に経済総合 */
+const VK=[null,'sum','fxl','ev','news','eq','day','us','nq','jp','fort'];/* 天気→経済総合→為替→経済イベント→ニュース→地震→今日は何の日→株価→占い（最後） *//* 天気の次に経済総合 */
 
 /* ===== 占い（星座・血液型・干支・おみくじ）。日付から決めるお楽しみの占い。同じ日は何度見ても同じ結果 ===== */
 const ME={sign:'てんびん座',blood:'O型',eto:'卯年'};
@@ -1083,7 +1083,7 @@ function sideFix(){const r=document.documentElement.style;let a=typeof window.or
 }
 sideFix();addEventListener('orientationchange',()=>setTimeout(sideFix,50));addEventListener('resize',sideFix);
 /* ===== 自動アップデート（GitHubの更新を5分おきに確認して自動で読み直す） ===== */
-const VER='2026-12-24-2339';
+const VER='2026-12-24-2340';
 async function checkUpdate(){
  try{const t=await (await fetch('./index.html?t='+Date.now(),{cache:'no-store'})).text();
   const m=t.match(/const VER='([^']+)'/);if(m&&m[1]!==VER)location.replace('./?v='+m[1]);}catch(e){}

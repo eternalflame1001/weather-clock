@@ -904,7 +904,7 @@ function renderNewsPage(){const L=newsLists;if(!L)return;const li=a=>(a||[]).map
  $('news_t').innerHTML=`<div class="pgh"><span>📰 主要ニュース</span><span>NHK</span></div><ul class="nl">${li(L['主要'])}</ul>`;
  $('news_b').innerHTML=`<div class="pgb news3" style="grid-template-columns:repeat(3,minmax(0,1fr))">${['経済','国際','社会'].map(k=>`<div class="pgc"><div class="pgh"><span>${k}</span></div><ul class="nl">${li(L[k])}</ul></div>`).join('')}</div>`;trimLists()}
 /* --- 為替一覧 --- */
-const FXL=[{k:'fx',nm:'USD/JPY',u:'円',d:2},{k:'eu',nm:'EUR/JPY',u:'円',d:2},{k:'gb',nm:'GBP/JPY',u:'円',d:2},{k:'au',nm:'AUD/JPY',u:'円',d:2},{k:'cj',nm:'CNY/JPY',u:'円',d:2},{k:'tw',nm:'TWD/JPY',u:'円',d:3},{k:'uc',nm:'USD/CNY',u:'元',d:2}];
+const FXL=[{k:'fx',nm:'USD/JPY',u:'円',d:2},{k:'eu',nm:'EUR/JPY',u:'円',d:2},{k:'gb',nm:'GBP/JPY',u:'円',d:2},{k:'au',nm:'AUD/JPY',u:'円',d:2},{k:'cj',nm:'CNY/JPY',u:'円',d:2},{k:'tw',nm:'TWD/JPY',u:'円',d:2},{k:'uc',nm:'USD/CNY',u:'元',d:2}];
 function spark(q){const s=(q&&q.series||[]).map(x=>+x.c).filter(isFinite);if(s.length<2)return '';const mn=Math.min(...s,+q.previous_close||Infinity),mx=Math.max(...s,+q.previous_close||-Infinity),r=mx-mn||1;
  const pts=s.map((v,i)=>`${(i/(s.length-1)*100).toFixed(1)},${(38-(v-mn)/r*36).toFixed(1)}`).join(' '),up=s[s.length-1]>=(+q.previous_close||s[0]);
  const pc=isFinite(+q.previous_close)?`<line x1="0" x2="100" y1="${(38-(+q.previous_close-mn)/r*36).toFixed(1)}" y2="${(38-(+q.previous_close-mn)/r*36).toFixed(1)}" stroke="currentColor" stroke-opacity=".3" stroke-dasharray="2 2" vector-effect="non-scaling-stroke"/>`:'';
@@ -1075,7 +1075,7 @@ function sideFix(){const r=document.documentElement.style;let a=typeof window.or
 }
 sideFix();addEventListener('orientationchange',()=>setTimeout(sideFix,50));addEventListener('resize',sideFix);
 /* ===== 自動アップデート（GitHubの更新を5分おきに確認して自動で読み直す） ===== */
-const VER='2026-12-24-2252';
+const VER='2026-12-24-2256';
 async function checkUpdate(){
  try{const t=await (await fetch('./index.html?t='+Date.now(),{cache:'no-store'})).text();
   const m=t.match(/const VER='([^']+)'/);if(m&&m[1]!==VER)location.replace('./?v='+m[1]);}catch(e){}

@@ -85,10 +85,11 @@ body[data-pg="day"] .slot>.v.pg-day{opacity:1;pointer-events:auto}
 #fxl_t{display:grid;grid-template-columns:1fr 1fr;align-items:center;gap:1vw;container-type:inline-size}
 #fxl_t .p{font-size:min(15cqw,10vh);font-weight:700;line-height:1}#fxl_t .p small{font-size:.4em}
 #fxl_t .c{font-size:min(6cqw,4vh);font-weight:700;margin-top:.6vh}#fxl_t svg{width:100%;height:80%}
-.eqm{display:grid;grid-template-columns:auto 1fr;gap:1vw}
-.eqm svg{height:100%;width:auto;max-width:40vw}
+.eqm{display:grid;grid-template-columns:minmax(0,34%) minmax(0,1fr);gap:1vw}
+.eqm .pgc:first-child{display:flex;align-items:center;justify-content:center}
+.eqm svg{width:100%;height:100%;display:block}
 .eql{list-style:none;margin:0;padding:0;font-size:min(1.45vw,3.1vh);font-weight:700;display:flex;flex-direction:column;gap:.35vh;overflow:hidden;min-height:0}
-.eql li{display:grid;grid-template-columns:5.6em 3.4em 1fr 3em;gap:.4em;white-space:nowrap;overflow:hidden}
+.eql li{flex-shrink:0;line-height:1.3;display:grid;grid-template-columns:5.6em 3.4em 1fr 3em;gap:.4em;white-space:nowrap;overflow:hidden}
 .eql li span:nth-child(3){overflow:hidden;text-overflow:ellipsis}
 .sc3{color:#e0a400}.sc4{color:#f97316}.sc5{color:#e5484d}
 #eq_t,#ev_t,#day_t{display:flex;flex-direction:column;justify-content:center;gap:.6vh}
@@ -283,7 +284,7 @@ button:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
  .smb{grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:repeat(4,minmax(0,1fr))}
  .pgh{font-size:3.4vw;flex-wrap:wrap;row-gap:0}.nl{font-size:3.6vw}#news_t .nl{font-size:3.8vw}.pgb.news3{grid-template-columns:1fr!important;grid-template-rows:repeat(3,minmax(0,1fr))}
  .fxg{grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:repeat(3,minmax(0,1fr))}.fxc .n{font-size:min(9cqw,2.2vh)}.fxc .p{font-size:min(15cqw,4.6vh)}.fxc .c{font-size:min(8cqw,2.2vh)}
- .eqm{grid-template-columns:1fr;grid-template-rows:auto 1fr}.eqm svg{width:100%;height:auto;max-width:none;max-height:30vh}.eql{font-size:3.4vw}
+ .eqm{grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,45%) minmax(0,1fr)}.eql{font-size:3.4vw}
  .big2{font-size:6vw}.mid2{font-size:3.8vw}.evl{grid-template-columns:1fr;font-size:3.6vw}.dyl{font-size:3.6vw}.dyd{font-size:3.8vw}.src{font-size:2.6vw}
  .ftt{padding:2vw 3vw}.ftt .fl{font-size:3.2vw}.ftt .fk{font-size:12vw}.ftt .fme{font-size:4.4vw}.ftt .fmsg{font-size:3.8vw}.ftt .flk{font-size:3.3vw}
  .ftb{grid-template-columns:1fr 1fr;grid-template-rows:1fr auto;gap:2vw}.ftb .rkc:nth-child(3){grid-column:1/3}.ftb h4{font-size:3.4vw}
@@ -865,6 +866,8 @@ const SIGNS=['おひつじ座','おうし座','ふたご座','かに座','しし
 const BLOODS=['A型','B型','O型','AB型'];
 const ETOS=['子年','丑年','寅年','卯年','辰年','巳年','午年','未年','申年','酉年','戌年','亥年'];
 /* 干支の前に絵文字（起動直後から使えるよう関数宣言にしている） */
+/* 星座の前に絵文字 */
+function signE(s){const i=['おひつじ座','おうし座','ふたご座','かに座','しし座','おとめ座','てんびん座','さそり座','いて座','やぎ座','みずがめ座','うお座'].indexOf(s);return i<0?s:'♈♉♊♋♌♍♎♏♐♑♒♓'[i]+s}
 function etoE(s){return ({'子':'🐭','丑':'🐮','寅':'🐯','卯':'🐰','辰':'🐲','巳':'🐍','午':'🐴','未':'🐑','申':'🐵','酉':'🐔','戌':'🐶','亥':'🐗'}[s[0]]||'')+s}
 const MSG={hi:['思い切って動くと良い流れに乗れる日','人とのつながりから嬉しい知らせが届きそう','直感がさえる日。迷ったら最初の考えを信じて','新しいことを始めるのにぴったり','周りの人があなたの味方になってくれる日','小さな努力が大きな成果につながりそう'],
  mid:['いつもの習慣を大切にすると安定する日','焦らず一歩ずつ進めば大丈夫','聞き役に回るとヒントが見つかりそう','身の回りを整えると気分が晴れる','予定に少し余裕を持たせると吉','美味しいものが元気の源に'],
@@ -884,10 +887,10 @@ function renderFort(){const now=new Date(),tm=now.getHours()>=21,d=new Date(now.
  const score=(1-(rS-1)/11)+(1-(rB-1)/3)+(1-(rE-1)/11),tier=score>2?'hi':score>1.2?'mid':'lo',m=MSG[tier],mr=seedRng(day+'msg');
  const lr=seedRng(day+'lucky');
  $('ftTop').innerHTML=`<div class="fomk"><div class="fl">${W}のおみくじ</div><div class="fk">${omk}</div></div>
-  <div class="fme"><span>${ME.sign}</span><span class="frk">${rS}位</span><span class="fst">${stars(rS,12)}</span><span>${ME.blood}</span><span class="frk">${rB}位</span><span class="fst">${stars(rB,4)}</span><span>${etoE(ME.eto)}</span><span class="frk">${rE}位</span><span class="fst">${stars(rE,12)}</span></div>
+  <div class="fme"><span>${signE(ME.sign)}</span><span class="frk">${rS}位</span><span class="fst">${stars(rS,12)}</span><span>${ME.blood}</span><span class="frk">${rB}位</span><span class="fst">${stars(rB,4)}</span><span>${etoE(ME.eto)}</span><span class="frk">${rE}位</span><span class="fst">${stars(rE,12)}</span></div>
   <div class="fmsg">${m[Math.floor(mr()*m.length)]}</div>
   <div class="flk">ラッキーカラー：${COLORS[Math.floor(lr()*COLORS.length)]}　ラッキーアイテム：${ITEMS[Math.floor(lr()*ITEMS.length)]}　ラッキーナンバー：${1+Math.floor(lr()*9)}</div>`;
- const li=(a,me)=>a.map((n,i)=>`<li class="${n===me?'fmy':''}${i===0?' t1':''}"><i>${i+1}位</i>${ETOS.includes(n)?etoE(n):n}</li>`).join('');
+ const li=(a,me)=>a.map((n,i)=>`<li class="${n===me?'fmy':''}${i===0?' t1':''}"><i>${i+1}位</i>${ETOS.includes(n)?etoE(n):SIGNS.includes(n)?signE(n):n}</li>`).join('');
  $('ftBot').innerHTML=`<div class="rkc"><h4>${W}の12星座ランキング</h4><ol>${li(S,ME.sign)}</ol></div><div class="rkc"><h4>${W}の干支ランキング</h4><ol>${li(E,ME.eto)}</ol></div><div class="rkc"><h4>${W}の血液型ランキング</h4><ol class="b4">${li(B,ME.blood)}</ol></div>`}
 
 /* ===== 追加ページ ===== */
@@ -899,7 +902,7 @@ const hm=t=>{const d=new Date(t);return `${d.getHours()}:${String(d.getMinutes()
 var newsLists=null;
 function renderNewsPage(){const L=newsLists;if(!L)return;const li=a=>(a||[]).map(x=>`<li>${esc(x.title)}</li>`).join('');
  $('news_t').innerHTML=`<div class="pgh"><span>📰 主要ニュース</span><span>NHK</span></div><ul class="nl">${li(L['主要'])}</ul>`;
- $('news_b').innerHTML=`<div class="pgb news3" style="grid-template-columns:repeat(3,minmax(0,1fr))">${['経済','国際','社会'].map(k=>`<div class="pgc"><div class="pgh"><span>${k}</span></div><ul class="nl">${li(L[k])}</ul></div>`).join('')}</div>`}
+ $('news_b').innerHTML=`<div class="pgb news3" style="grid-template-columns:repeat(3,minmax(0,1fr))">${['経済','国際','社会'].map(k=>`<div class="pgc"><div class="pgh"><span>${k}</span></div><ul class="nl">${li(L[k])}</ul></div>`).join('')}</div>`;trimLists()}
 /* --- 為替一覧 --- */
 const FXL=[{k:'fx',nm:'USD/JPY',u:'円',d:2},{k:'eu',nm:'EUR/JPY',u:'円',d:2},{k:'gb',nm:'GBP/JPY',u:'円',d:2},{k:'au',nm:'AUD/JPY',u:'円',d:2},{k:'cj',nm:'CNY/JPY',u:'円',d:2},{k:'tw',nm:'TWD/JPY',u:'円',d:3},{k:'uc',nm:'USD/CNY',u:'元',d:2}];
 function spark(q){const s=(q&&q.series||[]).map(x=>+x.c).filter(isFinite);if(s.length<2)return '';const mn=Math.min(...s,+q.previous_close||Infinity),mx=Math.max(...s,+q.previous_close||-Infinity),r=mx-mn||1;
@@ -924,7 +927,7 @@ function renderEqPage(){const L=eqList,sc=s=>SCALE[s]||'-',cls=s=>s>=50?'sc5':s>
  const dots=L.filter(e=>e.h.latitude>0).slice().reverse().map(e=>{const r=2+Math.max(0,(e.sc-10))/10*1.6,c=e.sc>=50?'#e5484d':e.sc>=40?'#f97316':e.sc>=30?'#e0a400':'#3b82f6';return `<circle cx="${X(e.h.longitude).toFixed(1)}" cy="${Y(e.h.latitude).toFixed(1)}" r="${r.toFixed(1)}" fill="${c}" fill-opacity=".75" stroke="#fff" stroke-width=".6"/>`}).join('');
  const map=`<svg viewBox="0 0 ${JPMAP.W} ${JPMAP.H}"><path d="${JPMAP.d}" fill="currentColor" fill-opacity=".18" stroke="currentColor" stroke-opacity=".45" stroke-width=".6"/>${dots}</svg>`;
  const li=L.slice(0,14).map(e=>`<li><span>${md(e.t)}</span><span>${hm(e.t)}</span><span>${esc(e.h.name||'震源調査中')}</span><span class="${cls(e.sc)}">震度${sc(e.sc)}</span></li>`).join('');
- $('eq_b').innerHTML=`<div class="pgb eqm"><div class="pgc" style="padding:.4vh .4vw">${map}</div><div class="pgc"><ul class="eql">${li||'<li>なし</li>'}</ul></div></div>`}
+ $('eq_b').innerHTML=`<div class="pgb eqm"><div class="pgc" style="padding:.4vh .4vw">${map}</div><div class="pgc"><ul class="eql">${li||'<li>なし</li>'}</ul></div></div>`;trimLists()}
 /* --- 経済イベント（公式発表の日程。米国の発表は日本時間に直して表示） --- */
 const EVT=[];
 (()=>{const us=(m,d,hh,mi,n)=>EVT.push({t:zoned(2027,m,d,hh,mi,'America/New_York'),n,c:'米'}),jpd=(m,d,n)=>EVT.push({t:Date.parse(`2027-${String(m).padStart(2,'0')}-${String(d).padStart(2,'0')}T12:00:00+09:00`),n,c:'日',noon:1});
@@ -943,7 +946,7 @@ async function loadDay(){try{const r=await fetch(DATA+'onthisday.json?t='+Date.n
 function renderDayPage(){const d=new Date(),k=`${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`,D=dayData&&dayData.data&&dayData.data[k];
  if(!D){$('day_t').innerHTML='<div class="mid2">読み込み中…</div>';$('day_b').innerHTML='';return}
  $('day_t').innerHTML=`<div class="pgh"><span>🗓 ${d.getMonth()+1}月${d.getDate()}日は何の日</span></div><div class="dyd">${(D.days||[]).slice(0,6).map(esc).join('<br>')||'—'}</div>`;
- $('day_b').innerHTML=`<div class="pgc" style="height:100%"><div class="pgh"><span>この日のできごと</span></div><ul class="dyl">${(D.events||[]).map(e=>`<li><b>${esc(e.y)}</b><span>${esc(e.t)}</span></li>`).join('')}</ul><div class="src">出典：ウィキペディア日本語版（CC BY-SA）</div></div>`}
+ $('day_b').innerHTML=`<div class="pgc" style="height:100%"><div class="pgh"><span>この日のできごと</span></div><ul class="dyl">${(D.events||[]).map(e=>`<li><b>${esc(e.y)}</b><span>${esc(e.t)}</span></li>`).join('')}</ul><div class="src">出典：ウィキペディア日本語版（CC BY-SA）</div></div>`;trimLists()}
 /* 枠に収まりきらない行は隠す（途中で切れた行を見せない） */
 function trimLists(){requestAnimationFrame(()=>document.querySelectorAll('.slot>.v.pg .nl,.slot>.v.pg .dyl,.slot>.v.pg .eql').forEach(ul=>{const b=ul.getBoundingClientRect().bottom+1;[...ul.children].forEach(li=>{li.style.visibility='';if(li.getBoundingClientRect().bottom>b)li.style.visibility='hidden'})}))}
 function renderPg(k){try{({news:renderNewsPage,fxl:renderFxPage,eq:renderEqPage,ev:renderEvPage,day:renderDayPage})[k]();trimLists()}catch(e){console.log('page',k,e)}}
@@ -1072,7 +1075,7 @@ function sideFix(){const r=document.documentElement.style;let a=typeof window.or
 }
 sideFix();addEventListener('orientationchange',()=>setTimeout(sideFix,50));addEventListener('resize',sideFix);
 /* ===== 自動アップデート（GitHubの更新を5分おきに確認して自動で読み直す） ===== */
-const VER='2026-12-24-2239';
+const VER='2026-12-24-2252';
 async function checkUpdate(){
  try{const t=await (await fetch('./index.html?t='+Date.now(),{cache:'no-store'})).text();
   const m=t.match(/const VER='([^']+)'/);if(m&&m[1]!==VER)location.replace('./?v='+m[1]);}catch(e){}

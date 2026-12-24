@@ -52,6 +52,10 @@ body{background:var(--bg);color:var(--ink);font-family:"Noto Sans JP",system-ui,
 .cal th,.cal td{width:2.1em;height:1.3em;text-align:center;padding:0;font-weight:700}
 .cal th{color:var(--sub);font-size:.85em}
 .cal .su{color:var(--dn)}.cal .sa{color:var(--rain)}
+.cal td{position:relative}
+.cal .md{position:absolute;left:0;right:0;bottom:-.12em;display:flex;justify-content:center;gap:.15em;line-height:0;pointer-events:none}
+.cal .md b{display:block;width:.3em;height:.3em;border-radius:50%}.cal .md .j{background:#e5484d}.cal .md .u{background:#3b82f6}.cal .md .u.h{background:transparent;box-shadow:inset 0 0 0 1.5px #3b82f6}
+.cal td[data-r]{cursor:pointer}.tick .nt{color:var(--acc,#f59e0b)}
 .cal td.td span{display:inline-grid;place-items:center;width:1.4em;height:1.4em;border-radius:50%;background:var(--ink);color:var(--bg);font-weight:700}
 .slot{display:grid;height:100%;overflow:hidden;touch-action:none;-webkit-user-select:none;user-select:none;grid-template-rows:minmax(0,1fr);grid-template-columns:minmax(0,1fr)}.slot>.v{grid-area:1/1;min-height:0;transition:opacity .6s}/* 見えていない画面の高さに引っぱられないように */
 body.mk .wx,body.sm .wx,body:not(.mk) .mk,body:not(.sm) .sm{opacity:0;pointer-events:none}
@@ -418,19 +422,46 @@ function jpHolidays(y){
 }
 /* calOff＝今月から何か月ずらして表示しているか（左右スワイプで変更、40秒触らなければ今月に戻る） */
 let calOff=0,calT=null;
+/* ===== 市場の休場日（カレンダーの点：赤＝日本、青＝米国、白抜き青＝米国は13時まで） ===== */
+const JPN={'1-1':'元日','2-11':'建国記念の日','2-23':'天皇誕生日','4-29':'昭和の日','5-3':'憲法記念日','5-4':'みどりの日','5-5':'こどもの日','8-11':'山の日','11-3':'文化の日','11-23':'勤労感謝の日'};
+function jpHolName(y,m,d,hol){const k=`${m}-${d}`;if(JPN[k])return JPN[k];const dow=new Date(y,m-1,d).getDay(),n=Math.ceil(d/7);
+ if(dow===1&&!hol.has(`${m}-${d-1}`)){if(m===1&&n===2)return '成人の日';if(m===7&&n===3)return '海の日';if(m===9&&n===3)return '敬老の日';if(m===10&&n===2)return 'スポーツの日'}
+ if(m===3&&d>=19&&d<=22&&!(dow===1&&hol.has(`3-${d-1}`)))return '春分の日';
+ if(m===9&&d>=21&&d<=24){if(hol.has(`9-${d-1}`)&&hol.has(`9-${d+1}`))return '国民の休日';if(!(dow===1&&hol.has(`9-${d-1}`)))return '秋分の日'}
+ return '振替休日'}
+/* 日本：平日の休場（祝日・12/31〜1/3） */
+function jpClosed(y,m,d,hol){const dow=new Date(y,m-1,d).getDay();if(dow===0||dow===6)return '';
+ if(hol.has(`${m}-${d}`))return jpHolName(y,m,d,hol);if(m===12&&d===31)return '大晦日';if(m===1&&(d===2||d===3))return '年始';return ''}
+/* 米国：NY証券取引所の休日と短縮取引（13時まで）の日 */
+const usCache={};
+function usMkt(y){if(usCache[y])return usCache[y];const H=new Map(),k=(m,d)=>`${m}-${d}`,dw=(m,d)=>new Date(y,m-1,d).getDay();
+ const nth=(m,wd,n)=>{const f=dw(m,1);return 1+((wd-f+7)%7)+(n-1)*7},last=(m,wd)=>{const L=new Date(y,m,0).getDate();return L-((dw(m,L)-wd+7)%7)};
+ const obs=(m,d,name)=>{const w=dw(m,d);if(w===6){const t=new Date(y,m-1,d-1);if(t.getFullYear()===y)H.set(k(t.getMonth()+1,t.getDate()),{n:name})}else if(w===0)H.set(k(m,d+1),{n:name});else H.set(k(m,d),{n:name})};
+ if(dw(1,1)===0)H.set(k(1,2),{n:'元日'});else if(dw(1,1)!==6)H.set(k(1,1),{n:'元日'});/* 元日が土曜のときは前の金曜は休まない */
+ H.set(k(1,nth(1,1,3)),{n:'キング牧師記念日'});H.set(k(2,nth(2,1,3)),{n:'大統領の日'});
+ {const a=y%19,b=Math.floor(y/100),c=y%100,d=Math.floor(b/4),e=b%4,f=Math.floor((b+8)/25),g=Math.floor((b-f+1)/3),hh=(19*a+b-d-g+15)%30,i=Math.floor(c/4),kk=c%4,l=(32+2*e+2*i-hh-kk)%7,mm=Math.floor((a+11*hh+22*l)/451),mo=Math.floor((hh+l-7*mm+114)/31),da=((hh+l-7*mm+114)%31)+1;
+  const gf=new Date(y,mo-1,da-2);H.set(k(gf.getMonth()+1,gf.getDate()),{n:'聖金曜日'})}
+ H.set(k(5,last(5,1)),{n:'メモリアルデー'});obs(6,19,'ジューンティーンス');obs(7,4,'独立記念日');
+ H.set(k(9,nth(9,1,1)),{n:'レイバーデー'});const tg=nth(11,4,4);H.set(k(11,tg),{n:'感謝祭'});obs(12,25,'クリスマス');
+ const half=(m,d,name)=>{const w=dw(m,d);if(w>0&&w<6&&!H.has(k(m,d)))H.set(k(m,d),{n:name,h:1})};
+ half(7,3,'独立記念日の前日');half(11,tg+1,'感謝祭の翌日');half(12,24,'クリスマスイブ');
+ return usCache[y]=H}
 function drawCal(d){
  const v=new Date(d.getFullYear(),d.getMonth()+calOff,1),y=v.getFullYear(),m=v.getMonth(),first=v.getDay(),days=new Date(y,m+1,0).getDate();
- const hol=jpHolidays(y),today=calOff===0?d.getDate():0;
+ const hol=jpHolidays(y),us=usMkt(y),today=calOff===0?d.getDate():0;
  let cells=Array(first).fill('').concat(Array.from({length:days},(_,i)=>i+1));
  while(cells.length<42)cells.push('');/* 常に6行にして高さを揃える */
- let rows='';for(let r=0;r<cells.length;r+=7)rows+=(cells.slice(r,r+7).every(v=>!v)?'<tr class="emp">':'<tr>')+cells.slice(r,r+7).map((v,c)=>`<td class="${c===0||(v&&hol.has(`${m+1}-${v}`))?'su':c===6?'sa':''}${v&&v===today?' td':''}">${v?`<span>${v}</span>`:''}</td>`).join('')+'</tr>';
+ let rows='';for(let r=0;r<cells.length;r+=7)rows+=(cells.slice(r,r+7).every(v=>!v)?'<tr class="emp">':'<tr>')+cells.slice(r,r+7).map((v,c)=>{let mk='',rs=[];if(v){const jc=jpClosed(y,m+1,v,hol),uc=us.get(`${m+1}-${v}`);if(jc){mk+='<b class="j"></b>';rs.push(`日本：${jc}（休場）`)}if(uc){mk+=`<b class="u${uc.h?' h':''}"></b>`;rs.push(`米国：${uc.n}（${uc.h?'13時までの短縮取引':'休場'}）`)}}
+  return `<td class="${c===0||(v&&hol.has(`${m+1}-${v}`))?'su':c===6?'sa':''}${v&&v===today?' td':''}"${rs.length?` data-r="${esc(`${m+1}/${v}　`+rs.join('　'))}"`:''}>${v?`<span>${v}</span>`:''}${mk?`<i class="md">${mk}</i>`:''}</td>`}).join('')+'</tr>';
  $('cal').innerHTML=`<div class="ym"><button type="button" class="cm" data-d="-1" aria-label="前の月">‹</button><span class="${calOff?'off':''}">${y}年${m+1}月</span><button type="button" class="cm" data-d="1" aria-label="次の月">›</button></div><table class="num"><tr>${WD.map((w,c)=>`<th class="${c===0?'su':c===6?'sa':''}">${w}</th>`).join('')}</tr>${rows}</table>`;
 }
 function shiftCal(n){calOff=n===0?0:calOff+n;drawCal(new Date());clearTimeout(calT);if(calOff)calT=setTimeout(()=>shiftCal(0),40000)}
 {const c=$('cal');let sx=0,sy=0;
  c.addEventListener('touchstart',e=>{sx=e.touches[0].clientX;sy=e.touches[0].clientY},{passive:true});
  c.addEventListener('touchend',e=>{const dx=e.changedTouches[0].clientX-sx,dy=e.changedTouches[0].clientY-sy;if(Math.abs(dx)>35&&Math.abs(dx)>Math.abs(dy))shiftCal(dx<0?1:-1)},{passive:true});
- c.addEventListener('click',e=>{const b=e.target.closest('.cm');if(b)shiftCal(+b.dataset.d);else if(calOff&&e.target.closest('.ym'))shiftCal(0)});}
+ c.addEventListener('click',e=>{const b=e.target.closest('.cm');if(b)shiftCal(+b.dataset.d);else if(calOff&&e.target.closest('.ym'))shiftCal(0);else{const t=e.target.closest('td[data-r]');if(t)showNote(t.dataset.r)}});}
+/* 印の付いた日付を押すと、休みの理由を流れる文字の先頭に20秒出す */
+var noteT=null;function showNote(t){tickNote=`<span class="nt">📅 ${esc(t)}</span>`;setTick();tickX=8;tickV=0;clearTimeout(noteT);noteT=setTimeout(()=>{tickNote='';setTick()},20000)}
 /* ===== 時計（タップで操作ボタンを表示） ===== */
 let tT=null;document.querySelector('.clock').onclick=()=>{$('tools').classList.add('show');clearTimeout(tT);tT=setTimeout(()=>$('tools').classList.remove('show'),8000)};
 function tick(){
@@ -489,8 +520,8 @@ async function loadWx(){
 }
 
 /* ===== 時計の上の流れる文字 ===== */
-var tickWx='',tickRain='',tickNews='',tickQuake='';
-function setTick(){const s=$('tickT');if(!s)return;const t=[tickQuake,tickWx,tickRain,tickNews].filter(Boolean).join('　　');
+var tickWx='',tickRain='',tickNews='',tickQuake='',tickNote='';
+function setTick(){const s=$('tickT');if(!s)return;const t=[tickNote,tickQuake,tickWx,tickRain,tickNews].filter(Boolean).join('　　');
  if(s.dataset.t===t)return;const first=!s.dataset.t;s.dataset.t=t;
  /* 同じ文を2回続けて並べ、最後まで流れたらすぐ先頭が続くようにする（画面が空になる間をなくす） */
  s.innerHTML=`<span class="tc">${t}　　</span><span class="tc">${t}　　</span>`;if(first)tickX=null;}
@@ -871,7 +902,7 @@ function sideFix(){const r=document.documentElement.style;let a=typeof window.or
 }
 sideFix();addEventListener('orientationchange',()=>setTimeout(sideFix,50));addEventListener('resize',sideFix);
 /* ===== 自動アップデート（GitHubの更新を5分おきに確認して自動で読み直す） ===== */
-const VER='2026-12-24-2028';
+const VER='2026-12-24-2209';
 async function checkUpdate(){
  try{const t=await (await fetch('./index.html?t='+Date.now(),{cache:'no-store'})).text();
   const m=t.match(/const VER='([^']+)'/);if(m&&m[1]!==VER)location.replace('./?v='+m[1]);}catch(e){}

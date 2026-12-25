@@ -90,7 +90,8 @@ body[data-pg="day"] .slot>.v.pg-day{opacity:1;pointer-events:auto}
 .eqm{display:grid;grid-template-columns:minmax(0,42%) minmax(0,1fr);gap:1vw}
 .eqm .pgc:first-child{display:flex;align-items:center;justify-content:center}
 .eqm svg{width:100%;height:100%;display:block}
-.eql{list-style:none;margin:0;padding:0;font-size:min(1.45vw,3.1vh);font-weight:700;display:flex;flex-direction:column;gap:.35vh;overflow:hidden;min-height:0}
+.eql{list-style:none;margin:0;padding:0;font-size:min(1.45vw,3.1vh);font-weight:700;display:block;column-count:2;column-gap:2vw;column-fill:auto;height:100%;overflow:hidden;min-height:0}/* 新しい順に左の列から、続きは右の列へ */
+.eql li{break-inside:avoid;margin-bottom:.35vh}
 .eql li{flex-shrink:0;line-height:1.3;display:grid;grid-template-columns:5.6em 3.2em max-content max-content;gap:.5em;justify-content:start;white-space:nowrap;overflow:hidden}
 .eql li span:nth-child(3){overflow:hidden;text-overflow:ellipsis}
 .sc3{color:#e0a400}.sc4{color:#f97316}.sc5{color:#e5484d}
@@ -286,7 +287,7 @@ button:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
  .smb{grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:repeat(4,minmax(0,1fr))}
  .pgh{font-size:3.4vw;flex-wrap:wrap;row-gap:0}.nl{font-size:3.6vw}#news_t .nl{font-size:3.8vw}.pgb.news3{grid-template-columns:1fr!important;grid-template-rows:repeat(3,minmax(0,1fr))}
  .fxg{grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:repeat(3,minmax(0,1fr))}.fxc .n{font-size:min(9cqw,2.2vh)}.fxc .p{font-size:min(15cqw,4.6vh)}.fxc .c{font-size:min(8cqw,2.2vh)}
- .eqm{grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,45%) minmax(0,1fr)}.eql{font-size:3.4vw}
+ .eqm{grid-template-columns:minmax(0,1fr)!important;grid-template-rows:minmax(0,45%) minmax(0,1fr)}.eql{column-count:1}.eql{font-size:3.4vw}
  .big2{font-size:6vw}.mid2{font-size:3.8vw}.evl{grid-template-columns:1fr;font-size:3.6vw}.dyl{font-size:3.6vw}.dyd{font-size:3.8vw}.src{font-size:2.6vw}
  .ftt{padding:2vw 3vw}.ftt .fl{font-size:3.2vw}.ftt .fk{font-size:12vw}.ftt .fme{font-size:4.4vw}.ftt .fmsg{font-size:3.8vw}.ftt .flk{font-size:3.3vw}
  .ftb{grid-template-columns:1fr 1fr;grid-template-rows:1fr auto;gap:2vw}.ftb .rkc:nth-child(3){grid-column:1/3}.ftb h4{font-size:3.4vw}
@@ -932,8 +933,8 @@ function renderEqPage(){const L=eqList,sc=s=>SCALE[s]||'-',cls=s=>s>=50?'sc5':s>
  const X=lo=>(lo-JPMAP.lo0)/(JPMAP.lo1-JPMAP.lo0)*JPMAP.W,Y=la=>(JPMAP.la1-la)/(JPMAP.la1-JPMAP.la0)*JPMAP.H;
  const dots=L.filter(e=>e.h.latitude>JPMAP.la0&&e.h.latitude<JPMAP.la1&&e.h.longitude>JPMAP.lo0&&e.h.longitude<JPMAP.lo1).slice().reverse().map(e=>{const r=3+Math.max(0,(e.sc-10))/10*2,c=e.sc>=50?'#e5484d':e.sc>=40?'#f97316':e.sc>=30?'#e0a400':'#3b82f6';return `<circle cx="${X(e.h.longitude).toFixed(1)}" cy="${Y(e.h.latitude).toFixed(1)}" r="${r.toFixed(1)}" fill="${c}" fill-opacity=".75" stroke="#fff" stroke-width=".6"/>`}).join('');
  const map=`<svg viewBox="0 0 ${JPMAP.W} ${JPMAP.H}" style="overflow:hidden"><path d="${JPMAP.d}" fill="currentColor" fill-opacity=".18" stroke="currentColor" stroke-opacity=".45" stroke-width=".6"/>${dots}</svg>`;
- const li=L.slice(0,14).map(e=>`<li><span>${md(e.t)}</span><span>${hm(e.t)}</span><span>${esc(e.h.name||'震源調査中')}</span><span class="${cls(e.sc)}">震度${sc(e.sc)}</span></li>`).join('');
- $('eq_b').innerHTML=`<div class="pgb eqm"><div class="pgc" style="padding:.4vh .4vw">${map}</div><div class="pgc"><ul class="eql">${li||'<li>なし</li>'}</ul></div></div>`;trimLists()}
+ const li=L.slice(0,40).map(e=>`<li><span>${md(e.t)}</span><span>${hm(e.t)}</span><span>${esc(e.h.name||'震源調査中')}</span><span class="${cls(e.sc)}">震度${sc(e.sc)}</span></li>`).join('');
+ $('eq_b').innerHTML=`<div class="pgb eqm"><div class="pgc" style="padding:.4vh .4vw">${map}</div><div class="pgc"><ul class="eql">${li||'<li>なし</li>'}</ul></div></div>`;fitEqMap();trimLists()}
 /* --- 経済イベント（公式発表の日程。米国の発表は日本時間に直して表示） --- */
 const EVT=[];
 (()=>{const us=(m,d,hh,mi,n)=>EVT.push({t:zoned(2027,m,d,hh,mi,'America/New_York'),n,c:'米'}),jpd=(m,d,n)=>EVT.push({t:Date.parse(`2027-${String(m).padStart(2,'0')}-${String(d).padStart(2,'0')}T12:00:00+09:00`),n,c:'日',noon:1});
@@ -953,8 +954,11 @@ function renderDayPage(){const d=new Date(),k=`${String(d.getMonth()+1).padStart
  if(!D){$('day_t').innerHTML='<div class="mid2">読み込み中…</div>';$('day_b').innerHTML='';return}
  $('day_t').innerHTML=`<div class="pgh"><span>🗓 ${d.getMonth()+1}月${d.getDate()}日は何の日</span></div><div class="dyd">${(D.days||[]).slice(0,6).map(esc).join('<br>')||'—'}</div>`;
  $('day_b').innerHTML=`<div class="pgc" style="height:100%"><div class="pgh"><span>この日のできごと</span></div><ul class="dyl">${(D.events||[]).map(e=>`<li><b>${esc(e.y)}</b><span>${esc(e.t)}</span></li>`).join('')}</ul><div class="src">出典：ウィキペディア日本語版（CC BY-SA）</div></div>`;trimLists()}
+/* 横画面：地図の枠の幅を地図の縦横比に合わせ、左右の余白をなくす */
+function fitEqMap(){const g=document.querySelector('#eq_b .eqm');if(!g)return;if(matchMedia('(orientation:portrait)').matches){g.style.gridTemplateColumns='';return}
+ requestAnimationFrame(()=>{const hh=g.getBoundingClientRect().height;if(hh>20)g.style.gridTemplateColumns=`${Math.round(hh*JPMAP.W/JPMAP.H)+8}px minmax(0,1fr)`;trimLists()})}
 /* 枠に収まりきらない行は隠す（途中で切れた行を見せない） */
-function trimLists(){requestAnimationFrame(()=>document.querySelectorAll('.slot>.v.pg .nl,.slot>.v.pg .dyl,.slot>.v.pg .eql').forEach(ul=>{const b=ul.getBoundingClientRect().bottom+1;[...ul.children].forEach(li=>{li.style.visibility='';if(li.getBoundingClientRect().bottom>b)li.style.visibility='hidden'})}))}
+function trimLists(){requestAnimationFrame(()=>document.querySelectorAll('.slot>.v.pg .nl,.slot>.v.pg .dyl,.slot>.v.pg .eql').forEach(ul=>{const b=ul.getBoundingClientRect().bottom+1;const rr=ul.getBoundingClientRect().right+1;[...ul.children].forEach(li=>{li.style.visibility='';const r=li.getBoundingClientRect();if(r.bottom>b||r.right>rr)li.style.visibility='hidden'})}))}
 function renderPg(k){try{({news:renderNewsPage,fxl:renderFxPage,eq:renderEqPage,ev:renderEvPage,day:renderDayPage})[k]();trimLists()}catch(e){console.log('page',k,e)}}
 function fmtPx(x){const v=x.close;if(x.k==='btc')return (v/1e4).toLocaleString('ja-JP',{maximumFractionDigits:0})+'<small>万円</small>';
  const d=x.k==='us10y'?3:Math.abs(v)>=10000?0:2;return v.toLocaleString('en-US',{minimumFractionDigits:d,maximumFractionDigits:d})+(x.unit==='%'?'<small>%</small>':x.unit==='円'?'<small>円</small>':'')}
@@ -1083,7 +1087,7 @@ function sideFix(){const r=document.documentElement.style;let a=typeof window.or
 }
 sideFix();addEventListener('orientationchange',()=>setTimeout(sideFix,50));addEventListener('resize',sideFix);
 /* ===== 自動アップデート（GitHubの更新を5分おきに確認して自動で読み直す） ===== */
-const VER='2026-12-25-1204';
+const VER='2026-12-25-1225';
 async function checkUpdate(){
  try{const t=await (await fetch('./index.html?t='+Date.now(),{cache:'no-store'})).text();
   const m=t.match(/const VER='([^']+)'/);if(m&&m[1]!==VER)location.replace('./?v='+m[1]);}catch(e){}

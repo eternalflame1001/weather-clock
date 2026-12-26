@@ -354,7 +354,7 @@ button:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
 <p class="portrait">横向きにすると大きく表示されます。時計をタップすると設定ボタンが出ます</p>
 <div class="dots" id="dots"></div>
 <div class="rainst" id="rainst" aria-live="polite"><span id="rainIco"></span><div class="tick" id="tick"><span id="tickT"></span></div></div>
-<div class="tools" id="tools"><button id="sw" type="button">切替</button><button id="set" type="button">設定</button><button id="fs" type="button">全画面</button></div>
+<div class="tools" id="tools" style="display:none"><button id="sw" type="button">切替</button><button id="set" type="button">設定</button><button id="fs" type="button">全画面</button></div>
 <div class="status" id="status"></div>
 <button class="chb" id="chb" type="button" hidden>🔕 時報を鳴らすには画面をタップ</button>
 
@@ -410,6 +410,7 @@ const showStatus=()=>{const t=[st.wx,st.mk].filter(s=>s&&s.includes('できま�
 
 /* ===== 時報 ===== */
 let chime=Object.assign({on:2,top:'s',half:'g',from:7,to:22,vol:0.15},ls.get('wc-chime',{})),actx=null,lastChime='';
+/* 時報の音量の既定は「中」。以前の設定も一度だけ「中」にそろえる */if(!ls.get('wc-vol15',false)){chime.vol=0.15;ls.set('wc-chime',chime);ls.set('wc-vol15',true)}
 /* 既定を「オン・0時〜23時」に変更。以前の設定からも一度だけこの設定に切り替える（音の種類と音量はそのまま） */
 /* 既定は「24時間鳴らす」。時間帯の既定は7時〜22時。以前の設定からも一度だけこの設定に切り替える（音の種類と音量はそのまま） */
 if(!ls.get('wc-chmig2',0)){Object.assign(chime,{on:2,from:7,to:22});ls.set('wc-chime',chime);ls.set('wc-chmig2',1)}
@@ -548,7 +549,7 @@ function shiftCal(n){calOff=n===0?0:calOff+n;drawCal(new Date());clearTimeout(ca
 /* 印の付いた日付を押すと、休みの理由を流れる文字の先頭に20秒出す */
 var noteT=null;function showNote(t){tickNote=`<span class="nt">📅 ${esc(t)}</span>`;setTick();tickX=8;tickV=0;clearTimeout(noteT);noteT=setTimeout(()=>{tickNote='';setTick()},20000)}
 /* ===== 時計（タップで操作ボタンを表示） ===== */
-let tT=null;document.querySelector('.clock').onclick=()=>{const t=$('tools'),r=document.querySelector('.clock').getBoundingClientRect();/* メニューは時計のすぐ上（暦・NYの行）に出す */t.style.left=Math.round(r.left)+'px';t.style.top=Math.max(4,Math.round(r.top-4))+'px';t.classList.add('show');clearTimeout(tT);tT=setTimeout(()=>$('tools').classList.remove('show'),8000)};
+document.querySelector('.clock').onclick=()=>$('set').click();/* 時計をタップすると、すぐ設定メニューを開く */
 function tick(){
  const d=new Date();
  $('hm').textContent=`${d.getHours()}:${String(d.getMinutes()).padStart(2,'0')}`;
@@ -1096,7 +1097,7 @@ function fitVH(){/* 画面の実際の高さを使う。ホーム画面アプリ
 fitVH();addEventListener('resize',fitVH);addEventListener('orientationchange',()=>{[50,300,800].forEach(t=>setTimeout(fitVH,t))});addEventListener('pageshow',fitVH);document.addEventListener('visibilitychange',()=>setTimeout(()=>{fitVH();if(!document.hidden&&!eqList.length)loadEqHist()},100));if(window.visualViewport)visualViewport.addEventListener('resize',fitVH);
 sideFix();addEventListener('orientationchange',()=>setTimeout(sideFix,50));addEventListener('resize',sideFix);
 /* ===== 自動アップデート（GitHubの更新を5分おきに確認して自動で読み直す） ===== */
-const VER='2026-12-26-1147';
+const VER='2026-12-26-1149';
 async function checkUpdate(){
  try{const t=await (await fetch('./index.html?t='+Date.now(),{cache:'no-store'})).text();
   const m=t.match(/const VER='([^']+)'/);if(m&&m[1]!==VER)location.replace('./?v='+m[1]);}catch(e){}

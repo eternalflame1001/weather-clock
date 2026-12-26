@@ -389,7 +389,7 @@ button:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
  <div class="rw"><span>星座</span><select id="meSign"></select></div>
  <div class="rw"><span>血液型</span><select id="meBlood"></select></div>
  <div class="rw"><span>干支</span><select id="meEto"></select></div>
- <div class="rw"><span>21時以降</span><select id="meTm"><option value="1">明日の占い</option><option value="0">今日のまま</option></select></div>
+ <div class="rw"><span>明日の占い</span><select id="meTm"><option value="17">17時から</option><option value="18">18時から</option><option value="19">19時から</option><option value="20">20時から</option><option value="21">21時から</option><option value="22">22時から</option><option value="23">23時から</option><option value="0">出さない</option></select></div>
  <h5 class="mt">地震</h5>
  <div class="rw"><span>履歴に出す</span><select id="eqMin"><option value="30">震度3以上</option><option value="40">震度4以上</option><option value="45">震度5弱以上</option></select></div>
  <p class="note">札の並べ替えは、経済総合・為替のページで札を長押しして動かします。時報は画面を表示中だけ鳴るので、最初に一度「試し聞き」を押してください。</p>
@@ -421,7 +421,7 @@ const showStatus=()=>{const t=[st.wx,st.mk].filter(s=>s&&s.includes('できま�
 
 /* ===== 時報 ===== */
 /* 設定（既定値は今までどおり）：経済総合の表示時間の倍率・雨と地震の知らせ音・21時以降の占い・地震の履歴の最小震度・隠すページ */
-let opt=Object.assign({smX:2,rain:1,eqs:1,tm:1,eqMin:30,hid:[]},ls.get('wc-opt',{}));
+let opt=Object.assign({smX:2,rain:1,eqs:1,tm:21,eqMin:30,hid:[]},ls.get('wc-opt',{}));if(opt.tm===1)opt.tm=21;/* tm：明日の占いに切り替える時刻（0＝切り替えない） */
 let chime=Object.assign({on:2,top:'s',half:'g',from:7,to:22,vol:0.15},ls.get('wc-chime',{})),actx=null,lastChime='';
 /* 時報の音量の既定は「中」。以前の設定も一度だけ「中」にそろえる */if(!ls.get('wc-vol15',false)){chime.vol=0.15;ls.set('wc-chime',chime);ls.set('wc-vol15',true)}
 /* 既定を「オン・0時〜23時」に変更。以前の設定からも一度だけこの設定に切り替える（音の種類と音量はそのまま） */
@@ -898,7 +898,7 @@ function seedRng(s){let h=1779033703^s.length;for(let i=0;i<s.length;i++){h=Math
 function rankOf(list,key){const r=seedRng(key),a=list.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(r()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
 const stars=(rk,n)=>{const s=Math.max(1,Math.min(5,Math.round(5-(rk-1)*4/(n-1))));return '★'.repeat(s)+'☆'.repeat(5-s)};
 var ftDay='';
-function renderFort(){const now=new Date(),tm=opt.tm&&now.getHours()>=21,d=new Date(now.getFullYear(),now.getMonth(),now.getDate()+(tm?1:0)),day=`${d.getFullYear()}-${d.getMonth()+1}-${d.getDate()}`,W=tm?'明日':'今日';/* 夜9時からは明日の占い */
+function renderFort(){const now=new Date(),tm=opt.tm>0&&now.getHours()>=opt.tm,d=new Date(now.getFullYear(),now.getMonth(),now.getDate()+(tm?1:0)),day=`${d.getFullYear()}-${d.getMonth()+1}-${d.getDate()}`,W=tm?'明日':'今日';/* 夜9時からは明日の占い */
  if(ftDay===day&&$('ftTop').innerHTML)return;ftDay=day;
  const S=rankOf(SIGNS,day+'sign'),B=rankOf(BLOODS,day+'blood'),E=rankOf(ETOS,day+'eto'),r=seedRng(day+'omikuji'),x=r();
  const omk=x<.15?'大吉':x<.35?'中吉':x<.55?'小吉':x<.75?'吉':x<.9?'末吉':'凶';
@@ -1035,7 +1035,7 @@ startSwap();
 /* ===== 設定 ===== */
 const sdlg=$('sdlg');
 $('set').onclick=()=>{$('iv').value=String(ivSec);$('chOn').value=String(chime.on);syncCh();$('chTop').value=chime.top;$('chHalf').value=chime.half;$('chFrom').value=String(chime.from);$('chTo').value=String(chime.to);$('chVol').value=String(chime.vol);
- $('smX').value=String(opt.smX);$('rainSnd').value=String(+opt.rain);$('eqSnd').value=String(+opt.eqs);$('meTm').value=String(+opt.tm);$('eqMin').value=String(opt.eqMin);
+ $('smX').value=String(opt.smX);$('rainSnd').value=String(+opt.rain);$('eqSnd').value=String(+opt.eqs);$('meTm').value=String(opt.tm);$('eqMin').value=String(opt.eqMin);
  const op=(a,v,f)=>a.map(x=>`<option${x===v?' selected':''}>${x}</option>`).join('');
  $('meSign').innerHTML=op(SIGNS,ME.sign);$('meBlood').innerHTML=op(BLOODS,ME.blood);$('meEto').innerHTML=op(ETOS,ME.eto);
  $('pgck').innerHTML=Object.entries(PGNAME).map(([k,n])=>`<label><input type="checkbox" value="${k}"${opt.hid.includes(k)?'':' checked'}>${n}</label>`).join('');
@@ -1119,7 +1119,7 @@ function fitVH(){/* 画面の実際の高さを使う。ホーム画面アプリ
 fitVH();addEventListener('resize',fitVH);addEventListener('orientationchange',()=>{[50,300,800].forEach(t=>setTimeout(fitVH,t))});addEventListener('pageshow',fitVH);document.addEventListener('visibilitychange',()=>setTimeout(()=>{fitVH();if(!document.hidden&&!eqList.length)loadEqHist()},100));if(window.visualViewport)visualViewport.addEventListener('resize',fitVH);
 sideFix();addEventListener('orientationchange',()=>setTimeout(sideFix,50));addEventListener('resize',sideFix);
 /* ===== 自動アップデート（GitHubの更新を5分おきに確認して自動で読み直す） ===== */
-const VER='2026-12-26-1216';
+const VER='2026-12-26-1226';
 async function checkUpdate(){
  try{const t=await (await fetch('./index.html?t='+Date.now(),{cache:'no-store'})).text();
   const m=t.match(/const VER='([^']+)'/);if(m&&m[1]!==VER)location.replace('./?v='+m[1]);}catch(e){}

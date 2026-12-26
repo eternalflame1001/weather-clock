@@ -68,6 +68,11 @@ body[data-pg="fxl"] .slot>.v.pg-fxl{opacity:1;pointer-events:auto}
 body[data-pg="eq"] .slot>.v.pg-eq{opacity:1;pointer-events:auto}
 body[data-pg="ev"] .slot>.v.pg-ev{opacity:1;pointer-events:auto}
 body[data-pg="day"] .slot>.v.pg-day{opacity:1;pointer-events:auto}
+body[data-pg="lev"] .slot>.v.pg-lev{opacity:1;pointer-events:auto}
+#lev_t{display:flex;flex-direction:column;justify-content:center;gap:.6vh}
+.lvl{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:1fr 1fr;grid-auto-rows:1fr;column-gap:2vw;font-size:min(1.6vw,3.4vh);font-weight:700;flex:1;min-height:0}
+.lvl li{display:grid;grid-template-columns:7.4em minmax(0,1fr) auto;gap:.5em;align-items:center;white-space:nowrap;border-bottom:1px solid color-mix(in srgb,var(--ink) 12%,transparent)}
+.lvl li>span:nth-child(2){overflow:hidden;text-overflow:ellipsis}.lvl small{font-weight:500;opacity:.7;font-size:.85em;margin-left:.4em}.lvl b{color:var(--rain)}.lvl b.on{color:var(--up)}
 
 .pgh{font-size:min(1.6vw,3.4vh);font-weight:700;opacity:.7;margin:0 0 .5vh;display:flex;justify-content:space-between;gap:1em;white-space:nowrap}
 .pgb{display:grid;gap:1vw;min-height:0;height:100%}
@@ -96,7 +101,7 @@ body[data-pg="day"] .slot>.v.pg-day{opacity:1;pointer-events:auto}
 .eql li span:nth-child(3){overflow:hidden;text-overflow:ellipsis}
 .sc3{color:#e0a400}.sc4{color:#f97316}.sc5{color:#e5484d}
 #eq_t,#ev_t,#day_t{display:flex;flex-direction:column;justify-content:center;gap:.6vh}
-#eq_t .big2,#eq_t .mid2{white-space:nowrap;overflow:hidden}.big2{font-size:min(3.8vw,8vh);font-weight:700;line-height:1.2}.mid2{font-size:min(2.2vw,4.6vh);font-weight:700;line-height:1.35}
+#eq_t .big2,#eq_t .mid2,#lev_t .big2,#lev_t .mid2{white-space:nowrap;overflow:hidden}.big2{font-size:min(3.8vw,8vh);font-weight:700;line-height:1.2}.mid2{font-size:min(2.2vw,4.6vh);font-weight:700;line-height:1.35}
 .evl{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:1fr 1fr;grid-auto-rows:1fr;column-gap:2vw;font-size:min(1.6vw,3.4vh);font-weight:700;flex:1;min-height:0}
 .evl li{display:grid;grid-template-columns:6.2em 3.2em 1fr auto;gap:.4em;align-items:center;white-space:nowrap;border-bottom:1px solid color-mix(in srgb,var(--ink) 12%,transparent)}
 .evl b{font-weight:700;color:var(--rain)}.evl i{font-style:normal;opacity:.7;font-size:.9em}
@@ -294,7 +299,7 @@ button:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
  .pgh{font-size:3.4vw;flex-wrap:wrap;row-gap:0}.nl{font-size:3.6vw}#news_t .nl{font-size:3.8vw}.pgb.news3{grid-template-columns:1fr!important;grid-template-rows:repeat(3,minmax(0,1fr))}
  .fxg{grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:repeat(3,minmax(0,1fr))}.fxc .n{font-size:min(9cqw,2.2vh)}.fxc .p{font-size:min(15cqw,4.6vh)}.fxc .c{font-size:min(8cqw,2.2vh)}
  .eqm{grid-template-columns:minmax(0,1fr)!important;grid-template-rows:minmax(0,45%) minmax(0,1fr)}.eql{column-count:1}.eql{font-size:5.6vw}
- .big2{font-size:8vw}.mid2{font-size:4.8vw}.evl{grid-template-columns:1fr;font-size:3.6vw}.dyl{font-size:3.6vw}.dyd{font-size:3.8vw}.src{font-size:2.6vw}
+ .big2{font-size:8vw}.mid2{font-size:4.8vw}.lvl{grid-template-columns:1fr;font-size:3.6vw}.evl{grid-template-columns:1fr;font-size:3.6vw}.dyl{font-size:3.6vw}.dyd{font-size:3.8vw}.src{font-size:2.6vw}
  .ftt{padding:2vw 3vw}.ftt .fl{font-size:3.2vw}.ftt .fk{font-size:12vw}.ftt .fme{font-size:4.4vw}.ftt .fmsg{font-size:3.8vw}.ftt .flk{font-size:3.3vw}
  .ftb{grid-template-columns:1fr 1fr;grid-template-rows:1fr auto;gap:2vw}.ftb .rkc:nth-child(3){grid-column:1/3}.ftb h4{font-size:3.4vw}
  .ftb ol{font-size:3.8vw;column-gap:2vw;grid-template-rows:repeat(12,1fr)}.ftb ol.b4{grid-auto-flow:row;grid-template-rows:none;grid-template-columns:repeat(4,1fr);font-size:4vw}
@@ -332,6 +337,7 @@ button:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
   <div class="v pg pg-eq card" id="eq_t"></div>
   <div class="v pg pg-ev card" id="ev_t"></div>
   <div class="v pg pg-day card" id="day_t"></div>
+  <div class="v pg pg-lev card" id="lev_t"></div>
   <div class="v mk card q">
    <div class="hd"><span class="nm" id="qName">S&amp;P 500</span><span id="qState"></span></div>
    <div><div class="big num" id="qPx">----</div><div class="ch num" id="qCh"></div></div>
@@ -348,6 +354,7 @@ button:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
  <div class="v pg pg-eq" id="eq_b"></div>
  <div class="v pg pg-ev" id="ev_b"></div>
  <div class="v pg pg-day" id="day_b"></div>
+ <div class="v pg pg-lev" id="lev_b"></div>
  <div class="v mk mkl">
   <div class="chart" id="chart"><svg id="csvg"></svg><div class="msg" id="cMsg">読み込み中…</div></div>
   <div class="card fx">
@@ -727,7 +734,7 @@ function renderWx(j){
 
 /* ===== S&P500（取引中は1分ごと、時間外は30分ごと） ===== */
 /* S&P500・日経平均：GitHub Actionsが10分ごとに取ってきたデータを読む（APIキー不要） */
-const M={us:null,nq:null,jp:null,fx:null,cj:null,uc:null,eu:null,th:null,tw:null,sum:null,fort:true,news:null,fxl:true,eq:true,ev:true,day:null};let nkOk=0,cur='us';
+const M={us:null,nq:null,jp:null,fx:null,cj:null,uc:null,eu:null,th:null,tw:null,sum:null,fort:true,lev:true,news:null,fxl:true,eq:true,ev:true,day:null};let nkOk=0,cur='us';
 const DATA='https://raw.githubusercontent.com/eternalflame1001/weather-clock/data/';
 async function loadNk(){
  let got=0;
@@ -877,7 +884,7 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden)return;if(D
 /* ===== 天気⇔株価の交互表示 ===== */
 let view=0,swT=null;
 /* 0＝天気、1＝S&P500、2＝ナスダック、3＝日経平均 */
-const VK=[null,'sum','us','nq','jp','fxl','ev','news','day','eq','fort'];/* 天気→経済総合→S&P500→NASDAQ→NIKKEI→為替→経済イベント→ニュース→今日は何の日→地震→占い *//* 天気の次に経済総合 */
+const VK=[null,'sum','us','nq','jp','fxl','ev','news','day','lev','eq','fort'];/* 天気→経済総合→S&P500→NASDAQ→NIKKEI→為替→経済イベント→ニュース→今日は何の日→地震→占い *//* 天気の次に経済総合 */
 
 /* ===== 占い（星座・血液型・干支・おみくじ）。日付から決めるお楽しみの占い。同じ日は何度見ても同じ結果 ===== */
 const ME=Object.assign({sign:'てんびん座',blood:'O型',eto:'卯年'},ls.get('wc-me',{}));
@@ -913,7 +920,7 @@ function renderFort(){const now=new Date(),tm=opt.tm>0&&now.getHours()>=opt.tm,d
  $('ftBot').innerHTML=`<div class="rkc"><h4>${W}の12星座ランキング</h4><ol>${li(S,ME.sign)}</ol></div><div class="rkc"><h4>${W}の干支ランキング</h4><ol>${li(E,ME.eto)}</ol></div><div class="rkc"><h4>${W}の血液型ランキング</h4><ol class="b4">${li(B,ME.blood)}</ol></div>`}
 
 /* ===== 追加ページ ===== */
-const PGS=['news','fxl','eq','ev','day'];
+const PGS=['news','fxl','eq','ev','day','lev'];
 const WDJ='日月火水木金土';
 const md=t=>{const d=new Date(t);return `${d.getMonth()+1}/${d.getDate()}(${WDJ[d.getDay()]})`};
 const hm=t=>{const d=new Date(t);return `${d.getHours()}:${String(d.getMinutes()).padStart(2,'0')}`};
@@ -952,7 +959,7 @@ function renderEqPage(){const L=eqList.filter(e=>e.sc>=opt.eqMin),mnT=({30:'震�
  const dots=L.filter(e=>e.h.latitude>JPMAP.la0&&e.h.latitude<JPMAP.la1&&e.h.longitude>JPMAP.lo0&&e.h.longitude<JPMAP.lo1).slice().reverse().map(e=>{const r=3+Math.max(0,(e.sc-10))/10*2,c=e.sc>=50?'#e5484d':e.sc>=40?'#f97316':e.sc>=30?'#e0a400':'#3b82f6';return `<circle cx="${X(e.h.longitude).toFixed(1)}" cy="${Y(e.h.latitude).toFixed(1)}" r="${r.toFixed(1)}" fill="${c}" fill-opacity=".75" stroke="#fff" stroke-width=".6"/>`}).join('');
  const map=`<svg viewBox="0 0 ${JPMAP.W} ${JPMAP.H}" style="overflow:hidden"><path d="${JPMAP.d}" fill="currentColor" fill-opacity=".18" stroke="currentColor" stroke-opacity=".45" stroke-width=".6"/>${dots}</svg>`;
  const li=L.slice(0,60).map(e=>`<li data-d="${md(e.t)}"><span>${md(e.t).replace(/\(.*/,"")}</span><span>${hm(e.t)}</span><span>${esc(e.h.name||'震源調査中')}</span><span class="${cls(e.sc)}">震度${sc(e.sc)}</span></li>`).join('');
- $('eq_b').innerHTML=`<div class="pgb eqm"><div class="pgc" style="padding:.4vh .4vw">${map}</div><div class="pgc"><ul class="eql">${li||'<li>なし</li>'}</ul></div></div>`;fitEqMap();trimLists();requestAnimationFrame(()=>document.querySelectorAll('#eq_t .big2,#eq_t .mid2').forEach(el=>{el.style.fontSize='';let f=parseFloat(getComputedStyle(el).fontSize),n=0;while(el.scrollWidth>el.clientWidth+1&&n++<40){f*=.95;el.style.fontSize=f+'px'}}))/* 長い震源名は文字を小さくして1行に収める */}
+ $('eq_b').innerHTML=`<div class="pgb eqm"><div class="pgc" style="padding:.4vh .4vw">${map}</div><div class="pgc"><ul class="eql">${li||'<li>なし</li>'}</ul></div></div>`;fitEqMap();trimLists();fitLines('#eq_t')/* 長い震源名は文字を小さくして1行に収める */}
 /* --- 経済イベント（公式発表の日程。米国の発表は日本時間に直して表示） --- */
 const EVT=[];
 (()=>{const us=(m,d,hh,mi,n)=>EVT.push({t:zoned(2027,m,d,hh,mi,'America/New_York'),n,c:'米'}),jpd=(m,d,n)=>EVT.push({t:Date.parse(`2027-${String(m).padStart(2,'0')}-${String(d).padStart(2,'0')}T12:00:00+09:00`),n,c:'日',noon:1});
@@ -965,6 +972,38 @@ function left(t){const ms=t-Date.now();if(ms<0)return '発表済み';const d=Mat
 function renderEvPage(){const now=Date.now(),up=EVT.filter(e=>e.t>now-3*36e5);const n=up[0];
  $('ev_t').innerHTML=`<div class="pgh"><span>📅 次の経済イベント</span></div>`+(n?`<div class="big2">${esc(n.n)}</div><div class="mid2">${md(n.t)} ${n.noon?'昼ごろ':hm(n.t)}　<b style="color:var(--rain)">${left(n.t)}</b></div>`:'<div class="mid2">予定はありません</div>');
  $('ev_b').innerHTML=`<div class="pgc" style="height:100%"><div class="pgh"><span>このあとの予定（日本時間）</span><span>出典：FRB・日本銀行・米労働統計局</span></div><ul class="evl">${up.slice(1,11).map(e=>`<li><span>${md(e.t)}</span><span>${e.noon?'昼ごろ':hm(e.t)}</span><span>${esc(e.n)}</span><b>${left(e.t)}</b></li>`).join('')}</ul></div>`}
+/* --- 近くのイベント（牛久・つくば・土浦周辺。主催者・自治体などの公表日程を手で入れている。2027年3月まで）
+   s/e：開始日・終了日（e省略＝1日だけ）、n：名前、p：場所、w：補足（土日のみ など） --- */
+const LEV=[
+ {s:'2026-11-30',e:'2027-01-31',n:'土浦ウィンターフェスティバル',p:'土浦駅周辺'},
+ {s:'2026-12-01',e:'2027-01-11',n:'水郷桜イルミネーション',p:'霞ヶ浦総合公園（土浦）'},
+ {s:'2026-12-05',e:'2027-02-28',n:'筑波山スターダストクルージング',p:'筑波山ロープウェイ',w:'土日'},
+ {s:'2026-07-18',e:'2027-02-28',n:'プラネタリウム版「チ。」',p:'つくばエキスポセンター'},
+ {s:'2026-10-27',e:'2027-02-07',n:'企画展「鉱眠る大地」',p:'地質標本館（つくば）'},
+ {s:'2026-12-31',e:'2027-01-03',n:'牛久大仏 初詣 修正会',p:'牛久大仏',w:'大晦日は23時から'},
+ {s:'2027-01-01',e:'2027-01-03',n:'筑波山神社 初詣',p:'筑波山神社'},
+ {s:'2027-01-11',n:'第49回 牛久シティマラソン',p:'牛久運動公園',w:'周辺は交通規制'},
+ {s:'2027-01-13',n:'小倉良のAll that Music!',p:'つくばカピオ'},
+ {s:'2027-01-16',n:'土浦 いかっぺ市',p:'土浦地方卸売市場'},
+ {s:'2027-02-07',n:'SVリーグ つくばユナイテッド',p:'つくばカピオ'},
+ {s:'2027-02-11',e:'2027-03-22',n:'第131回 水戸の梅まつり',p:'偕楽園・弘道館（水戸）'},
+ {s:'2027-02-11',n:'岩崎宏美＆国府弘子 ディナーショー',p:'ホテルグランド東雲（つくば）'},
+ {s:'2027-02-13',n:'つくば体操フェスティバル',p:'つくばカピオ'},
+ {s:'2027-02-16',n:'つくば落語 小痴楽・わん丈 二人会',p:'つくばカピオ'},
+ {s:'2027-02-20',n:'土浦 いかっぺ市',p:'土浦地方卸売市場'},
+ {s:'2027-03-20',n:'土浦 いかっぺ市',p:'土浦地方卸売市場'},
+ {s:'2027-03-22',n:'こどもかがやくフェスin土浦',p:'うらら大屋根広場（土浦）'},
+];
+/* 長い行は文字を小さくして1行に収める */
+function fitLines(sel){requestAnimationFrame(()=>document.querySelectorAll(sel+' .big2,'+sel+' .mid2').forEach(el=>{el.style.fontSize='';let f=parseFloat(getComputedStyle(el).fontSize),n=0;while(el.scrollWidth>el.clientWidth+1&&n++<40){f*=.95;el.style.fontSize=f+'px'}}))}
+function renderLevPage(){const d0=new Date();d0.setHours(0,0,0,0);const T=d0.getTime(),D=s=>new Date(s+'T00:00:00+09:00').getTime(),W='日月火水木金土';
+ const dd=t=>{const x=new Date(t);return `${x.getMonth()+1}/${x.getDate()}(${W[x.getDay()]})`};
+ const L=LEV.map(e=>({...e,a:D(e.s),b:D(e.e||e.s)})).filter(e=>e.b>=T).sort((x,y)=>(x.a<=T?0:1)-(y.a<=T?0:1)||(x.a<=T?x.b-y.b:x.a-y.a));
+ const st=e=>e.a<=T?(e.b===T?'今日まで':e.a===e.b?'今日':'開催中'):((e.a-T)/864e5===1?'明日':`あと${Math.round((e.a-T)/864e5)}日`);
+ const when=e=>e.a===e.b?dd(e.a):e.a<=T?`〜${dd(e.b)}`:`${dd(e.a)}〜`;
+ const up=L.filter(e=>e.a>T),n=up[0],now=L.filter(e=>e.a<=T);
+ $('lev_t').innerHTML=`<div class="pgh"><span>🎪 近くのイベント</span><span>開催中 ${now.length}件</span></div>`+(n?`<div class="mid2">次のイベント：${dd(n.a)}${n.a!==n.b?'〜'+dd(n.b):''}　<b style="color:var(--rain)">${st(n)}</b></div><div class="big2">${esc(n.n)}</div><div class="mid2">📍${esc(n.p)}${n.w?'　'+esc(n.w):''}</div>`:'<div class="mid2">予定はありません</div>');
+ $('lev_b').innerHTML=`<div class="pgc" style="height:100%"><div class="pgh"><span>開催中・このあとの予定</span><span>出典：各主催者・自治体の発表</span></div><ul class="lvl">${L.filter(e=>e!==n).slice(0,12).map(e=>`<li><span>${when(e)}</span><span>${esc(e.n)}<small>${esc(e.p)}</small></span><b class="${e.a<=T?'on':''}">${st(e)}</b></li>`).join('')}</ul></div>`;fitLines('#lev_t')}
 /* --- 今日は何の日（ウィキペディアより） --- */
 var dayData=null;
 async function loadDay(){try{const r=await fetch(DATA+'onthisday.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)throw 0;dayData=await r.json();M.day=true}catch(e){}}
@@ -977,7 +1016,7 @@ function fitEqMap(){const g=document.querySelector('#eq_b .eqm');if(!g)return;if
  requestAnimationFrame(()=>{const hh=g.getBoundingClientRect().height;if(hh>20)g.style.gridTemplateColumns=`${Math.round(hh*JPMAP.W/JPMAP.H)+8}px minmax(0,1fr)`;trimLists()})}
 /* 枠に収まりきらない行は隠す（途中で切れた行を見せない） */
 function trimLists(){requestAnimationFrame(()=>document.querySelectorAll('.slot>.v.pg .nl,.slot>.v.pg .dyl,.slot>.v.pg .eql').forEach(ul=>{const b=ul.getBoundingClientRect().bottom+1;const rr=ul.getBoundingClientRect().right+1;[...ul.children].forEach(li=>{li.style.visibility='';const r=li.getBoundingClientRect();if(r.bottom>b||r.right>rr)li.style.visibility='hidden'});if(ul.classList.contains('eql')){const f=document.getElementById('eq_from'),v=[...ul.children].filter(li=>li.style.visibility!=='hidden');if(f)f.textContent=v.length?(v[v.length-1].dataset.d||'')+'〜':''}}))}
-function renderPg(k){try{({news:renderNewsPage,fxl:renderFxPage,eq:renderEqPage,ev:renderEvPage,day:renderDayPage})[k]();trimLists()}catch(e){console.log('page',k,e)}}
+function renderPg(k){try{({news:renderNewsPage,fxl:renderFxPage,eq:renderEqPage,ev:renderEvPage,day:renderDayPage,lev:renderLevPage})[k]();trimLists()}catch(e){console.log('page',k,e)}}
 function fmtPx(x){const v=x.close;if(x.k==='btc')return (v/1e4).toLocaleString('ja-JP',{maximumFractionDigits:0})+'<small>万円</small>';
  const d=x.k==='us10y'?3:Math.abs(v)>=10000?0:2;return v.toLocaleString('en-US',{minimumFractionDigits:d,maximumFractionDigits:d})+(x.unit==='%'?'<small>%</small>':x.unit==='円'?'<small>円</small>':'')}
 function fmtCh(x){const s=x.change>0?'+':x.change<0?'':'±';const a=x.k==='btc'?(x.change/1e4).toFixed(1)+'万':x.k==='us10y'?x.change.toFixed(3):Math.abs(x.close)>=10000?x.change.toFixed(0):x.change.toFixed(2);
@@ -1040,7 +1079,7 @@ $('set').onclick=()=>{$('iv').value=String(ivSec);$('chOn').value=String(chime.o
  $('meSign').innerHTML=op(SIGNS,ME.sign);$('meBlood').innerHTML=op(BLOODS,ME.blood);$('meEto').innerHTML=op(ETOS,ME.eto);
  $('pgck').innerHTML=Object.entries(PGNAME).map(([k,n])=>`<label><input type="checkbox" value="${k}"${opt.hid.includes(k)?'':' checked'}>${n}</label>`).join('');
  $('smReset').textContent='元に戻す';$('fxReset').textContent='元に戻す';sdlg.showModal()};
-const PGNAME={sum:'経済総合',us:'S&P500',nq:'NASDAQ',jp:'日経225',fxl:'為替',ev:'経済イベント',news:'ニュース',day:'今日は何の日',eq:'地震',fort:'占い'};
+const PGNAME={sum:'経済総合',us:'S&P500',nq:'NASDAQ',jp:'日経225',fxl:'為替',ev:'経済イベント',news:'ニュース',day:'今日は何の日',lev:'近くのイベント',eq:'地震',fort:'占い'};
 document.querySelectorAll('.snd').forEach(sel=>sel.innerHTML='<option value="">鳴らさない</option>'+Object.entries(SOUNDS).map(([k,s])=>`<option value="${k}">${s.name}</option>`).join(''));
 $('chSwap').onclick=()=>{const t=$('chTop').value;$('chTop').value=$('chHalf').value;$('chHalf').value=t};
 function syncCh(){const on=$('chOn').value==='1';$('chFrom').disabled=!on;$('chTo').disabled=!on}
@@ -1119,7 +1158,7 @@ function fitVH(){/* 画面の実際の高さを使う。ホーム画面アプリ
 fitVH();addEventListener('resize',fitVH);addEventListener('orientationchange',()=>{[50,300,800].forEach(t=>setTimeout(fitVH,t))});addEventListener('pageshow',fitVH);document.addEventListener('visibilitychange',()=>setTimeout(()=>{fitVH();if(!document.hidden&&!eqList.length)loadEqHist()},100));if(window.visualViewport)visualViewport.addEventListener('resize',fitVH);
 sideFix();addEventListener('orientationchange',()=>setTimeout(sideFix,50));addEventListener('resize',sideFix);
 /* ===== 自動アップデート（GitHubの更新を5分おきに確認して自動で読み直す） ===== */
-const VER='2026-12-26-1226';
+const VER='2026-12-26-1234';
 async function checkUpdate(){
  try{const t=await (await fetch('./index.html?t='+Date.now(),{cache:'no-store'})).text();
   const m=t.match(/const VER='([^']+)'/);if(m&&m[1]!==VER)location.replace('./?v='+m[1]);}catch(e){}

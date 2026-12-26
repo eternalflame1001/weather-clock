@@ -212,7 +212,7 @@ body[data-pg="day"] .slot>.v.pg-day{opacity:1;pointer-events:auto}
 dialog{border:0;border-radius:16px;background:var(--panel);color:var(--ink);padding:20px;width:min(440px,92vw)}
 dialog::backdrop{background:#0008}
 dialog{max-height:92vh;overflow:auto;margin:auto}
-#sdlg{width:min(780px,94vw)}
+#sdlg{width:min(780px,94vw)}.shd{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:6px}#sok{background:#1a7ae0;color:#fff;border:0;border-radius:10px;padding:8px 22px;font-size:16px;font-weight:700;min-height:44px;cursor:pointer}#sok:active{background:#1462b5}#sok:focus{outline:none}
 .cols{display:grid;grid-template-columns:1fr 1fr;gap:0 22px}
 @media(max-width:600px){.cols{grid-template-columns:1fr}}
 .sl{display:flex;flex-direction:column;gap:4px;margin:0;font-size:13px;color:var(--sub)}
@@ -359,7 +359,7 @@ button:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
 <button class="chb" id="chb" type="button" hidden>🔕 時報を鳴らすには画面をタップ</button>
 
 <dialog id="sdlg">
- <strong>設定</strong>
+ <div class="shd"><strong>設定</strong><button id="sok" type="button">保存</button></div>
  <div class="cols"><div>
  <label for="iv">天気と株価の切替間隔</label>
  <select id="iv"><option value="5">5秒</option><option value="10">10秒</option><option value="15">15秒</option><option value="30">30秒</option><option value="60">1分</option><option value="0">自動で切替しない</option></select>
@@ -382,7 +382,6 @@ button:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
  </div>
  <p class="note">3段目は「時間帯を決めて鳴らす」ときの開始と終了（例：開始 7時・終了 22時なら 7:00〜22:30 に鳴る）。「試し聞き」は00分→30分の順に鳴ります。画面を表示中のときだけ鳴るので、最初に一度「試し聞き」を押してください。</p>
  </div></div>
- <button class="x" id="sok" type="button">保存</button>
 </dialog>
 <dialog id="dlg">
  <button class="tb" id="here" type="button" style="width:100%;margin-bottom:10px">📍 現在地を使う（自動で追従）</button>
@@ -1097,7 +1096,7 @@ function fitVH(){/* 画面の実際の高さを使う。ホーム画面アプリ
 fitVH();addEventListener('resize',fitVH);addEventListener('orientationchange',()=>{[50,300,800].forEach(t=>setTimeout(fitVH,t))});addEventListener('pageshow',fitVH);document.addEventListener('visibilitychange',()=>setTimeout(()=>{fitVH();if(!document.hidden&&!eqList.length)loadEqHist()},100));if(window.visualViewport)visualViewport.addEventListener('resize',fitVH);
 sideFix();addEventListener('orientationchange',()=>setTimeout(sideFix,50));addEventListener('resize',sideFix);
 /* ===== 自動アップデート（GitHubの更新を5分おきに確認して自動で読み直す） ===== */
-const VER='2026-12-26-1149';
+const VER='2026-12-26-1205';
 async function checkUpdate(){
  try{const t=await (await fetch('./index.html?t='+Date.now(),{cache:'no-store'})).text();
   const m=t.match(/const VER='([^']+)'/);if(m&&m[1]!==VER)location.replace('./?v='+m[1]);}catch(e){}

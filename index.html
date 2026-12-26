@@ -206,7 +206,7 @@ body[data-pg="day"] .slot>.v.pg-day{opacity:1;pointer-events:auto}
 .rainst .rt{font-size:17px;font-weight:700;color:var(--rain)}
 #rainIco{flex:none;display:flex;align-items:center}
 .tools{position:fixed;left:calc(var(--sl,max(env(safe-area-inset-left),2vw)) + 52px);top:max(env(safe-area-inset-top),1vh);display:flex;gap:6px;opacity:0;pointer-events:none;transition:opacity .3s}
-.tools.show,.tools:focus-within{opacity:1;pointer-events:auto}
+.tools.show,.tools:focus-within{opacity:1;pointer-events:auto}.tools{z-index:30}.tools button{box-shadow:0 2px 8px rgba(0,0,0,.25)}
 .clock{cursor:pointer}
 .tools button{background:var(--panel);color:var(--ink);border:1px solid var(--line);border-radius:10px;min-width:44px;min-height:44px;font-size:13px;cursor:pointer}
 dialog{border:0;border-radius:16px;background:var(--panel);color:var(--ink);padding:20px;width:min(440px,92vw)}
@@ -548,7 +548,7 @@ function shiftCal(n){calOff=n===0?0:calOff+n;drawCal(new Date());clearTimeout(ca
 /* 印の付いた日付を押すと、休みの理由を流れる文字の先頭に20秒出す */
 var noteT=null;function showNote(t){tickNote=`<span class="nt">📅 ${esc(t)}</span>`;setTick();tickX=8;tickV=0;clearTimeout(noteT);noteT=setTimeout(()=>{tickNote='';setTick()},20000)}
 /* ===== 時計（タップで操作ボタンを表示） ===== */
-let tT=null;document.querySelector('.clock').onclick=()=>{$('tools').classList.add('show');clearTimeout(tT);tT=setTimeout(()=>$('tools').classList.remove('show'),8000)};
+let tT=null;document.querySelector('.clock').onclick=()=>{const t=$('tools'),r=document.querySelector('.clock').getBoundingClientRect();/* メニューは時計のすぐ上（暦・NYの行）に出す */t.style.left=Math.round(r.left)+'px';t.style.top=Math.max(4,Math.round(r.top-4))+'px';t.classList.add('show');clearTimeout(tT);tT=setTimeout(()=>$('tools').classList.remove('show'),8000)};
 function tick(){
  const d=new Date();
  $('hm').textContent=`${d.getHours()}:${String(d.getMinutes()).padStart(2,'0')}`;
@@ -1093,7 +1093,7 @@ function fitVH(){/* 画面の実際の高さを使う。ホーム画面アプリ
 fitVH();addEventListener('resize',fitVH);addEventListener('orientationchange',()=>{[50,300,800].forEach(t=>setTimeout(fitVH,t))});addEventListener('pageshow',fitVH);document.addEventListener('visibilitychange',()=>setTimeout(fitVH,100));if(window.visualViewport)visualViewport.addEventListener('resize',fitVH);
 sideFix();addEventListener('orientationchange',()=>setTimeout(sideFix,50));addEventListener('resize',sideFix);
 /* ===== 自動アップデート（GitHubの更新を5分おきに確認して自動で読み直す） ===== */
-const VER='2026-12-26-1137';
+const VER='2026-12-26-1143';
 async function checkUpdate(){
  try{const t=await (await fetch('./index.html?t='+Date.now(),{cache:'no-store'})).text();
   const m=t.match(/const VER='([^']+)'/);if(m&&m[1]!==VER)location.replace('./?v='+m[1]);}catch(e){}

@@ -1024,6 +1024,15 @@ const LEV=[
  {s:'2027-01-30',n:'天文講演会「2027年最初の“ひので”」',p:'ギャラクシティ（西新井）',la:35.7840,lo:139.7880},
  {s:'2027-02-03',n:'浅草寺 節分会',p:'浅草寺',la:35.7148,lo:139.7967,w:'豆まき12時・14時'},
  {s:'2027-02-03',n:'柴又帝釈天 節分会',p:'柴又帝釈天',la:35.7584,lo:139.8784},
+/* 年末（12/26〜31） */
+ {s:'2026-12-26',e:'2026-12-28',n:'薬研堀不動尊 納めの歳の市',p:'薬研堀不動院（東日本橋）',la:35.6929,lo:139.7853,w:'28日は15時・18時に大護摩'},
+ {s:'2026-12-27',n:'第71回 有馬記念',p:'中山競馬場（船橋）',la:35.7260,lo:139.9610,w:'15時40分発走'},
+ {s:'2026-12-29',e:'2026-12-31',n:'コミックマーケット109',p:'東京ビッグサイト',la:35.6298,lo:139.7943},
+ {s:'2026-12-31',n:'花やしき 年越しカウントダウン',p:'浅草花やしき',la:35.7155,lo:139.7948,w:'19時〜翌2時・有料'},
+ {s:'2026-12-31',n:'増上寺 除夜の鐘',p:'増上寺（芝公園）',la:35.6575,lo:139.7483,w:'21時45分から・鐘撞券は頒布終了'},
+ {s:'2026-12-31',n:"TOKYO NEW YEAR'S EVE '26/27",p:'お台場海浜公園',la:35.6300,lo:139.7760,w:'23時30分から・事前応募制'},
+ {s:'2026-12-31',n:'浅草寺 除夜の鐘',p:'浅草寺 弁天山',la:35.7139,lo:139.7985,w:'0時に撞き始め・境内で聞ける'},
+ {s:'2026-12-31',n:'西新井大師 除夜の鐘',p:'西新井大師',la:35.7826,lo:139.7900,w:'0時から'},
 /* 東京（北千住周辺がメイン） */
  {s:'2026-10-19',e:'2027-02-28',n:'プラネタリウム版「チ。」',p:'ギャラクシティ（西新井）',la:35.7840,lo:139.7880},
  {s:'2027-01-01',e:'2027-01-03',n:'浅草寺 初詣',p:'浅草寺',la:35.7148,lo:139.7967},
@@ -1241,7 +1250,7 @@ function fitVH(){/* 画面の実際の高さを使う。ホーム画面アプリ
 fitVH();addEventListener('resize',fitVH);addEventListener('orientationchange',()=>{[50,300,800].forEach(t=>setTimeout(fitVH,t))});addEventListener('pageshow',fitVH);document.addEventListener('visibilitychange',()=>setTimeout(()=>{fitVH();if(!document.hidden&&!eqList.length)loadEqHist()},100));if(window.visualViewport)visualViewport.addEventListener('resize',fitVH);
 sideFix();addEventListener('orientationchange',()=>setTimeout(sideFix,50));addEventListener('resize',sideFix);
 /* ===== 自動アップデート（GitHubの更新を5分おきに確認して自動で読み直す） ===== */
-const VER='2026-12-26-2229';
+const VER='2026-12-26-2239';
 async function checkUpdate(){
  try{const t=await (await fetch('./index.html?t='+Date.now(),{cache:'no-store'})).text();
   const m=t.match(/const VER='([^']+)'/);if(m&&m[1]!==VER)location.replace('./?v='+m[1]);}catch(e){}

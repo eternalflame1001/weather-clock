@@ -993,6 +993,20 @@ const LEV=[
  {s:'2027-02-16',n:'つくば落語 小痴楽・わん丈 二人会',p:'つくばカピオ',la:36.0825,lo:140.1131},
  {s:'2027-02-20',n:'土浦 いかっぺ市',p:'土浦地方卸売市場',la:36.064,lo:140.189},
  {s:'2027-03-20',n:'土浦 いかっぺ市',p:'土浦地方卸売市場',la:36.064,lo:140.189},
+/* 東京（北千住周辺がメイン） */
+ {s:'2026-10-19',e:'2027-02-28',n:'プラネタリウム版「チ。」',p:'ギャラクシティ（西新井）',la:35.7840,lo:139.7880},
+ {s:'2027-01-01',e:'2027-01-03',n:'浅草寺 初詣',p:'浅草寺',la:35.7148,lo:139.7967},
+ {s:'2027-01-01',e:'2027-01-03',n:'西新井大師 初詣',p:'西新井大師',la:35.7826,lo:139.7900,w:'元日0時から大護摩'},
+ {s:'2027-01-01',e:'2027-01-04',n:'神田明神 初詣',p:'神田明神',la:35.7020,lo:139.7680},
+ {s:'2027-01-01',e:'2027-01-31',n:'博物館に初もうで',p:'東京国立博物館（上野）',la:35.7188,lo:139.7765,w:'月曜休館'},
+ {s:'2027-01-02',n:'新年一般参賀',p:'皇居',la:35.6830,lo:139.7540},
+ {s:'2027-01-02',e:'2027-01-03',n:'箱根駅伝',p:'大手町（スタート・ゴール）',la:35.6860,lo:139.7640},
+ {s:'2027-01-08',e:'2027-04-04',n:'ファイナルファンタジー40周年記念展',p:'東京国立博物館 表慶館',la:35.7188,lo:139.7765},
+ {s:'2027-01-15',e:'2027-01-16',n:'勝専寺（赤門寺）閻魔開き',p:'北千住駅西口 徒歩5分',la:35.7500,lo:139.8020},
+ {s:'2027-01-19',e:'2027-03-14',n:'特別展「源氏物語 王朝のかがやき」',p:'東京国立博物館 平成館',la:35.7188,lo:139.7765},
+ {s:'2027-01-21',n:'西新井大師 初大師',p:'西新井大師',la:35.7826,lo:139.7900},
+ {s:'2027-02-03',n:'西新井大師 節分会',p:'西新井大師',la:35.7826,lo:139.7900,w:'豆まき・だるま供養'},
+ {s:'2027-03-07',n:'東京マラソン2027',p:'都庁前〜東京駅前',la:35.6896,lo:139.6917,w:'沿道は交通規制'},
  {s:'2027-03-22',n:'こどもかがやくフェスin土浦',p:'うらら大屋根広場（土浦）',la:36.079,lo:140.204},
 ];
 /* 長い行は文字を小さくして1行に収める */
@@ -1004,7 +1018,7 @@ function renderLevPage(){const d0=new Date();d0.setHours(0,0,0,0);const T=d0.get
  const st=e=>e.a<=T?(e.b===T?'今日まで':e.a===e.b?'今日':'開催中'):((e.a-T)/864e5===1?'明日':`あと${Math.round((e.a-T)/864e5)}日`);
  const when=e=>e.a===e.b?dd(e.a):e.a<=T?`〜${dd(e.b)}`:`${dd(e.a)}〜`;
  const up=L.filter(e=>e.a>T),n=up[0],now=L.filter(e=>e.a<=T);
- $('lev_t').innerHTML=`<div class="pgh"><span style="overflow:hidden;text-overflow:ellipsis">🎪 ${esc(loc.name||'')}から${rad}km圏のイベント</span><span>開催中 ${now.length}件</span></div>`+(n?`<div class="mid2">次のイベント：${dd(n.a)}${n.a!==n.b?'〜'+dd(n.b):''}　<b style="color:var(--rain)">${st(n)}</b></div><div class="big2">${esc(n.n)}</div><div class="mid2">📍${esc(n.p)}（${Math.round(n.km)}km）${n.w?'　'+esc(n.w):''}</div>`:`<div class="mid2">${now.length?'この先の予定はありません':'この範囲に登録したイベントがありません'}</div><div class="mid2" style="opacity:.7">今は牛久・つくば・土浦周辺のイベントを登録しています。設定で半径を広げられます</div>`);
+ $('lev_t').innerHTML=`<div class="pgh"><span style="overflow:hidden;text-overflow:ellipsis">🎪 ${esc(loc.name||'')} ${rad}km圏</span><span>開催中 ${now.length}件</span></div>`+(n?`<div class="mid2">次のイベント：${dd(n.a)}${n.a!==n.b?'〜'+dd(n.b):''}　<b style="color:var(--rain)">${st(n)}</b></div><div class="big2">${esc(n.n)}</div><div class="mid2">📍${esc(n.p)}（${Math.round(n.km)}km）${n.w?'　'+esc(n.w):''}</div>`:`<div class="mid2">${now.length?'この先の予定はありません':'この範囲に登録したイベントがありません'}</div><div class="mid2" style="opacity:.7">今は牛久・つくば・土浦周辺のイベントを登録しています。設定で半径を広げられます</div>`);
  $('lev_b').innerHTML=`<div class="pgc" style="height:100%"><div class="pgh"><span>開催中・このあとの予定</span><span>出典：各主催者・自治体の発表</span></div><ul class="lvl">${L.filter(e=>e!==n).slice(0,12).map(e=>`<li><span>${when(e)}</span><span>${esc(e.n)}<small>${esc(e.p)} ${Math.round(e.km)}km</small></span><b class="${e.a<=T?'on':''}">${st(e)}</b></li>`).join('')}</ul></div>`;fitLines('#lev_t')}
 /* --- 今日は何の日（ウィキペディアより） --- */
 var dayData=null;
@@ -1160,7 +1174,7 @@ function fitVH(){/* 画面の実際の高さを使う。ホーム画面アプリ
 fitVH();addEventListener('resize',fitVH);addEventListener('orientationchange',()=>{[50,300,800].forEach(t=>setTimeout(fitVH,t))});addEventListener('pageshow',fitVH);document.addEventListener('visibilitychange',()=>setTimeout(()=>{fitVH();if(!document.hidden&&!eqList.length)loadEqHist()},100));if(window.visualViewport)visualViewport.addEventListener('resize',fitVH);
 sideFix();addEventListener('orientationchange',()=>setTimeout(sideFix,50));addEventListener('resize',sideFix);
 /* ===== 自動アップデート（GitHubの更新を5分おきに確認して自動で読み直す） ===== */
-const VER='2026-12-26-1238';
+const VER='2026-12-26-1244';
 async function checkUpdate(){
  try{const t=await (await fetch('./index.html?t='+Date.now(),{cache:'no-store'})).text();
   const m=t.match(/const VER='([^']+)'/);if(m&&m[1]!==VER)location.replace('./?v='+m[1]);}catch(e){}

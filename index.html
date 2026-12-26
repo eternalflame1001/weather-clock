@@ -105,10 +105,10 @@ body[data-pg="lev"] .slot>.v.pg-lev{opacity:1;pointer-events:auto}
 .evl{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:1fr 1fr;grid-auto-rows:1fr;column-gap:2vw;font-size:min(1.6vw,3.4vh);font-weight:700;flex:1;min-height:0}
 .evl li{display:grid;grid-template-columns:6.2em 3.2em 1fr auto;gap:.4em;align-items:center;white-space:nowrap;border-bottom:1px solid color-mix(in srgb,var(--ink) 12%,transparent)}
 .evl b{font-weight:700;color:var(--rain)}.evl i{font-style:normal;opacity:.7;font-size:.9em}
-.dyl{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:.5vh;font-size:min(1.5vw,3.2vh);font-weight:700;line-height:1.3;overflow:hidden;min-height:0}
+.dyl{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:.8vh;font-size:min(2.3vw,4.9vh);font-weight:700;line-height:1.3;overflow:hidden;min-height:0}
 .dyl li{flex-shrink:0;display:grid;grid-template-columns:4.2em 1fr;gap:.6em}.dyl li b{color:var(--rain)}
 .dyl li span{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
-.dyd{font-size:min(1.7vw,3.6vh);font-weight:700;line-height:1.45}
+.dyd{font-size:min(2.3vw,4.8vh);font-weight:700;line-height:1.45}
 .src{font-size:min(1.1vw,2.4vh);opacity:.55;text-align:right;margin-top:auto}
 /* 占い（クラス名は他と重ならないよう f で始める） */
 .ftt{display:grid;grid-template-columns:auto 1fr;grid-template-rows:auto auto auto;gap:.5vh 1.2vw;align-items:center;align-content:center;min-height:0;overflow:hidden}
@@ -299,7 +299,7 @@ button:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
  .pgh{font-size:3.4vw;flex-wrap:wrap;row-gap:0}.nl{font-size:3.6vw}#news_t .nl{font-size:3.8vw}.pgb.news3{grid-template-columns:1fr!important;grid-template-rows:repeat(3,minmax(0,1fr))}
  .fxg{grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:repeat(3,minmax(0,1fr))}.fxc .n{font-size:min(9cqw,2.2vh)}.fxc .p{font-size:min(15cqw,4.6vh)}.fxc .c{font-size:min(8cqw,2.2vh)}
  .eqm{grid-template-columns:minmax(0,1fr)!important;grid-template-rows:minmax(0,45%) minmax(0,1fr)}.eql{column-count:1}.eql{font-size:5.6vw}
- .big2{font-size:8vw}.mid2{font-size:4.8vw}.lvl{grid-template-columns:1fr;font-size:3.6vw}.evl{grid-template-columns:1fr;font-size:3.6vw}.dyl{font-size:3.6vw}.dyd{font-size:3.8vw}.src{font-size:2.6vw}
+ .big2{font-size:8vw}.mid2{font-size:4.8vw}.lvl{grid-template-columns:1fr;font-size:3.6vw}.evl{grid-template-columns:1fr;font-size:3.6vw}.dyl{font-size:5vw}.dyl li span{-webkit-line-clamp:3}.dyd{font-size:5vw}.src{font-size:2.6vw}
  .ftt{padding:2vw 3vw}.ftt .fl{font-size:3.2vw}.ftt .fk{font-size:12vw}.ftt .fme{font-size:4.4vw}.ftt .fmsg{font-size:3.8vw}.ftt .flk{font-size:3.3vw}
  .ftb{grid-template-columns:1fr 1fr;grid-template-rows:1fr auto;gap:2vw}.ftb .rkc:nth-child(3){grid-column:1/3}.ftb h4{font-size:3.4vw}
  .ftb ol{font-size:3.8vw;column-gap:2vw;grid-template-rows:repeat(12,1fr)}.ftb ol.b4{grid-auto-flow:row;grid-template-rows:none;grid-template-columns:repeat(4,1fr);font-size:4vw}
@@ -1158,7 +1158,7 @@ function fitVH(){/* 画面の実際の高さを使う。ホーム画面アプリ
 fitVH();addEventListener('resize',fitVH);addEventListener('orientationchange',()=>{[50,300,800].forEach(t=>setTimeout(fitVH,t))});addEventListener('pageshow',fitVH);document.addEventListener('visibilitychange',()=>setTimeout(()=>{fitVH();if(!document.hidden&&!eqList.length)loadEqHist()},100));if(window.visualViewport)visualViewport.addEventListener('resize',fitVH);
 sideFix();addEventListener('orientationchange',()=>setTimeout(sideFix,50));addEventListener('resize',sideFix);
 /* ===== 自動アップデート（GitHubの更新を5分おきに確認して自動で読み直す） ===== */
-const VER='2026-12-26-1234';
+const VER='2026-12-26-1236';
 async function checkUpdate(){
  try{const t=await (await fetch('./index.html?t='+Date.now(),{cache:'no-store'})).text();
   const m=t.match(/const VER='([^']+)'/);if(m&&m[1]!==VER)location.replace('./?v='+m[1]);}catch(e){}

@@ -612,7 +612,7 @@ function icon(kind,night){
 /* ===== 天気（10分ごと更新） ===== */
 let wxOk=0;
 async function loadWx(){
- $('place').textContent=loc.name;$('chg').classList.toggle('long',loc.name.length>5);
+ setTimeout(levCheck,1500);$('place').textContent=loc.name;$('chg').classList.toggle('long',loc.name.length>5);
  const u='https://api.open-meteo.com/v1/forecast?latitude='+loc.lat+'&longitude='+loc.lon+
   '&current=temperature_2m,relative_humidity_2m,apparent_temperature,weather_code,wind_speed_10m,is_day,precipitation'+
   '&minutely_15=precipitation&forecast_minutely_15=12'+
@@ -973,7 +973,7 @@ function left(t){const ms=t-Date.now();if(ms<0)return '発表済み';const d=Mat
 function renderEvPage(){const now=Date.now(),up=EVT.filter(e=>e.t>now-3*36e5);const n=up[0];
  $('ev_t').innerHTML=`<div class="pgh"><span>📅 次の経済イベント</span></div>`+(n?`<div class="big2">${esc(n.n)}</div><div class="mid2">${md(n.t)} ${n.noon?'昼ごろ':hm(n.t)}　<b style="color:var(--rain)">${left(n.t)}</b></div>`:'<div class="mid2">予定はありません</div>');
  $('ev_b').innerHTML=`<div class="pgc" style="height:100%"><div class="pgh"><span>このあとの予定（日本時間）</span><span>出典：FRB・日本銀行・米労働統計局</span></div><ul class="evl">${up.slice(1,11).map(e=>`<li><span>${md(e.t)}</span><span>${e.noon?'昼ごろ':hm(e.t)}</span><span>${esc(e.n)}</span><b>${left(e.t)}</b></li>`).join('')}</ul></div>`}
-/* --- 近くのイベント（牛久・つくば・土浦周辺。主催者・自治体などの公表日程を手で入れている。2027年3月まで）
+/* --- 近くのイベント（主催者・自治体などの公表日程を入れている。北千住・牛久周辺は毎週、旅先は levCheck の依頼を受けて足す）
    s/e：開始日・終了日（e省略＝1日だけ）、n：名前、p：場所、w：補足（土日のみ など） --- */
 const LEV=[
  {s:'2026-11-30',e:'2027-01-31',n:'土浦ウィンターフェスティバル',p:'土浦駅周辺',la:36.0786,lo:140.206},
@@ -1049,8 +1049,41 @@ function renderLevPage(){const d0=new Date();d0.setHours(0,0,0,0);const T=d0.get
  const st=e=>e.a<=T?(e.b===T?'今日まで':e.a===e.b?'今日':'開催中'):((e.a-T)/864e5===1?'明日':`あと${Math.round((e.a-T)/864e5)}日`);
  const when=e=>e.a===e.b?dd(e.a):e.a<=T?`〜${dd(e.b)}`:`${dd(e.a)}〜`;
  const up=L.filter(e=>e.a>T),n=up[0],now=L.filter(e=>e.a<=T);
- $('lev_t').innerHTML=`<div class="pgh"><span style="overflow:hidden;text-overflow:ellipsis">🎪 ${esc(loc.name||'')} ${rad}km圏</span><span>開催中 ${now.length}件</span></div>`+(n?`<div class="mid2">次のイベント：${dd(n.a)}${n.a!==n.b?'〜'+dd(n.b):''}　<b style="color:var(--rain)">${st(n)}</b></div><div class="big2">${esc(n.n)}</div><div class="mid2">📍${esc(n.p)}（${Math.round(n.km)}km）${n.w?'　'+esc(n.w):''}</div>`:`<div class="mid2">${now.length?'この先の予定はありません':'この範囲に登録したイベントがありません'}</div><div class="mid2" style="opacity:.7">今は牛久・つくば・土浦周辺のイベントを登録しています。設定で半径を広げられます</div>`);
+ $('lev_t').innerHTML=`<div class="pgh"><span style="overflow:hidden;text-overflow:ellipsis">🎪 ${esc(loc.name||'')} ${rad}km圏</span><span>開催中 ${now.length}件</span></div>`+(n?`<div class="mid2">次のイベント：${dd(n.a)}${n.a!==n.b?'〜'+dd(n.b):''}　<b style="color:var(--rain)">${st(n)}</b></div><div class="big2">${esc(n.n)}</div><div class="mid2">📍${esc(n.p)}（${Math.round(n.km)}km）${n.w?'　'+esc(n.w):''}</div>`:(()=>{const q=levPending();return q&&!L.length?`<div class="mid2">${esc(q.city)}のイベントを調べています</div><div class="mid2" style="opacity:.7">1時間ほどで表示されます</div>`:`<div class="mid2">${now.length?'この先の予定はありません':'この範囲に登録したイベントがありません'}</div><div class="mid2" style="opacity:.7">登録がない地域では、市の名前を送ってイベントを調べます。設定で半径を広げられます</div>`})());
  $('lev_b').innerHTML=`<div class="pgc" style="height:100%"><div class="pgh"><span>開催中・このあとの予定</span><span>出典：各主催者・自治体の発表</span></div><ul class="lvl">${L.filter(e=>e!==n).slice(0,12).map(e=>`<li><span>${when(e)}</span><span>${esc(e.n)}<small>${esc(e.p)} ${Math.round(e.km)}km</small></span><b class="${e.a<=T?'on':''}">${st(e)}</b></li>`).join('')}</ul></div>`;fitLines('#lev_t')}
+/* --- 旅先のイベント：天気の地点の近くに登録がなければ、市の名前（と0.1度に丸めた位置）だけを送る。
+   送り先は ntfy.sh（登録不要の公開の伝言板）。GitHub Actions（scripts/levreq.py）が読んで data ブランチの levreq.json に書き、
+   1時間ごとのClaudeの確認がその地域のイベントを調べて LEV に足す。正確な位置は送らない。同じ市は24時間に1回だけ。 --- */
+const LEVQ='https://ntfy.sh/wc-lev-e35f5523d5d5e655';
+function levNear(lat,lon,rad){const d0=new Date();d0.setHours(0,0,0,0);const T=d0.getTime(),R=6371,r=x=>x*Math.PI/180;
+ return LEV.some(e=>{if(new Date((e.e||e.s)+'T00:00:00+09:00').getTime()<T)return false;const dl=r(e.la-lat),dn=r(e.lo-lon),a=Math.sin(dl/2)**2+Math.cos(r(lat))*Math.cos(r(e.la))*Math.sin(dn/2)**2;return 2*R*Math.asin(Math.sqrt(a))<=rad})}
+/* 送ってから3時間以内で、今の地点がその近く（30km以内）なら「調べています」を出す */
+function levPending(){const q=ls.get('wc-levq',null);if(!q||Date.now()-q.t>3*3600e3)return null;return kmFrom(q.lat,q.lon)<=30?q:null}
+var levBusy=false;
+async function levCheck(){
+ if(levBusy||!loc||!isFinite(+loc.lat)||!isFinite(+loc.lon))return;
+ const rad=+opt.rad||20;if(levNear(+loc.lat,+loc.lon,rad))return;
+ const g=Math.round(loc.lat*10)+','+Math.round(loc.lon*10)+','+rad,seen=ls.get('wc-levg',{});/* 同じ場所（約10km四方）は6時間に1回だけ調べる */
+ if(seen.g===g&&Date.now()-seen.t<6*3600e3)return;
+ levBusy=true;
+ try{
+  const j=await fetch(`https://api.bigdatacloud.net/data/reverse-geocode-client?latitude=${loc.lat}&longitude=${loc.lon}&localityLanguage=ja`).then(r=>r.json());
+  ls.set('wc-levg',{g,t:Date.now()});
+  if(!j||j.countryCode!=='JP')return;
+  const adm=((j.localityInfo&&j.localityInfo.administrative)||[]).filter(a=>a&&a.name).sort((a,b)=>(a.order||0)-(b.order||0)).map(a=>String(a.name));
+  const pref=adm.find(n=>/[都道府県]$/.test(n))||String(j.principalSubdivision||'');
+  const city=['市','区','町','村'].map(k=>adm.find(n=>n.endsWith(k)&&!/[都道府県郡]$/.test(n))).find(Boolean)||'';
+  if(!city||!/[都道府県]$/.test(pref))return;
+  const sent=ls.get('wc-levsent',{}),key=pref+city,now=Date.now();
+  for(const k in sent)if(now-sent[k]>24*3600e3)delete sent[k];
+  if(sent[key]){ls.set('wc-levsent',sent);return}
+  const lat=Math.round(loc.lat*10)/10,lon=Math.round(loc.lon*10)/10;
+  const r=await fetch(LEVQ,{method:'POST',body:JSON.stringify({v:1,pref,city,lat,lon,rad})});
+  if(!r.ok)return;
+  sent[key]=now;ls.set('wc-levsent',sent);ls.set('wc-levq',{city,pref,lat,lon,t:now});
+  if(VK[view]==='lev')renderLevPage();
+ }catch(e){}finally{levBusy=false}
+}
 /* --- 今日は何の日（ウィキペディアより） --- */
 var dayData=null;
 async function loadDay(){try{const r=await fetch(DATA+'onthisday.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)throw 0;dayData=await r.json();M.day=true}catch(e){}}
@@ -1137,7 +1170,7 @@ $('chTest').onclick=()=>{const v=+$('chVol').value,a=$('chTop').value,b=$('chHal
 $('fxReset').onclick=()=>{try{localStorage.removeItem('wc-fxord')}catch(e){}renderFxPage();$('fxReset').textContent='戻しました'};
 $('smReset').onclick=()=>{try{localStorage.removeItem('wc-smord')}catch(e){}renderSum();$('smReset').textContent='戻しました'};
 $('sok').onclick=()=>{ivSec=+$('iv').value;ls.set('wc-iv',ivSec);
- opt={smX:+$('smX').value,rain:+$('rainSnd').value,eqs:+$('eqSnd').value,tm:+$('meTm').value,eqMin:+$('eqMin').value,rad:+$('levRad').value,hid:[...document.querySelectorAll('#pgck input')].filter(c=>!c.checked).map(c=>c.value)};ls.set('wc-opt',opt);
+ opt={smX:+$('smX').value,rain:+$('rainSnd').value,eqs:+$('eqSnd').value,tm:+$('meTm').value,eqMin:+$('eqMin').value,rad:+$('levRad').value,hid:[...document.querySelectorAll('#pgck input')].filter(c=>!c.checked).map(c=>c.value)};ls.set('wc-opt',opt);setTimeout(levCheck,500);
  Object.assign(ME,{sign:$('meSign').value,blood:$('meBlood').value,eto:$('meEto').value});ls.set('wc-me',{...ME});
  if(view>0&&opt.hid.includes(VK[view]))setView(0);else if(VK[view]==='fort')renderFort();else if(VK[view]==='eq')renderEqPage();else if(VK[view]==='lev')renderLevPage();
  chime={on:+$('chOn').value,top:$('chTop').value,half:$('chHalf').value,from:+$('chFrom').value,to:+$('chTo').value,vol:+$('chVol').value};ls.set('wc-chime',chime);if(chime.on)audio();drawBell();
@@ -1205,7 +1238,7 @@ function fitVH(){/* 画面の実際の高さを使う。ホーム画面アプリ
 fitVH();addEventListener('resize',fitVH);addEventListener('orientationchange',()=>{[50,300,800].forEach(t=>setTimeout(fitVH,t))});addEventListener('pageshow',fitVH);document.addEventListener('visibilitychange',()=>setTimeout(()=>{fitVH();if(!document.hidden&&!eqList.length)loadEqHist()},100));if(window.visualViewport)visualViewport.addEventListener('resize',fitVH);
 sideFix();addEventListener('orientationchange',()=>setTimeout(sideFix,50));addEventListener('resize',sideFix);
 /* ===== 自動アップデート（GitHubの更新を5分おきに確認して自動で読み直す） ===== */
-const VER='2026-12-26-1247';
+const VER='2026-12-26-1258';
 async function checkUpdate(){
  try{const t=await (await fetch('./index.html?t='+Date.now(),{cache:'no-store'})).text();
   const m=t.match(/const VER='([^']+)'/);if(m&&m[1]!==VER)location.replace('./?v='+m[1]);}catch(e){}

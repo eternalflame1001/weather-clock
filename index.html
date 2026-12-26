@@ -212,7 +212,13 @@ body[data-pg="day"] .slot>.v.pg-day{opacity:1;pointer-events:auto}
 dialog{border:0;border-radius:16px;background:var(--panel);color:var(--ink);padding:20px;width:min(440px,92vw)}
 dialog::backdrop{background:#0008}
 dialog{max-height:92vh;overflow:auto;margin:auto}
-#sdlg{width:min(780px,94vw)}.shd{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:6px}#sok{background:#1a7ae0;color:#fff;border:0;border-radius:10px;padding:8px 22px;font-size:16px;font-weight:700;min-height:44px;cursor:pointer}#sok:active{background:#1462b5}#sok:focus{outline:none}
+#sdlg{width:min(880px,96vw);padding:8px 14px;max-height:96vh}.shd{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 0 2px}.shd strong{font-size:16px}
+.cols3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0 16px}@media(max-width:600px){.cols3{grid-template-columns:1fr}}
+#sdlg h5{font-size:13px;color:var(--acc);margin:2px 0 4px;border-bottom:1px solid var(--line);padding-bottom:2px}#sdlg .mt{margin-top:6px}
+#sdlg .rw{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;gap:8px;margin:3px 0}#sdlg .rw>span,#sdlg .lb{font-size:13px;color:var(--sub);white-space:nowrap}
+#sdlg select{font-size:14px;padding:4px 8px;min-height:32px}#sdlg .tb2,#sdlg .tb{min-height:32px;font-size:13px}#sdlg .g2{gap:6px}#sdlg .note{font-size:11.5px;margin-top:6px;line-height:1.4}
+.pgck{display:grid;grid-template-columns:repeat(3,max-content);gap:0 10px;margin-top:2px}.pgck label{display:flex;align-items:center;gap:4px;margin:0;font-size:12px;color:var(--ink);min-height:26px;white-space:nowrap}.pgck input{width:16px;height:16px;padding:0}
+#sok{background:#1a7ae0;color:#fff;border:0;border-radius:10px;padding:4px 22px;font-size:15px;font-weight:700;min-height:34px;cursor:pointer}#sok:active{background:#1462b5}#sok:focus{outline:none}
 .cols{display:grid;grid-template-columns:1fr 1fr;gap:0 22px}
 @media(max-width:600px){.cols{grid-template-columns:1fr}}
 .sl{display:flex;flex-direction:column;gap:4px;margin:0;font-size:13px;color:var(--sub)}
@@ -360,27 +366,33 @@ button:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
 
 <dialog id="sdlg">
  <div class="shd"><strong>設定</strong><button id="sok" type="button">保存</button></div>
- <div class="cols"><div>
- <label for="iv">天気と株価の切替間隔</label>
- <select id="iv"><option value="5">5秒</option><option value="10">10秒</option><option value="15">15秒</option><option value="30">30秒</option><option value="60">1分</option><option value="0">自動で切替しない</option></select>
- <label style="margin-top:10px">経済総合の並び</label>
- <button class="tb2" id="smReset" type="button">元の並びに戻す</button>
- <label style="margin-top:10px">為替の並び</label>
- <button class="tb2" id="fxReset" type="button">元の並びに戻す</button>
- <p class="note">経済総合と為替のページで札を長押しして、入れ替えたい場所まで指を動かして離すと入れ替わります。為替は1番目の札が上の大きな枠になります。</p>
+ <div class="cols3"><div>
+ <h5>表示</h5>
+ <div class="rw"><span>切替間隔</span><select id="iv"><option value="5">5秒</option><option value="10">10秒</option><option value="15">15秒</option><option value="30">30秒</option><option value="60">1分</option><option value="0">自動で切替しない</option></select></div>
+ <div class="rw"><span>経済総合</span><select id="smX"><option value="2">他の2倍の時間</option><option value="1">他と同じ時間</option></select></div>
+ <div class="rw"><span>経済総合の並び</span><button class="tb2" id="smReset" type="button">元に戻す</button></div>
+ <div class="rw"><span>為替の並び</span><button class="tb2" id="fxReset" type="button">元に戻す</button></div>
+ <span class="lb">表示するページ</span>
+ <div class="pgck" id="pgck"></div>
  </div><div>
- <label>時報</label>
- <div class="g2">
-  <select id="chOn" aria-label="時報"><option value="0">鳴らさない</option><option value="2">24時間鳴らす</option><option value="1">時間帯を決めて鳴らす</option></select>
-  <select id="chVol" aria-label="音量"><option value="0.06">音量 小</option><option value="0.15">音量 中</option><option value="0.3">音量 大</option></select>
-  <label class="sl">00分の音<select id="chTop" class="snd"></select></label>
-  <label class="sl">30分の音<select id="chHalf" class="snd"></select></label>
-  <select id="chFrom" aria-label="開始"><option value="0">開始 0時</option><option value="1">開始 1時</option><option value="2">開始 2時</option><option value="3">開始 3時</option><option value="4">開始 4時</option><option value="5">開始 5時</option><option value="6">開始 6時</option><option value="7">開始 7時</option><option value="8">開始 8時</option><option value="9">開始 9時</option><option value="10">開始 10時</option><option value="11">開始 11時</option><option value="12">開始 12時</option><option value="13">開始 13時</option><option value="14">開始 14時</option><option value="15">開始 15時</option><option value="16">開始 16時</option><option value="17">開始 17時</option><option value="18">開始 18時</option><option value="19">開始 19時</option><option value="20">開始 20時</option><option value="21">開始 21時</option><option value="22">開始 22時</option><option value="23">開始 23時</option></select>
-  <select id="chTo" aria-label="終了"><option value="0">終了 0時</option><option value="1">終了 1時</option><option value="2">終了 2時</option><option value="3">終了 3時</option><option value="4">終了 4時</option><option value="5">終了 5時</option><option value="6">終了 6時</option><option value="7">終了 7時</option><option value="8">終了 8時</option><option value="9">終了 9時</option><option value="10">終了 10時</option><option value="11">終了 11時</option><option value="12">終了 12時</option><option value="13">終了 13時</option><option value="14">終了 14時</option><option value="15">終了 15時</option><option value="16">終了 16時</option><option value="17">終了 17時</option><option value="18">終了 18時</option><option value="19">終了 19時</option><option value="20">終了 20時</option><option value="21">終了 21時</option><option value="22">終了 22時</option><option value="23">終了 23時</option></select>
-  <button class="tb2" id="chSwap" type="button">⇄ 00分と30分を入れ替え</button>
-  <button class="tb" id="chTest" type="button">試し聞き</button>
- </div>
- <p class="note">3段目は「時間帯を決めて鳴らす」ときの開始と終了（例：開始 7時・終了 22時なら 7:00〜22:30 に鳴る）。「試し聞き」は00分→30分の順に鳴ります。画面を表示中のときだけ鳴るので、最初に一度「試し聞き」を押してください。</p>
+ <h5>時報・音</h5>
+ <div class="rw"><span>時報</span><select id="chOn" aria-label="時報"><option value="0">鳴らさない</option><option value="2">24時間鳴らす</option><option value="1">時間帯を決めて鳴らす</option></select></div>
+ <div class="rw"><span>音量</span><select id="chVol" aria-label="音量"><option value="0.06">音量 小</option><option value="0.15">音量 中</option><option value="0.3">音量 大</option></select></div>
+ <div class="rw"><span>00分</span><select id="chTop" class="snd"></select></div>
+ <div class="rw"><span>30分</span><select id="chHalf" class="snd"></select></div>
+ <div class="rw"><span>時間帯</span><div class="g2"><select id="chFrom" aria-label="開始"><option value="0">開始 0時</option><option value="1">開始 1時</option><option value="2">開始 2時</option><option value="3">開始 3時</option><option value="4">開始 4時</option><option value="5">開始 5時</option><option value="6">開始 6時</option><option value="7">開始 7時</option><option value="8">開始 8時</option><option value="9">開始 9時</option><option value="10">開始 10時</option><option value="11">開始 11時</option><option value="12">開始 12時</option><option value="13">開始 13時</option><option value="14">開始 14時</option><option value="15">開始 15時</option><option value="16">開始 16時</option><option value="17">開始 17時</option><option value="18">開始 18時</option><option value="19">開始 19時</option><option value="20">開始 20時</option><option value="21">開始 21時</option><option value="22">開始 22時</option><option value="23">開始 23時</option></select><select id="chTo" aria-label="終了"><option value="0">終了 0時</option><option value="1">終了 1時</option><option value="2">終了 2時</option><option value="3">終了 3時</option><option value="4">終了 4時</option><option value="5">終了 5時</option><option value="6">終了 6時</option><option value="7">終了 7時</option><option value="8">終了 8時</option><option value="9">終了 9時</option><option value="10">終了 10時</option><option value="11">終了 11時</option><option value="12">終了 12時</option><option value="13">終了 13時</option><option value="14">終了 14時</option><option value="15">終了 15時</option><option value="16">終了 16時</option><option value="17">終了 17時</option><option value="18">終了 18時</option><option value="19">終了 19時</option><option value="20">終了 20時</option><option value="21">終了 21時</option><option value="22">終了 22時</option><option value="23">終了 23時</option></select></div></div>
+ <div class="g2 mt"><button class="tb2" id="chSwap" type="button">⇄ 00分と30分</button><button class="tb" id="chTest" type="button">試し聞き</button></div>
+ <div class="rw mt"><span>雨の知らせ音</span><select id="rainSnd"><option value="1">鳴らす</option><option value="0">鳴らさない</option></select></div>
+ <div class="rw"><span>地震の知らせ音</span><select id="eqSnd"><option value="1">鳴らす</option><option value="0">鳴らさない</option></select></div>
+ </div><div>
+ <h5>占い</h5>
+ <div class="rw"><span>星座</span><select id="meSign"></select></div>
+ <div class="rw"><span>血液型</span><select id="meBlood"></select></div>
+ <div class="rw"><span>干支</span><select id="meEto"></select></div>
+ <div class="rw"><span>21時以降</span><select id="meTm"><option value="1">明日の占い</option><option value="0">今日のまま</option></select></div>
+ <h5 class="mt">地震</h5>
+ <div class="rw"><span>履歴に出す</span><select id="eqMin"><option value="30">震度3以上</option><option value="40">震度4以上</option><option value="45">震度5弱以上</option></select></div>
+ <p class="note">札の並べ替えは、経済総合・為替のページで札を長押しして動かします。時報は画面を表示中だけ鳴るので、最初に一度「試し聞き」を押してください。</p>
  </div></div>
 </dialog>
 <dialog id="dlg">
@@ -408,6 +420,8 @@ const st={wx:'',mk:''};
 const showStatus=()=>{const t=[st.wx,st.mk].filter(s=>s&&s.includes('できません')).join('　｜　');$('status').textContent=t;$('status').style.display=t?'block':'none'};
 
 /* ===== 時報 ===== */
+/* 設定（既定値は今までどおり）：経済総合の表示時間の倍率・雨と地震の知らせ音・21時以降の占い・地震の履歴の最小震度・隠すページ */
+let opt=Object.assign({smX:2,rain:1,eqs:1,tm:1,eqMin:30,hid:[]},ls.get('wc-opt',{}));
 let chime=Object.assign({on:2,top:'s',half:'g',from:7,to:22,vol:0.15},ls.get('wc-chime',{})),actx=null,lastChime='';
 /* 時報の音量の既定は「中」。以前の設定も一度だけ「中」にそろえる */if(!ls.get('wc-vol15',false)){chime.vol=0.15;ls.set('wc-chime',chime);ls.set('wc-vol15',true)}
 /* 既定を「オン・0時〜23時」に変更。以前の設定からも一度だけこの設定に切り替える（音の種類と音量はそのまま） */
@@ -485,7 +499,7 @@ function checkRain(j){
  tickRain=st==='now'?`<span class="r">☔ 雨が降っています${msg?'　'+esc(msg):''}</span>`:st==='soon'?`<span class="r">🌂 ${esc(msg.replace(/^(\d+)分後に/,'あと$1分で'))}</span>`:'1時間以内に雨の心配はありません';try{setTick()}catch(e){}
  $('rainIco').innerHTML=st==='now'?`<span class="ri" title="雨が降っています">☔</span>`:st==='soon'?`<span class="ri">🌂</span>`:(()=>{const c=j.current||{},[k,lb]=codeInfo(c.weather_code);return `<svg class="ri sv" viewBox="0 0 64 64"><title>${esc(lb)}（1時間以内に雨の心配はありません）</title>${icon(k,!c.is_day)}</svg>`})();
  /* 降り出しそう・降り始めたら一度だけ音で知らせる（2時間に1回まで） */
- if(st&&!rainState&&now-lastRainBeep>2*3600e3){rainBeep();lastRainBeep=now;ls.set('wc-rainbeep',now)}
+ if(st&&!rainState&&now-lastRainBeep>2*3600e3){if(opt.rain)rainBeep();lastRainBeep=now;ls.set('wc-rainbeep',now)}
  rainState=st;
 }
 /* ===== 月のカレンダー ===== */
@@ -750,7 +764,7 @@ async function loadQuake(){try{const r=await fetch('https://api.p2pquake.net/v2/
   parts.push(`<span class="qk">⚠️ 地震 ${d.getHours()}:${String(d.getMinutes()).padStart(2,'0')} ${esc(hy.name||'震源調査中')} 最大震度${SCALE[e.maxScale]||'?'}${mag}${dep}　${esc(TSU[e.domesticTsunami]||'')}</span>`);key+='Q'+e.time}
  const prev=tickQuake;tickQuake=parts.join('　　');
  if(tickQuake&&tickQuake!==prev){tickX=null;/* 先頭から見えるように流し直す */}
- if(key&&ls.get('wc-quakebeep','')!==key){ls.set('wc-quakebeep',key);if(prev!==''||parts.length)try{quakeBeep()}catch(e){}}
+ if(key&&ls.get('wc-quakebeep','')!==key){ls.set('wc-quakebeep',key);if(prev!==''||parts.length)try{if(opt.eqs)quakeBeep()}catch(e){}}
  setTick()}catch(e){}}
 function usOpen(){const p=new Intl.DateTimeFormat('en-US',{timeZone:'America/New_York',weekday:'short',hour:'numeric',minute:'numeric',hour12:false}).formatToParts(new Date()),g=t=>p.find(x=>x.type===t).value;
  const m=(+g('hour')%24)*60+ +g('minute');return !/Sat|Sun/.test(g('weekday'))&&m>=570&&m<=970}
@@ -866,7 +880,7 @@ let view=0,swT=null;
 const VK=[null,'sum','us','nq','jp','fxl','ev','news','day','eq','fort'];/* 天気→経済総合→S&P500→NASDAQ→NIKKEI→為替→経済イベント→ニュース→今日は何の日→地震→占い *//* 天気の次に経済総合 */
 
 /* ===== 占い（星座・血液型・干支・おみくじ）。日付から決めるお楽しみの占い。同じ日は何度見ても同じ結果 ===== */
-const ME={sign:'てんびん座',blood:'O型',eto:'卯年'};
+const ME=Object.assign({sign:'てんびん座',blood:'O型',eto:'卯年'},ls.get('wc-me',{}));
 const SIGNS=['おひつじ座','おうし座','ふたご座','かに座','しし座','おとめ座','てんびん座','さそり座','いて座','やぎ座','みずがめ座','うお座'];
 const BLOODS=['A型','B型','O型','AB型'];
 const ETOS=['子年','丑年','寅年','卯年','辰年','巳年','午年','未年','申年','酉年','戌年','亥年'];
@@ -884,7 +898,7 @@ function seedRng(s){let h=1779033703^s.length;for(let i=0;i<s.length;i++){h=Math
 function rankOf(list,key){const r=seedRng(key),a=list.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(r()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
 const stars=(rk,n)=>{const s=Math.max(1,Math.min(5,Math.round(5-(rk-1)*4/(n-1))));return '★'.repeat(s)+'☆'.repeat(5-s)};
 var ftDay='';
-function renderFort(){const now=new Date(),tm=now.getHours()>=21,d=new Date(now.getFullYear(),now.getMonth(),now.getDate()+(tm?1:0)),day=`${d.getFullYear()}-${d.getMonth()+1}-${d.getDate()}`,W=tm?'明日':'今日';/* 夜9時からは明日の占い */
+function renderFort(){const now=new Date(),tm=opt.tm&&now.getHours()>=21,d=new Date(now.getFullYear(),now.getMonth(),now.getDate()+(tm?1:0)),day=`${d.getFullYear()}-${d.getMonth()+1}-${d.getDate()}`,W=tm?'明日':'今日';/* 夜9時からは明日の占い */
  if(ftDay===day&&$('ftTop').innerHTML)return;ftDay=day;
  const S=rankOf(SIGNS,day+'sign'),B=rankOf(BLOODS,day+'blood'),E=rankOf(ETOS,day+'eto'),r=seedRng(day+'omikuji'),x=r();
  const omk=x<.15?'大吉':x<.35?'中吉':x<.55?'小吉':x<.75?'吉':x<.9?'末吉':'凶';
@@ -931,9 +945,9 @@ async function loadEqHist(){/* GitHubで集めた軽いデータ（震度3以上
  L=L.filter(q=>q.sc>=30&&q.t>0).sort((a,b)=>b.t-a.t);
  if(L.length)eqList=L;else setTimeout(loadEqHist,60*1000);/* 取れなかった時は1分後にもう一度 */
  if(document.body.dataset.pg==='eq')renderEqPage()}
-function renderEqPage(){const L=eqList,sc=s=>SCALE[s]||'-',cls=s=>s>=50?'sc5':s>=40?'sc4':s>=30?'sc3':'';
+function renderEqPage(){const L=eqList.filter(e=>e.sc>=opt.eqMin),mnT=({30:'震度3以上',40:'震度4以上',45:'震度5弱以上'})[opt.eqMin]||'震度3以上',sc=s=>SCALE[s]||'-',cls=s=>s>=50?'sc5':s>=40?'sc4':s>=30?'sc3':'';
  const big=L.reduce((a,b)=>!a||b.sc>a.sc?b:a,null),last=L[0];
- $('eq_t').innerHTML=`<div class="pgh"><span>🌏 地震の履歴（震度3以上）</span><span id="eq_from"></span></div>`+(last?`<div class="mid2">最新：${md(last.t)} ${hm(last.t)}</div><div class="big2 ${cls(last.sc)}">${esc(last.h.name||'震源調査中')} 震度${sc(last.sc)}</div>`+(big&&big!==last?`<div class="mid2">表示中で最大：${md(big.t)} ${esc(big.h.name||'')} <span class="${cls(big.sc)}">震度${sc(big.sc)}</span>${big.h.magnitude>0?' M'+big.h.magnitude:''}</div>`:''):`<div class="mid2">震度3以上の地震の情報がありません</div>`);
+ $('eq_t').innerHTML=`<div class="pgh"><span>🌏 地震の履歴（${mnT}）</span><span id="eq_from"></span></div>`+(last?`<div class="mid2">最新：${md(last.t)} ${hm(last.t)}</div><div class="big2 ${cls(last.sc)}">${esc(last.h.name||'震源調査中')} 震度${sc(last.sc)}</div>`+(big&&big!==last?`<div class="mid2">表示中で最大：${md(big.t)} ${esc(big.h.name||'')} <span class="${cls(big.sc)}">震度${sc(big.sc)}</span>${big.h.magnitude>0?' M'+big.h.magnitude:''}</div>`:''):`<div class="mid2">${mnT}の地震の情報がありません</div>`);
  const X=lo=>(lo-JPMAP.lo0)/(JPMAP.lo1-JPMAP.lo0)*JPMAP.W,Y=la=>(JPMAP.la1-la)/(JPMAP.la1-JPMAP.la0)*JPMAP.H;
  const dots=L.filter(e=>e.h.latitude>JPMAP.la0&&e.h.latitude<JPMAP.la1&&e.h.longitude>JPMAP.lo0&&e.h.longitude<JPMAP.lo1).slice().reverse().map(e=>{const r=3+Math.max(0,(e.sc-10))/10*2,c=e.sc>=50?'#e5484d':e.sc>=40?'#f97316':e.sc>=30?'#e0a400':'#3b82f6';return `<circle cx="${X(e.h.longitude).toFixed(1)}" cy="${Y(e.h.latitude).toFixed(1)}" r="${r.toFixed(1)}" fill="${c}" fill-opacity=".75" stroke="#fff" stroke-width=".6"/>`}).join('');
  const map=`<svg viewBox="0 0 ${JPMAP.W} ${JPMAP.H}" style="overflow:hidden"><path d="${JPMAP.d}" fill="currentColor" fill-opacity=".18" stroke="currentColor" stroke-opacity=".45" stroke-width=".6"/>${dots}</svg>`;
@@ -989,7 +1003,7 @@ function renderSum(){const S=M.sum;if(!S)return;const it=S.items||[],by=k=>it.fi
  document.addEventListener('pointerup',end);document.addEventListener('pointercancel',end);
  document.addEventListener('contextmenu',e=>{if(card(e.target))e.preventDefault()});
 })();
-function views(){const a=[0];VK.forEach((k,i)=>{if(k&&M[k])a.push(i)});return a}
+function views(){const a=[0];VK.forEach((k,i)=>{if(k&&M[k]&&!opt.hid.includes(k))a.push(i)});return a}
 function setView(v){view=v;const sm=VK[v]==='sum',ft=VK[v]==='fort',pg=PGS.includes(VK[v]);document.body.classList.toggle('sm',sm);document.body.classList.toggle('ft',ft);document.body.classList.toggle('pg',pg);document.body.dataset.pg=pg?VK[v]:'';document.body.classList.toggle('mk',v>0&&!sm&&!ft&&!pg);if(sm)renderSum();else if(ft)renderFort();else if(pg)renderPg(VK[v]);else if(v>0){cur=VK[v];renderMk();fxI=(fxI+1)%FXP.length;renderFxCur()}
  kyI++;try{wclk(new Date())}catch(e){}
  $('dots').innerHTML=views().map(x=>`<i class="${x===v?'on':''}"></i>`).join('');if(v>0&&!sm&&!ft&&!pg)requestAnimationFrame(drawChart)}
@@ -1013,14 +1027,20 @@ function prevView(){const a=views();slideTo(a[(a.indexOf(view)-1+a.length)%a.len
    dx<0?nextView():prevView();startSwap()});
   s.addEventListener('pointercancel',()=>{on=false});});})();
 /* 経済総合だけ2倍の時間表示する */
-function startSwap(){clearInterval(swT);clearTimeout(swT);if(ivSec>0)swT=setTimeout(()=>{nextView();startSwap()},ivSec*1000*(VK[view]==='sum'?2:1))}
+function startSwap(){clearInterval(swT);clearTimeout(swT);if(ivSec>0)swT=setTimeout(()=>{nextView();startSwap()},ivSec*1000*(VK[view]==='sum'?(+opt.smX||1):1))}
 setView(0);
 $('sw').onclick=()=>{nextView();startSwap()};
 startSwap();
 
 /* ===== 設定 ===== */
 const sdlg=$('sdlg');
-$('set').onclick=()=>{$('iv').value=String(ivSec);$('chOn').value=String(chime.on);syncCh();$('chTop').value=chime.top;$('chHalf').value=chime.half;$('chFrom').value=String(chime.from);$('chTo').value=String(chime.to);$('chVol').value=String(chime.vol);sdlg.showModal()};
+$('set').onclick=()=>{$('iv').value=String(ivSec);$('chOn').value=String(chime.on);syncCh();$('chTop').value=chime.top;$('chHalf').value=chime.half;$('chFrom').value=String(chime.from);$('chTo').value=String(chime.to);$('chVol').value=String(chime.vol);
+ $('smX').value=String(opt.smX);$('rainSnd').value=String(+opt.rain);$('eqSnd').value=String(+opt.eqs);$('meTm').value=String(+opt.tm);$('eqMin').value=String(opt.eqMin);
+ const op=(a,v,f)=>a.map(x=>`<option${x===v?' selected':''}>${x}</option>`).join('');
+ $('meSign').innerHTML=op(SIGNS,ME.sign);$('meBlood').innerHTML=op(BLOODS,ME.blood);$('meEto').innerHTML=op(ETOS,ME.eto);
+ $('pgck').innerHTML=Object.entries(PGNAME).map(([k,n])=>`<label><input type="checkbox" value="${k}"${opt.hid.includes(k)?'':' checked'}>${n}</label>`).join('');
+ $('smReset').textContent='元に戻す';$('fxReset').textContent='元に戻す';sdlg.showModal()};
+const PGNAME={sum:'経済総合',us:'S&P500',nq:'NASDAQ',jp:'日経225',fxl:'為替',ev:'経済イベント',news:'ニュース',day:'今日は何の日',eq:'地震',fort:'占い'};
 document.querySelectorAll('.snd').forEach(sel=>sel.innerHTML='<option value="">鳴らさない</option>'+Object.entries(SOUNDS).map(([k,s])=>`<option value="${k}">${s.name}</option>`).join(''));
 $('chSwap').onclick=()=>{const t=$('chTop').value;$('chTop').value=$('chHalf').value;$('chHalf').value=t};
 function syncCh(){const on=$('chOn').value==='1';$('chFrom').disabled=!on;$('chTo').disabled=!on}
@@ -1028,9 +1048,12 @@ function syncCh(){const on=$('chOn').value==='1';$('chFrom').disabled=!on;$('chT
 $('chOn').onchange=()=>{if($('chOn').value==='1'){$('chFrom').value='7';$('chTo').value='22'}syncCh()};
 $('chTest').onclick=()=>{const v=+$('chVol').value,a=$('chTop').value,b=$('chHalf').value,la=(SOUNDS[a]||{}).lead||0,lb=(SOUNDS[b]||{}).lead||0;
  if(a)playChime(a,v,la+.2);if(b)playChime(b,v,(a?la+.2+2.2:0)+lb+.2)};
-$('fxReset').onclick=()=>{try{localStorage.removeItem('wc-fxord')}catch(e){}renderFxPage();$('fxReset').textContent='元の並びに戻しました'};
-$('smReset').onclick=()=>{try{localStorage.removeItem('wc-smord')}catch(e){}renderSum();$('smReset').textContent='元の並びに戻しました'};
+$('fxReset').onclick=()=>{try{localStorage.removeItem('wc-fxord')}catch(e){}renderFxPage();$('fxReset').textContent='戻しました'};
+$('smReset').onclick=()=>{try{localStorage.removeItem('wc-smord')}catch(e){}renderSum();$('smReset').textContent='戻しました'};
 $('sok').onclick=()=>{ivSec=+$('iv').value;ls.set('wc-iv',ivSec);
+ opt={smX:+$('smX').value,rain:+$('rainSnd').value,eqs:+$('eqSnd').value,tm:+$('meTm').value,eqMin:+$('eqMin').value,hid:[...document.querySelectorAll('#pgck input')].filter(c=>!c.checked).map(c=>c.value)};ls.set('wc-opt',opt);
+ Object.assign(ME,{sign:$('meSign').value,blood:$('meBlood').value,eto:$('meEto').value});ls.set('wc-me',{...ME});
+ if(view>0&&opt.hid.includes(VK[view]))setView(0);else if(VK[view]==='fort')renderFort();else if(VK[view]==='eq')renderEqPage();
  chime={on:+$('chOn').value,top:$('chTop').value,half:$('chHalf').value,from:+$('chFrom').value,to:+$('chTo').value,vol:+$('chVol').value};ls.set('wc-chime',chime);if(chime.on)audio();drawBell();
  sdlg.close();startSwap();if(apiKey)loadFx();};
 
@@ -1096,7 +1119,7 @@ function fitVH(){/* 画面の実際の高さを使う。ホーム画面アプリ
 fitVH();addEventListener('resize',fitVH);addEventListener('orientationchange',()=>{[50,300,800].forEach(t=>setTimeout(fitVH,t))});addEventListener('pageshow',fitVH);document.addEventListener('visibilitychange',()=>setTimeout(()=>{fitVH();if(!document.hidden&&!eqList.length)loadEqHist()},100));if(window.visualViewport)visualViewport.addEventListener('resize',fitVH);
 sideFix();addEventListener('orientationchange',()=>setTimeout(sideFix,50));addEventListener('resize',sideFix);
 /* ===== 自動アップデート（GitHubの更新を5分おきに確認して自動で読み直す） ===== */
-const VER='2026-12-26-1205';
+const VER='2026-12-26-1216';
 async function checkUpdate(){
  try{const t=await (await fetch('./index.html?t='+Date.now(),{cache:'no-store'})).text();
   const m=t.match(/const VER='([^']+)'/);if(m&&m[1]!==VER)location.replace('./?v='+m[1]);}catch(e){}

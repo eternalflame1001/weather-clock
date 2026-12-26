@@ -220,7 +220,7 @@ dialog{max-height:92vh;overflow:auto;margin:auto}
 #sdlg{width:min(880px,96vw);padding:8px 14px;max-height:96vh}.shd{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 0 2px}.shd strong{font-size:16px}
 .cols3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0 16px}@media(max-width:600px){.cols3{grid-template-columns:1fr}}
 #sdlg h5{font-size:13px;color:var(--acc);margin:2px 0 4px;border-bottom:1px solid var(--line);padding-bottom:2px}#sdlg .mt{margin-top:6px}
-#sdlg .rw{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;gap:8px;margin:3px 0}#sdlg .rw>span,#sdlg .lb{font-size:13px;color:var(--sub);white-space:nowrap}
+#sdlg .rw[hidden]{display:none}#sdlg .rw{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;gap:8px;margin:3px 0}#sdlg .rw>span,#sdlg .lb{font-size:13px;color:var(--sub);white-space:nowrap}
 #sdlg select{font-size:14px;padding:4px 8px;min-height:32px}#sdlg .tb2,#sdlg .tb{min-height:32px;font-size:13px}#sdlg .g2{gap:6px}#sdlg .note{font-size:11.5px;margin-top:6px;line-height:1.4}
 .pgck{display:grid;grid-template-columns:repeat(3,max-content);gap:0 10px;margin-top:2px}.pgck label{display:flex;align-items:center;gap:4px;margin:0;font-size:12px;color:var(--ink);min-height:26px;white-space:nowrap}.pgck input{width:16px;height:16px;padding:0}
 #sok{background:#1a7ae0;color:#fff;border:0;border-radius:10px;padding:4px 22px;font-size:15px;font-weight:700;min-height:34px;cursor:pointer}#sok:active{background:#1462b5}#sok:focus{outline:none}
@@ -388,7 +388,7 @@ button:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
  <div class="rw"><span>音量</span><select id="chVol" aria-label="音量"><option value="0.06">音量 小</option><option value="0.15">音量 中</option><option value="0.3">音量 大</option></select></div>
  <div class="rw"><span>00分</span><select id="chTop" class="snd"></select></div>
  <div class="rw"><span>30分</span><select id="chHalf" class="snd"></select></div>
- <div class="rw"><span>時間帯</span><div class="g2"><select id="chFrom" aria-label="開始"><option value="0">開始 0時</option><option value="1">開始 1時</option><option value="2">開始 2時</option><option value="3">開始 3時</option><option value="4">開始 4時</option><option value="5">開始 5時</option><option value="6">開始 6時</option><option value="7">開始 7時</option><option value="8">開始 8時</option><option value="9">開始 9時</option><option value="10">開始 10時</option><option value="11">開始 11時</option><option value="12">開始 12時</option><option value="13">開始 13時</option><option value="14">開始 14時</option><option value="15">開始 15時</option><option value="16">開始 16時</option><option value="17">開始 17時</option><option value="18">開始 18時</option><option value="19">開始 19時</option><option value="20">開始 20時</option><option value="21">開始 21時</option><option value="22">開始 22時</option><option value="23">開始 23時</option></select><select id="chTo" aria-label="終了"><option value="0">終了 0時</option><option value="1">終了 1時</option><option value="2">終了 2時</option><option value="3">終了 3時</option><option value="4">終了 4時</option><option value="5">終了 5時</option><option value="6">終了 6時</option><option value="7">終了 7時</option><option value="8">終了 8時</option><option value="9">終了 9時</option><option value="10">終了 10時</option><option value="11">終了 11時</option><option value="12">終了 12時</option><option value="13">終了 13時</option><option value="14">終了 14時</option><option value="15">終了 15時</option><option value="16">終了 16時</option><option value="17">終了 17時</option><option value="18">終了 18時</option><option value="19">終了 19時</option><option value="20">終了 20時</option><option value="21">終了 21時</option><option value="22">終了 22時</option><option value="23">終了 23時</option></select></div></div>
+ <div class="rw" id="chRange"><span>時間帯</span><div class="g2"><select id="chFrom" aria-label="開始"><option value="0">開始 0時</option><option value="1">開始 1時</option><option value="2">開始 2時</option><option value="3">開始 3時</option><option value="4">開始 4時</option><option value="5">開始 5時</option><option value="6">開始 6時</option><option value="7">開始 7時</option><option value="8">開始 8時</option><option value="9">開始 9時</option><option value="10">開始 10時</option><option value="11">開始 11時</option><option value="12">開始 12時</option><option value="13">開始 13時</option><option value="14">開始 14時</option><option value="15">開始 15時</option><option value="16">開始 16時</option><option value="17">開始 17時</option><option value="18">開始 18時</option><option value="19">開始 19時</option><option value="20">開始 20時</option><option value="21">開始 21時</option><option value="22">開始 22時</option><option value="23">開始 23時</option></select><select id="chTo" aria-label="終了"><option value="0">終了 0時</option><option value="1">終了 1時</option><option value="2">終了 2時</option><option value="3">終了 3時</option><option value="4">終了 4時</option><option value="5">終了 5時</option><option value="6">終了 6時</option><option value="7">終了 7時</option><option value="8">終了 8時</option><option value="9">終了 9時</option><option value="10">終了 10時</option><option value="11">終了 11時</option><option value="12">終了 12時</option><option value="13">終了 13時</option><option value="14">終了 14時</option><option value="15">終了 15時</option><option value="16">終了 16時</option><option value="17">終了 17時</option><option value="18">終了 18時</option><option value="19">終了 19時</option><option value="20">終了 20時</option><option value="21">終了 21時</option><option value="22">終了 22時</option><option value="23">終了 23時</option></select></div></div>
  <div class="g2 mt"><button class="tb2" id="chSwap" type="button">⇄ 00分と30分</button><button class="tb" id="chTest" type="button">試し聞き</button></div>
  <div class="rw mt"><span>雨の知らせ音</span><select id="rainSnd"><option value="1">鳴らす</option><option value="0">鳴らさない</option></select></div>
  <div class="rw"><span>地震の知らせ音</span><select id="eqSnd"><option value="1">鳴らす</option><option value="0">鳴らさない</option></select></div>
@@ -1153,7 +1153,7 @@ startSwap();
 
 /* ===== 設定 ===== */
 const sdlg=$('sdlg');
-$('set').onclick=()=>{$('iv').value=String(ivSec);$('chOn').value=String(chime.on);syncCh();$('chTop').value=chime.top;$('chHalf').value=chime.half;$('chFrom').value=String(chime.from);$('chTo').value=String(chime.to);$('chVol').value=String(chime.vol);
+$('set').onclick=()=>{$('iv').value=String(ivSec);$('chOn').value=String(chime.on);syncCh();$('chTop').value=chime.top;$('chHalf').value=chime.half;$('chFrom').value=String(chime.from);$('chTo').value=String(chime.to);$('chVol').value=String(chime.vol);rangeVis();
  $('smX').value=String(opt.smX);$('rainSnd').value=String(+opt.rain);$('eqSnd').value=String(+opt.eqs);$('meTm').value=String(opt.tm);$('eqMin').value=String(opt.eqMin);$('levRad').value=String(opt.rad);
  const op=(a,v,f)=>a.map(x=>`<option${x===v?' selected':''}>${x}</option>`).join('');
  $('meSign').innerHTML=op(SIGNS,ME.sign);$('meBlood').innerHTML=op(BLOODS,ME.blood);$('meEto').innerHTML=op(ETOS,ME.eto);
@@ -1165,6 +1165,9 @@ $('chSwap').onclick=()=>{const t=$('chTop').value;$('chTop').value=$('chHalf').v
 function syncCh(){const on=$('chOn').value==='1';$('chFrom').disabled=!on;$('chTo').disabled=!on}
 /* 「時間帯を決めて鳴らす」に切り替えたときは 7時〜22時 を入れておく */
 $('chOn').onchange=()=>{if($('chOn').value==='1'){$('chFrom').value='7';$('chTo').value='22'}syncCh()};
+/* 開始・終了は「時間帯を決めて鳴らす」のときだけ出す */
+function rangeVis(){$('chRange').hidden=$('chOn').value!=='1'}
+$('chOn').addEventListener('change',rangeVis);
 $('chTest').onclick=()=>{const v=+$('chVol').value,a=$('chTop').value,b=$('chHalf').value,la=(SOUNDS[a]||{}).lead||0,lb=(SOUNDS[b]||{}).lead||0;
  if(a)playChime(a,v,la+.2);if(b)playChime(b,v,(a?la+.2+2.2:0)+lb+.2)};
 $('fxReset').onclick=()=>{try{localStorage.removeItem('wc-fxord')}catch(e){}renderFxPage();$('fxReset').textContent='戻しました'};
@@ -1238,7 +1241,7 @@ function fitVH(){/* 画面の実際の高さを使う。ホーム画面アプリ
 fitVH();addEventListener('resize',fitVH);addEventListener('orientationchange',()=>{[50,300,800].forEach(t=>setTimeout(fitVH,t))});addEventListener('pageshow',fitVH);document.addEventListener('visibilitychange',()=>setTimeout(()=>{fitVH();if(!document.hidden&&!eqList.length)loadEqHist()},100));if(window.visualViewport)visualViewport.addEventListener('resize',fitVH);
 sideFix();addEventListener('orientationchange',()=>setTimeout(sideFix,50));addEventListener('resize',sideFix);
 /* ===== 自動アップデート（GitHubの更新を5分おきに確認して自動で読み直す） ===== */
-const VER='2026-12-26-1258';
+const VER='2026-12-26-2229';
 async function checkUpdate(){
  try{const t=await (await fetch('./index.html?t='+Date.now(),{cache:'no-store'})).text();
   const m=t.match(/const VER='([^']+)'/);if(m&&m[1]!==VER)location.replace('./?v='+m[1]);}catch(e){}

@@ -378,6 +378,7 @@ button:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
  <div class="rw"><span>切替間隔</span><select id="iv"><option value="5">5秒</option><option value="10">10秒</option><option value="15">15秒</option><option value="30">30秒</option><option value="60">1分</option><option value="0">自動で切替しない</option></select></div>
  <div class="rw"><span>経済総合</span><select id="smX"><option value="2">他の2倍の時間</option><option value="1">他と同じ時間</option></select></div>
  <div class="rw"><span>経済総合の並び</span><button class="tb2" id="smReset" type="button">元に戻す</button></div>
+ <div class="rw"><span>イベントの範囲</span><select id="levRad"><option value="10">半径10km</option><option value="20">半径20km</option><option value="30">半径30km</option><option value="50">半径50km</option><option value="100">半径100km</option></select></div>
  <div class="rw"><span>為替の並び</span><button class="tb2" id="fxReset" type="button">元に戻す</button></div>
  <span class="lb">表示するページ</span>
  <div class="pgck" id="pgck"></div>
@@ -428,7 +429,7 @@ const showStatus=()=>{const t=[st.wx,st.mk].filter(s=>s&&s.includes('できま�
 
 /* ===== 時報 ===== */
 /* 設定（既定値は今までどおり）：経済総合の表示時間の倍率・雨と地震の知らせ音・21時以降の占い・地震の履歴の最小震度・隠すページ */
-let opt=Object.assign({smX:2,rain:1,eqs:1,tm:21,eqMin:30,hid:[]},ls.get('wc-opt',{}));if(opt.tm===1)opt.tm=21;/* tm：明日の占いに切り替える時刻（0＝切り替えない） */
+let opt=Object.assign({smX:2,rain:1,eqs:1,tm:21,eqMin:30,rad:20,hid:[]},ls.get('wc-opt',{}));if(opt.tm===1)opt.tm=21;/* tm：明日の占いに切り替える時刻（0＝切り替えない） */
 let chime=Object.assign({on:2,top:'s',half:'g',from:7,to:22,vol:0.15},ls.get('wc-chime',{})),actx=null,lastChime='';
 /* 時報の音量の既定は「中」。以前の設定も一度だけ「中」にそろえる */if(!ls.get('wc-vol15',false)){chime.vol=0.15;ls.set('wc-chime',chime);ls.set('wc-vol15',true)}
 /* 既定を「オン・0時〜23時」に変更。以前の設定からも一度だけこの設定に切り替える（音の種類と音量はそのまま） */
@@ -975,35 +976,36 @@ function renderEvPage(){const now=Date.now(),up=EVT.filter(e=>e.t>now-3*36e5);co
 /* --- 近くのイベント（牛久・つくば・土浦周辺。主催者・自治体などの公表日程を手で入れている。2027年3月まで）
    s/e：開始日・終了日（e省略＝1日だけ）、n：名前、p：場所、w：補足（土日のみ など） --- */
 const LEV=[
- {s:'2026-11-30',e:'2027-01-31',n:'土浦ウィンターフェスティバル',p:'土浦駅周辺'},
- {s:'2026-12-01',e:'2027-01-11',n:'水郷桜イルミネーション',p:'霞ヶ浦総合公園（土浦）'},
- {s:'2026-12-05',e:'2027-02-28',n:'筑波山スターダストクルージング',p:'筑波山ロープウェイ',w:'土日'},
- {s:'2026-07-18',e:'2027-02-28',n:'プラネタリウム版「チ。」',p:'つくばエキスポセンター'},
- {s:'2026-10-27',e:'2027-02-07',n:'企画展「鉱眠る大地」',p:'地質標本館（つくば）'},
- {s:'2026-12-31',e:'2027-01-03',n:'牛久大仏 初詣 修正会',p:'牛久大仏',w:'大晦日は23時から'},
- {s:'2027-01-01',e:'2027-01-03',n:'筑波山神社 初詣',p:'筑波山神社'},
- {s:'2027-01-11',n:'第49回 牛久シティマラソン',p:'牛久運動公園',w:'周辺は交通規制'},
- {s:'2027-01-13',n:'小倉良のAll that Music!',p:'つくばカピオ'},
- {s:'2027-01-16',n:'土浦 いかっぺ市',p:'土浦地方卸売市場'},
- {s:'2027-02-07',n:'SVリーグ つくばユナイテッド',p:'つくばカピオ'},
- {s:'2027-02-11',e:'2027-03-22',n:'第131回 水戸の梅まつり',p:'偕楽園・弘道館（水戸）'},
- {s:'2027-02-11',n:'岩崎宏美＆国府弘子 ディナーショー',p:'ホテルグランド東雲（つくば）'},
- {s:'2027-02-13',n:'つくば体操フェスティバル',p:'つくばカピオ'},
- {s:'2027-02-16',n:'つくば落語 小痴楽・わん丈 二人会',p:'つくばカピオ'},
- {s:'2027-02-20',n:'土浦 いかっぺ市',p:'土浦地方卸売市場'},
- {s:'2027-03-20',n:'土浦 いかっぺ市',p:'土浦地方卸売市場'},
- {s:'2027-03-22',n:'こどもかがやくフェスin土浦',p:'うらら大屋根広場（土浦）'},
+ {s:'2026-11-30',e:'2027-01-31',n:'土浦ウィンターフェスティバル',p:'土浦駅周辺',la:36.0786,lo:140.206},
+ {s:'2026-12-01',e:'2027-01-11',n:'水郷桜イルミネーション',p:'霞ヶ浦総合公園（土浦）',la:36.062,lo:140.227},
+ {s:'2026-12-05',e:'2027-02-28',n:'筑波山スターダストクルージング',p:'筑波山ロープウェイ',la:36.2155,lo:140.106,w:'土日'},
+ {s:'2026-07-18',e:'2027-02-28',n:'プラネタリウム版「チ。」',p:'つくばエキスポセンター',la:36.0855,lo:140.1105},
+ {s:'2026-10-27',e:'2027-02-07',n:'企画展「鉱眠る大地」',p:'地質標本館（つくば）',la:36.0626,lo:140.1263},
+ {s:'2026-12-31',e:'2027-01-03',n:'牛久大仏 初詣 修正会',p:'牛久大仏',la:35.9822,lo:140.2209,w:'大晦日は23時から'},
+ {s:'2027-01-01',e:'2027-01-03',n:'筑波山神社 初詣',p:'筑波山神社',la:36.2203,lo:140.1009},
+ {s:'2027-01-11',n:'第49回 牛久シティマラソン',p:'牛久運動公園',la:35.9905,lo:140.136,w:'周辺は交通規制'},
+ {s:'2027-01-13',n:'小倉良のAll that Music!',p:'つくばカピオ',la:36.0825,lo:140.1131},
+ {s:'2027-01-16',n:'土浦 いかっぺ市',p:'土浦地方卸売市場',la:36.064,lo:140.189},
+ {s:'2027-02-07',n:'SVリーグ つくばユナイテッド',p:'つくばカピオ',la:36.0825,lo:140.1131},
+ {s:'2027-02-11',e:'2027-03-22',n:'第131回 水戸の梅まつり',p:'偕楽園・弘道館（水戸）',la:36.3735,lo:140.452},
+ {s:'2027-02-11',n:'岩崎宏美＆国府弘子 ディナーショー',p:'ホテルグランド東雲（つくば）',la:36.0571,lo:140.1311},
+ {s:'2027-02-13',n:'つくば体操フェスティバル',p:'つくばカピオ',la:36.0825,lo:140.1131},
+ {s:'2027-02-16',n:'つくば落語 小痴楽・わん丈 二人会',p:'つくばカピオ',la:36.0825,lo:140.1131},
+ {s:'2027-02-20',n:'土浦 いかっぺ市',p:'土浦地方卸売市場',la:36.064,lo:140.189},
+ {s:'2027-03-20',n:'土浦 いかっぺ市',p:'土浦地方卸売市場',la:36.064,lo:140.189},
+ {s:'2027-03-22',n:'こどもかがやくフェスin土浦',p:'うらら大屋根広場（土浦）',la:36.079,lo:140.204},
 ];
 /* 長い行は文字を小さくして1行に収める */
 function fitLines(sel){requestAnimationFrame(()=>document.querySelectorAll(sel+' .big2,'+sel+' .mid2').forEach(el=>{el.style.fontSize='';let f=parseFloat(getComputedStyle(el).fontSize),n=0;while(el.scrollWidth>el.clientWidth+1&&n++<40){f*=.95;el.style.fontSize=f+'px'}}))}
+function kmFrom(la,lo){const R=6371,r=x=>x*Math.PI/180,dl=r(la-loc.lat),dn=r(lo-loc.lon),a=Math.sin(dl/2)**2+Math.cos(r(loc.lat))*Math.cos(r(la))*Math.sin(dn/2)**2;return 2*R*Math.asin(Math.sqrt(a))}
 function renderLevPage(){const d0=new Date();d0.setHours(0,0,0,0);const T=d0.getTime(),D=s=>new Date(s+'T00:00:00+09:00').getTime(),W='日月火水木金土';
  const dd=t=>{const x=new Date(t);return `${x.getMonth()+1}/${x.getDate()}(${W[x.getDay()]})`};
- const L=LEV.map(e=>({...e,a:D(e.s),b:D(e.e||e.s)})).filter(e=>e.b>=T).sort((x,y)=>(x.a<=T?0:1)-(y.a<=T?0:1)||(x.a<=T?x.b-y.b:x.a-y.a));
+ const rad=+opt.rad||20;/* 天気の地点から半径rad km以内だけ */const L=LEV.map(e=>({...e,a:D(e.s),b:D(e.e||e.s),km:kmFrom(e.la,e.lo)})).filter(e=>e.b>=T&&e.km<=rad).sort((x,y)=>(x.a<=T?0:1)-(y.a<=T?0:1)||(x.a<=T?x.b-y.b:x.a-y.a));
  const st=e=>e.a<=T?(e.b===T?'今日まで':e.a===e.b?'今日':'開催中'):((e.a-T)/864e5===1?'明日':`あと${Math.round((e.a-T)/864e5)}日`);
  const when=e=>e.a===e.b?dd(e.a):e.a<=T?`〜${dd(e.b)}`:`${dd(e.a)}〜`;
  const up=L.filter(e=>e.a>T),n=up[0],now=L.filter(e=>e.a<=T);
- $('lev_t').innerHTML=`<div class="pgh"><span>🎪 近くのイベント</span><span>開催中 ${now.length}件</span></div>`+(n?`<div class="mid2">次のイベント：${dd(n.a)}${n.a!==n.b?'〜'+dd(n.b):''}　<b style="color:var(--rain)">${st(n)}</b></div><div class="big2">${esc(n.n)}</div><div class="mid2">📍${esc(n.p)}${n.w?'　'+esc(n.w):''}</div>`:'<div class="mid2">予定はありません</div>');
- $('lev_b').innerHTML=`<div class="pgc" style="height:100%"><div class="pgh"><span>開催中・このあとの予定</span><span>出典：各主催者・自治体の発表</span></div><ul class="lvl">${L.filter(e=>e!==n).slice(0,12).map(e=>`<li><span>${when(e)}</span><span>${esc(e.n)}<small>${esc(e.p)}</small></span><b class="${e.a<=T?'on':''}">${st(e)}</b></li>`).join('')}</ul></div>`;fitLines('#lev_t')}
+ $('lev_t').innerHTML=`<div class="pgh"><span style="overflow:hidden;text-overflow:ellipsis">🎪 ${esc(loc.name||'')}から${rad}km圏のイベント</span><span>開催中 ${now.length}件</span></div>`+(n?`<div class="mid2">次のイベント：${dd(n.a)}${n.a!==n.b?'〜'+dd(n.b):''}　<b style="color:var(--rain)">${st(n)}</b></div><div class="big2">${esc(n.n)}</div><div class="mid2">📍${esc(n.p)}（${Math.round(n.km)}km）${n.w?'　'+esc(n.w):''}</div>`:`<div class="mid2">${now.length?'この先の予定はありません':'この範囲に登録したイベントがありません'}</div><div class="mid2" style="opacity:.7">今は牛久・つくば・土浦周辺のイベントを登録しています。設定で半径を広げられます</div>`);
+ $('lev_b').innerHTML=`<div class="pgc" style="height:100%"><div class="pgh"><span>開催中・このあとの予定</span><span>出典：各主催者・自治体の発表</span></div><ul class="lvl">${L.filter(e=>e!==n).slice(0,12).map(e=>`<li><span>${when(e)}</span><span>${esc(e.n)}<small>${esc(e.p)} ${Math.round(e.km)}km</small></span><b class="${e.a<=T?'on':''}">${st(e)}</b></li>`).join('')}</ul></div>`;fitLines('#lev_t')}
 /* --- 今日は何の日（ウィキペディアより） --- */
 var dayData=null;
 async function loadDay(){try{const r=await fetch(DATA+'onthisday.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)throw 0;dayData=await r.json();M.day=true}catch(e){}}
@@ -1074,7 +1076,7 @@ startSwap();
 /* ===== 設定 ===== */
 const sdlg=$('sdlg');
 $('set').onclick=()=>{$('iv').value=String(ivSec);$('chOn').value=String(chime.on);syncCh();$('chTop').value=chime.top;$('chHalf').value=chime.half;$('chFrom').value=String(chime.from);$('chTo').value=String(chime.to);$('chVol').value=String(chime.vol);
- $('smX').value=String(opt.smX);$('rainSnd').value=String(+opt.rain);$('eqSnd').value=String(+opt.eqs);$('meTm').value=String(opt.tm);$('eqMin').value=String(opt.eqMin);
+ $('smX').value=String(opt.smX);$('rainSnd').value=String(+opt.rain);$('eqSnd').value=String(+opt.eqs);$('meTm').value=String(opt.tm);$('eqMin').value=String(opt.eqMin);$('levRad').value=String(opt.rad);
  const op=(a,v,f)=>a.map(x=>`<option${x===v?' selected':''}>${x}</option>`).join('');
  $('meSign').innerHTML=op(SIGNS,ME.sign);$('meBlood').innerHTML=op(BLOODS,ME.blood);$('meEto').innerHTML=op(ETOS,ME.eto);
  $('pgck').innerHTML=Object.entries(PGNAME).map(([k,n])=>`<label><input type="checkbox" value="${k}"${opt.hid.includes(k)?'':' checked'}>${n}</label>`).join('');
@@ -1090,9 +1092,9 @@ $('chTest').onclick=()=>{const v=+$('chVol').value,a=$('chTop').value,b=$('chHal
 $('fxReset').onclick=()=>{try{localStorage.removeItem('wc-fxord')}catch(e){}renderFxPage();$('fxReset').textContent='戻しました'};
 $('smReset').onclick=()=>{try{localStorage.removeItem('wc-smord')}catch(e){}renderSum();$('smReset').textContent='戻しました'};
 $('sok').onclick=()=>{ivSec=+$('iv').value;ls.set('wc-iv',ivSec);
- opt={smX:+$('smX').value,rain:+$('rainSnd').value,eqs:+$('eqSnd').value,tm:+$('meTm').value,eqMin:+$('eqMin').value,hid:[...document.querySelectorAll('#pgck input')].filter(c=>!c.checked).map(c=>c.value)};ls.set('wc-opt',opt);
+ opt={smX:+$('smX').value,rain:+$('rainSnd').value,eqs:+$('eqSnd').value,tm:+$('meTm').value,eqMin:+$('eqMin').value,rad:+$('levRad').value,hid:[...document.querySelectorAll('#pgck input')].filter(c=>!c.checked).map(c=>c.value)};ls.set('wc-opt',opt);
  Object.assign(ME,{sign:$('meSign').value,blood:$('meBlood').value,eto:$('meEto').value});ls.set('wc-me',{...ME});
- if(view>0&&opt.hid.includes(VK[view]))setView(0);else if(VK[view]==='fort')renderFort();else if(VK[view]==='eq')renderEqPage();
+ if(view>0&&opt.hid.includes(VK[view]))setView(0);else if(VK[view]==='fort')renderFort();else if(VK[view]==='eq')renderEqPage();else if(VK[view]==='lev')renderLevPage();
  chime={on:+$('chOn').value,top:$('chTop').value,half:$('chHalf').value,from:+$('chFrom').value,to:+$('chTo').value,vol:+$('chVol').value};ls.set('wc-chime',chime);if(chime.on)audio();drawBell();
  sdlg.close();startSwap();if(apiKey)loadFx();};
 
@@ -1158,7 +1160,7 @@ function fitVH(){/* 画面の実際の高さを使う。ホーム画面アプリ
 fitVH();addEventListener('resize',fitVH);addEventListener('orientationchange',()=>{[50,300,800].forEach(t=>setTimeout(fitVH,t))});addEventListener('pageshow',fitVH);document.addEventListener('visibilitychange',()=>setTimeout(()=>{fitVH();if(!document.hidden&&!eqList.length)loadEqHist()},100));if(window.visualViewport)visualViewport.addEventListener('resize',fitVH);
 sideFix();addEventListener('orientationchange',()=>setTimeout(sideFix,50));addEventListener('resize',sideFix);
 /* ===== 自動アップデート（GitHubの更新を5分おきに確認して自動で読み直す） ===== */
-const VER='2026-12-26-1236';
+const VER='2026-12-26-1238';
 async function checkUpdate(){
  try{const t=await (await fetch('./index.html?t='+Date.now(),{cache:'no-store'})).text();
   const m=t.match(/const VER='([^']+)'/);if(m&&m[1]!==VER)location.replace('./?v='+m[1]);}catch(e){}

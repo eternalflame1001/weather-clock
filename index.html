@@ -19,7 +19,7 @@
 :root{--bg:#0b1a2a;--panel:#12263b;--ink:#ffffff;--sub:#f0f4f8;--acc:#ffb347;--rain:#5fb4ff;--line:#1f3a55;--up:#2ecc71;--dn:#ff5a5f}
 body.day{--bg:#dcecf8;--panel:#fff;--ink:#0b1a2a;--sub:#000000;--acc:#e07b00;--rain:#1a7ae0;--line:#c5d9ea;--up:#0a9a4a;--dn:#d62f35}
 *{box-sizing:border-box;min-width:0;margin:0}
-html,body{height:100%}
+html,body{height:100%}body{height:var(--vh,100dvh)}/* 画面の高さはJSで実寸を入れる（iPhoneのホーム画面アプリでは100%が短くなることがあるため） */
 body{background:var(--bg);color:var(--ink);font-family:"Noto Sans JP",system-ui,sans-serif;overflow:hidden;
  padding:max(env(safe-area-inset-top),2.4vh) var(--sr,max(env(safe-area-inset-right),2.5vw)) max(env(safe-area-inset-bottom),2vh) var(--sl,max(env(safe-area-inset-left),2.5vw));
  display:grid;grid-template-rows:minmax(0,1.22fr) minmax(0,1.68fr);gap:1.6vh;transition:background .8s}
@@ -235,7 +235,7 @@ button:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
    上：時計とカレンダーを横並び／中：今の天気 or 株価／下：予報 or チャート（残りの高さいっぱい） */
 @media (orientation:portrait){
  html,body{height:100%;overflow:hidden;overscroll-behavior:none}
- body{height:100dvh;display:grid;grid-template-rows:auto auto minmax(0,1fr);gap:8px;
+ body{height:var(--vh,100dvh);display:grid;grid-template-rows:auto auto minmax(0,1fr);gap:8px;
   padding:max(env(safe-area-inset-top),10px) max(env(safe-area-inset-right),10px) max(env(safe-area-inset-bottom),8px) max(env(safe-area-inset-left),10px)}
  .top{display:contents}
  .lt{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:center;height:auto;padding-top:30px}
@@ -1086,9 +1086,14 @@ function sideFix(){const r=document.documentElement.style;let a=typeof window.or
  if(a===90){r.setProperty('--sl','36px');r.setProperty('--sr','10px')}/* ノッチが左 → 左36px・右10px */
  else if(a===-90){r.setProperty('--sl','10px');r.setProperty('--sr','36px')}/* ノッチが右 → 左10px・右36px */
 }
+function fitVH(){/* 画面の実際の高さを使う。ホーム画面アプリは画面サイズそのもの */
+ const land=innerWidth>innerHeight,sw=screen.width,sh=screen.height;
+ let v=navigator.standalone?(land?Math.min(sw,sh):Math.max(sw,sh)):Math.max(innerHeight,(window.visualViewport&&visualViewport.height)||0);
+ if(!(v>200))v=innerHeight;document.documentElement.style.setProperty('--vh',Math.round(v)+'px')}
+fitVH();addEventListener('resize',fitVH);addEventListener('orientationchange',()=>{[50,300,800].forEach(t=>setTimeout(fitVH,t))});addEventListener('pageshow',fitVH);document.addEventListener('visibilitychange',()=>setTimeout(fitVH,100));if(window.visualViewport)visualViewport.addEventListener('resize',fitVH);
 sideFix();addEventListener('orientationchange',()=>setTimeout(sideFix,50));addEventListener('resize',sideFix);
 /* ===== 自動アップデート（GitHubの更新を5分おきに確認して自動で読み直す） ===== */
-const VER='2026-12-25-1950';
+const VER='2026-12-26-1137';
 async function checkUpdate(){
  try{const t=await (await fetch('./index.html?t='+Date.now(),{cache:'no-store'})).text();
   const m=t.match(/const VER='([^']+)'/);if(m&&m[1]!==VER)location.replace('./?v='+m[1]);}catch(e){}

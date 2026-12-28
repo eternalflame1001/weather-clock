@@ -752,7 +752,7 @@ async function loadNews(){try{const r=await fetch(DATA+'news.json?t='+Date.now()
  tickNews=old?'':(j.items||[]).map(x=>`📰 <span class="nc">${esc(x.cat)}</span> ${esc(x.title)}`).join('　');
  if(j.lists&&!old){newsLists=j.lists;M.news=true;if(document.body.dataset.pg==='news')renderNewsPage()}}catch(e){}
  try{setTick()}catch(e){}}
-/* ===== 地震・津波（P2P地震情報。震度3以上・津波予報が出たら流れる文字の先頭に出して音で知らせる） ===== */
+/* ===== 地震・津波（P2P地震情報。震度3以上・津波予報が出たら流れる文字の先頭に出す。音は震度4以上と津波だけ） ===== */
 const SCALE={10:'1',20:'2',30:'3',40:'4',45:'5弱',50:'5強',55:'6弱',60:'6強',70:'7'};
 const TSU={None:'津波の心配なし',NonEffective:'若干の海面変動',Watch:'津波注意報',Warning:'津波警報',Checking:'津波は調査中',Unknown:''};
 const TGR={MajorWarning:'大津波警報',Warning:'津波警報',Watch:'津波注意報',Unknown:'津波予報'};
@@ -769,7 +769,7 @@ async function loadQuake(){try{const r=await fetch('https://api.p2pquake.net/v2/
  for(const x of a){if(x.code!==551||!x.earthquake)continue;const e=x.earthquake,et=pTime(e.time);if(seen.has(e.time))continue;seen.add(e.time);
   if(now-et>3*3600e3||!(e.maxScale>=30))continue;const hy=e.hypocenter||{},d=new Date(et);
   const mag=hy.magnitude>0?` M${hy.magnitude}`:'',dep=hy.depth>0?` 深さ${hy.depth}km`:hy.depth===0?' ごく浅い':'';
-  parts.push(`<span class="qk">⚠️ 地震 ${d.getHours()}:${String(d.getMinutes()).padStart(2,'0')} ${esc(hy.name||'震源調査中')} 最大震度${SCALE[e.maxScale]||'?'}${mag}${dep}　${esc(TSU[e.domesticTsunami]||'')}</span>`);key+='Q'+e.time}
+  parts.push(`<span class="qk">⚠️ 地震 ${d.getHours()}:${String(d.getMinutes()).padStart(2,'0')} ${esc(hy.name||'震源調査中')} 最大震度${SCALE[e.maxScale]||'?'}${mag}${dep}　${esc(TSU[e.domesticTsunami]||'')}</span>`);if(e.maxScale>=40)key+='Q'+e.time/* 震度3は表示だけで鳴らさない */}
  const prev=tickQuake;tickQuake=parts.join('　　');
  if(tickQuake&&tickQuake!==prev){tickX=null;/* 先頭から見えるように流し直す */}
  if(key&&ls.get('wc-quakebeep','')!==key){ls.set('wc-quakebeep',key);if(prev!==''||parts.length)try{if(opt.eqs)quakeBeep()}catch(e){}}
@@ -1250,7 +1250,7 @@ function fitVH(){/* 画面の実際の高さを使う。ホーム画面アプリ
 fitVH();addEventListener('resize',fitVH);addEventListener('orientationchange',()=>{[50,300,800].forEach(t=>setTimeout(fitVH,t))});addEventListener('pageshow',fitVH);document.addEventListener('visibilitychange',()=>setTimeout(()=>{fitVH();if(!document.hidden&&!eqList.length)loadEqHist()},100));if(window.visualViewport)visualViewport.addEventListener('resize',fitVH);
 sideFix();addEventListener('orientationchange',()=>setTimeout(sideFix,50));addEventListener('resize',sideFix);
 /* ===== 自動アップデート（GitHubの更新を5分おきに確認して自動で読み直す） ===== */
-const VER='2026-12-26-2239';
+const VER='2026-12-28-0930';
 async function checkUpdate(){
  try{const t=await (await fetch('./index.html?t='+Date.now(),{cache:'no-store'})).text();
   const m=t.match(/const VER='([^']+)'/);if(m&&m[1]!==VER)location.replace('./?v='+m[1]);}catch(e){}

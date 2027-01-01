@@ -202,6 +202,7 @@ body[data-pg="lev"] .slot>.v.pg-lev{opacity:1;pointer-events:auto}
 .msg{position:absolute;inset:0;display:grid;place-items:center;text-align:center;color:var(--sub);font-size:min(2.2vw,4vh);padding:2vw;line-height:1.6}
 .dots{position:fixed;left:50%;top:max(env(safe-area-inset-top),.7vh);transform:translateX(-50%);display:flex;gap:8px}
 .dots i{width:8px;height:8px;border-radius:50%;background:var(--sub);opacity:.3;transition:opacity .4s}.dots i.on{opacity:1}
+.chnote{font-size:11px;color:var(--sub);margin-top:4px;line-height:1.4}
 .status{position:fixed;left:50%;top:max(env(safe-area-inset-top),.4vh);background:var(--panel);padding:2px 10px;border-radius:99px;transform:translateX(-50%);font-size:12px;color:var(--sub);pointer-events:none;white-space:nowrap}
 .bell{display:inline-block;vertical-align:.05em;width:1.25em;height:1.25em;border-radius:50%;border:0;background:none;font-size:.82em;line-height:1.25em;padding:0;margin-right:.2em;cursor:pointer;opacity:.9}/* 日付の左に置く */
 .bell.off{opacity:.45}
@@ -390,6 +391,7 @@ button:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
  <div class="rw"><span>30分</span><select id="chHalf" class="snd"></select></div>
  <div class="rw" id="chRange"><span>時間帯</span><div class="g2"><select id="chFrom" aria-label="開始"><option value="0">開始 0時</option><option value="1">開始 1時</option><option value="2">開始 2時</option><option value="3">開始 3時</option><option value="4">開始 4時</option><option value="5">開始 5時</option><option value="6">開始 6時</option><option value="7">開始 7時</option><option value="8">開始 8時</option><option value="9">開始 9時</option><option value="10">開始 10時</option><option value="11">開始 11時</option><option value="12">開始 12時</option><option value="13">開始 13時</option><option value="14">開始 14時</option><option value="15">開始 15時</option><option value="16">開始 16時</option><option value="17">開始 17時</option><option value="18">開始 18時</option><option value="19">開始 19時</option><option value="20">開始 20時</option><option value="21">開始 21時</option><option value="22">開始 22時</option><option value="23">開始 23時</option></select><select id="chTo" aria-label="終了"><option value="0">終了 0時</option><option value="1">終了 1時</option><option value="2">終了 2時</option><option value="3">終了 3時</option><option value="4">終了 4時</option><option value="5">終了 5時</option><option value="6">終了 6時</option><option value="7">終了 7時</option><option value="8">終了 8時</option><option value="9">終了 9時</option><option value="10">終了 10時</option><option value="11">終了 11時</option><option value="12">終了 12時</option><option value="13">終了 13時</option><option value="14">終了 14時</option><option value="15">終了 15時</option><option value="16">終了 16時</option><option value="17">終了 17時</option><option value="18">終了 18時</option><option value="19">終了 19時</option><option value="20">終了 20時</option><option value="21">終了 21時</option><option value="22">終了 22時</option><option value="23">終了 23時</option></select></div></div>
  <div class="g2 mt"><button class="tb2" id="chSwap" type="button">⇄ 00分と30分</button><button class="tb" id="chTest" type="button">試し聞き</button></div>
+ <div class="chnote" id="chLast"></div><div class="chnote">iPhoneがマナーモード（消音）のときは時報は鳴りません</div>
  <div class="rw mt"><span>雨の知らせ音</span><select id="rainSnd"><option value="1">鳴らす</option><option value="0">鳴らさない</option></select></div>
  <div class="rw"><span>地震の知らせ音</span><select id="eqSnd"><option value="1">鳴らす</option><option value="0">鳴らさない</option></select></div>
  </div><div>
@@ -424,8 +426,8 @@ let apiKey='';/* APIキーは使わない（USD/JPYもGitHubの自動取得か�
 try{localStorage.removeItem('wc-key')}catch(e){}
 let ivSec=ls.get('wc-iv',10);
 if(!ls.get('wc-ivmig',0)){if(ivSec===15){ivSec=10;ls.set('wc-iv',10)}ls.set('wc-ivmig',1)}/* 既定を15秒→10秒に変更 */
-const st={wx:'',mk:''};
-const showStatus=()=>{const t=[st.wx,st.mk].filter(s=>s&&s.includes('できません')).join('　｜　');$('status').textContent=t;$('status').style.display=t?'block':'none'};
+const st={wx:'',mk:'',ch:''};
+const showStatus=()=>{const t=[st.wx,st.mk,st.ch].filter(s=>s&&s.includes('できません')).join('　｜　');$('status').textContent=t;$('status').style.display=t?'block':'none'};
 
 /* ===== 時報 ===== */
 /* 設定（既定値は今までどおり）：経済総合の表示時間の倍率・雨と地震の知らせ音・21時以降の占い・地震の履歴の最小震度・隠すページ */
@@ -467,9 +469,17 @@ const SOUNDS={
  g:{name:'G-SHOCK風',play(ctx,t0,v){beep(ctx,t0,4096,.055,v);beep(ctx,t0+.11,4096,.055,v)}},
  s:{name:'シャーク風',lead:2,play(ctx,t0,v){beep(ctx,t0-2,3200,.07,v);beep(ctx,t0-1,3200,.07,v);beep(ctx,t0,3200,1.0,v*.6)}},
 };
-function playChime(snd,vol,at){
- const ctx=audio(),S=SOUNDS[snd];if(!ctx||!S)return;duckFor(at-(S.lead||0),(S.lead||0)+1.2);S.play(ctx,ctx.currentTime+at,vol);
+function playChime(snd,vol,at,auto){
+ const ctx=audio(),S=SOUNDS[snd];if(!S)return;
+ if(!ctx){if(auto)chLog(false,'音の機能なし');return}
+ duckFor(at-(S.lead||0),(S.lead||0)+1.2);S.play(ctx,ctx.currentTime+at,vol);
+ /* 自動の時報は、鳴らす時刻に音の機能が動いていたかを記録し、止まっていたら画面に出す */
+ if(auto)setTimeout(()=>chLog(ctx.state==='running',ctx.state),Math.max(0,at*1000)+400);
 }
+/* 時報の記録：最後の結果を設定画面に表示。音の機能が止まっていて鳴らせなかったときは画面の上にも出す（タップで直る） */
+function chLog(ok,state){const d=new Date();ls.set('wc-chlast',{t:`${d.getMonth()+1}/${d.getDate()} ${d.getHours()}:${String(d.getMinutes()).padStart(2,'0')}`,ok,state});
+ st.ch=ok?'':'時報を鳴らせませんでした（画面をタップすると直ります）';showStatus()}
+function chLastText(){const r=ls.get('wc-chlast',null);return r?`前回の時報：${r.t} ${r.ok?'鳴らしました':'音が止まっていて鳴らせませんでした'}`:'前回の時報：まだ記録がありません'}
 function inHours(hr){if(+chime.on===2)return true;const f=+chime.from,to=+chime.to;return f<=to?hr>=f&&hr<=to:(hr>=f||hr<=to)}
 /* 59分50秒／29分50秒を過ぎたら、次の00分・30分ぴったりに合わせて音を予約する */
 function checkChime(d){
@@ -477,7 +487,7 @@ function checkChime(d){
  const next=new Date(d);if(m===59)next.setHours(d.getHours()+1,0,0,0);else next.setMinutes(30,0,0);
  const k=next.toDateString()+next.getHours()+':'+next.getMinutes();if(k===lastChime)return;lastChime=k;
  const snd=m===59?chime.top:chime.half;
- if(snd&&inHours(next.getHours()))playChime(snd,+chime.vol,(next-Date.now())/1000);
+ if(snd&&inHours(next.getHours()))playChime(snd,+chime.vol,(next-Date.now())/1000,1);
 }
 $('chb').onclick=()=>{audio();reWake()};
 /* 左上の🔔：タップで時報のオン・オフ（オンにすると前回の鳴らし方＝24時間か時間帯指定に戻る） */
@@ -1165,7 +1175,7 @@ startSwap();
 
 /* ===== 設定 ===== */
 const sdlg=$('sdlg');
-$('set').onclick=()=>{$('iv').value=String(ivSec);$('chOn').value=String(chime.on);syncCh();$('chTop').value=chime.top;$('chHalf').value=chime.half;$('chFrom').value=String(chime.from);$('chTo').value=String(chime.to);$('chVol').value=String(chime.vol);rangeVis();
+$('set').onclick=()=>{$('chLast').textContent=chLastText();$('iv').value=String(ivSec);$('chOn').value=String(chime.on);syncCh();$('chTop').value=chime.top;$('chHalf').value=chime.half;$('chFrom').value=String(chime.from);$('chTo').value=String(chime.to);$('chVol').value=String(chime.vol);rangeVis();
  $('smX').value=String(opt.smX);$('rainSnd').value=String(+opt.rain);$('eqSnd').value=String(+opt.eqs);$('meTm').value=String(opt.tm);$('eqMin').value=String(opt.eqMin);$('levRad').value=String(opt.rad);
  const op=(a,v,f)=>a.map(x=>`<option${x===v?' selected':''}>${x}</option>`).join('');
  $('meSign').innerHTML=op(SIGNS,ME.sign);$('meBlood').innerHTML=op(BLOODS,ME.blood);$('meEto').innerHTML=op(ETOS,ME.eto);
@@ -1253,7 +1263,7 @@ function fitVH(){/* 画面の実際の高さを使う。ホーム画面アプリ
 fitVH();addEventListener('resize',fitVH);addEventListener('orientationchange',()=>{[50,300,800].forEach(t=>setTimeout(fitVH,t))});addEventListener('pageshow',fitVH);document.addEventListener('visibilitychange',()=>setTimeout(()=>{fitVH();if(!document.hidden&&!eqList.length)loadEqHist()},100));if(window.visualViewport)visualViewport.addEventListener('resize',fitVH);
 sideFix();addEventListener('orientationchange',()=>setTimeout(sideFix,50));addEventListener('resize',sideFix);
 /* ===== 自動アップデート（GitHubの更新を5分おきに確認して自動で読み直す） ===== */
-const VER='2026-12-31-0045';
+const VER='2027-01-02-0035';
 async function checkUpdate(){
  try{const t=await (await fetch('./index.html?t='+Date.now(),{cache:'no-store'})).text();
   const m=t.match(/const VER='([^']+)'/);if(m&&m[1]!==VER)location.replace('./?v='+m[1]);}catch(e){}
@@ -1272,7 +1282,7 @@ function awake(){return !('wakeLock' in navigator)||!!(lock&&!lock.released)}
 function reWake(){wake()}
 wake();
 /* iPhoneは「タップ（指を離した瞬間）」でないと受け付けないので click と touchend で取り直す */
-['click','touchend'].forEach(ev=>document.addEventListener(ev,()=>{reWake();if(+chime.on)audio()},{passive:true}));
+['click','touchend'].forEach(ev=>document.addEventListener(ev,()=>{reWake();if(+chime.on)audio();if(st.ch)setTimeout(()=>{if(actx&&actx.state==='running'){st.ch='';showStatus()}},300)},{passive:true}));
 }
 </script>
 </body>
